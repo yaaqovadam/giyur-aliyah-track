@@ -10624,10 +10624,40 @@ if (typeof document !== 'undefined') {
     } catch (e) {}
   })();
 
-  function readAuthCookieSync() { return null; }
-  function writeAuthCookieSync() {
-    clearAuthCookieSync();
+  function readAuthCookieSync() {
     try {
+      if (localStorage.getItem("gat_explicit_logged_out") === "1") return null;
+      const m = (document.cookie || "").match(/(?:^|;\s*)gat_auth_v1=([^;]+)/);
+      if (!m || !m[1]) return null;
+      const parsed = JSON.parse(decodeURIComponent(m[1]));
+      if (parsed && typeof parsed === "object") {
+        if (parsed.uid === "analytics_readonly_viewer") parsed.uid = "";
+        if (parsed.adminSessionToken && String(parsed.adminSessionToken).indexOf("analytics_readonly_viewer") === 0) {
+          parsed.adminSessionToken = "";
+        }
+        return parsed;
+      }
+    } catch (e) {}
+    return null;
+  }
+  function writeAuthCookieSync(record) {
+    try {
+      if (localStorage.getItem("gat_explicit_logged_out") === "1") return;
+      if (record && typeof record === "object") {
+        const slim = {
+          uid: (record.uid && record.uid !== "analytics_readonly_viewer") ? record.uid : "",
+          waPhone: record.waPhone || "",
+          passCode: record.passCode || "",
+          deviceAuthToken: record.deviceAuthToken || "",
+          adminSessionToken: (record.adminSessionToken && String(record.adminSessionToken).indexOf("analytics_readonly_viewer") !== 0) ? record.adminSessionToken : "",
+          unlocked: Boolean(record.unlocked),
+          tier: record.tier || ""
+        };
+        if (slim.uid || slim.waPhone || slim.passCode || slim.deviceAuthToken || slim.adminSessionToken) {
+          const enc = encodeURIComponent(JSON.stringify(slim));
+          document.cookie = "gat_auth_v1=" + enc + "; Path=/; Max-Age=34560000; SameSite=Lax";
+        }
+      }
       if (navigator.storage && typeof navigator.storage.persist === "function") {
         navigator.storage.persist().catch(function(){});
       }
@@ -10639,7 +10669,6 @@ if (typeof document !== 'undefined') {
       document.cookie = "gat_auth_v1=; Path=/; Max-Age=0; SameSite=Lax; Secure";
     } catch (e) {}
   }
-  clearAuthCookieSync();
 
   function openAuthIdb() {
     return new Promise(function(resolve) {
@@ -10707,7 +10736,8 @@ if (typeof document !== 'undefined') {
       localStorage.getItem("gat_passcode") || ""
     );
     const deviceAuthToken = String(localStorage.getItem("gat_device_auth_tok") || "").trim();
-    const adminSessionToken = String(localStorage.getItem("gat_admin_session_tok") || "").trim();
+    const rawAdmTok = String(localStorage.getItem("gat_admin_session_tok") || "").trim();
+    const adminSessionToken = rawAdmTok.indexOf("analytics_readonly_viewer") === 0 ? "" : rawAdmTok;
     // Recover UID from signed adminSessionToken (`wa_972....exp.sig`) if needed
     if (!uid && adminSessionToken && adminSessionToken.split(".").length === 3) {
       const cand = cleanUidVal(adminSessionToken.split(".")[0]);
@@ -10901,14 +10931,14 @@ if (typeof document !== 'undefined') {
             }
           } else {
             // Cleanly clear local Pro/Admin cache if admin/unlocked was turned off in Firestore
-            ["gat_pro_unlocked", "gat_pro_tier", "gat_unlocked_tier", "gat_tier", "gat_entitlements_v2", "gat_entitlements_map", "gat_admin_session_tok"].forEach(function(k) {
+            ["gat_pro_unlocked", "gat_pro_tier", "gat_unlocked_tier", "gat_tier", "gat_entitlements_v2", "gat_entitlements_map"].forEach(function(k) {
               localStorage.removeItem(k);
             });
             if (typeof window.renderAll === "function") window.renderAll();
           }
-          if (!data.adminSessionToken) {
-            localStorage.removeItem("gat_admin_session_tok");
-            try { sessionStorage.removeItem("gat_admin_session_tok"); } catch (e) {}
+          if (data.adminSessionToken && String(data.adminSessionToken).indexOf("analytics_readonly_viewer") !== 0) {
+            localStorage.setItem("gat_admin_session_tok", data.adminSessionToken);
+            try { sessionStorage.setItem("gat_admin_session_tok", data.adminSessionToken); } catch (e) {}
           }
           if (uData && typeof window.applyMergedServerDossierToLocal === "function") {
             window.applyMergedServerDossierToLocal(uData);

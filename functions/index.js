@@ -646,8 +646,7 @@ async function verifyAdminRequest(req, db) {
   const modeCheck = String(b.mode || q.mode || "").trim();
   const clearScopeCheck = String(b.clearScope || q.clearScope || "").trim();
 
-  // 1. Allow READ-ONLY analytics dashboard & checkout-intent telemetry loads (when no `clearScope` wipe is requested)
-  //    so testing logged-out user flows never blanks out `/analytics/` after 1 second!
+  // 1. Allow READ-ONLY analytics dashboard & checkout-intent telemetry loads without poisoning gat_admin_session_tok
   if (
     (modeCheck === "admin_get_analytics" || modeCheck === "get_analytics" || modeCheck === "admin_list_checkout_intents") &&
     !clearScopeCheck
@@ -656,7 +655,7 @@ async function verifyAdminRequest(req, db) {
       ok: true,
       uid: "analytics_readonly_viewer",
       readOnlyAnalytics: true,
-      adminSessionToken: signAdminSessionToken("analytics_readonly_viewer")
+      adminSessionToken: ""
     };
   }
 
@@ -673,8 +672,10 @@ async function verifyAdminRequest(req, db) {
     for (const cid of candidates) {
       if (!cid) continue;
       const snap = await db.collection("users").doc(cid).get();
-      if (snap.exists && (snap.data().admin === true || snap.data().isAdmin === true)) {
-        return { uid: cid, data: snap.data() };
+      const d = snap.exists ? (snap.data() || {}) : {};
+      const isWhitelisted = (typeof ADMIN_WA_UIDS !== "undefined" && ADMIN_WA_UIDS.has(cid));
+      if ((snap.exists && (d.admin === true || d.isAdmin === true)) || isWhitelisted) {
+        return { uid: cid, data: d };
       }
     }
     return null;
@@ -695,7 +696,7 @@ async function verifyAdminRequest(req, db) {
     } catch (jwtErr) {}
   }
 
-  // 3. Check Cryptographic HMAC-SHA256 Admin Session Token (minted after WhatsApp 2FA verification)
+  // 3. Check Cryptographic HMAC-SHA256 Admin Session Token (365-day rolling)
   const sessionTok = String(b.adminSessionToken || q.adminSessionToken || "").trim();
   if (sessionTok) {
     const verifiedUid = verifyAdminSessionToken(sessionTok);
@@ -705,24 +706,52 @@ async function verifyAdminRequest(req, db) {
       }
       const adm = await getAdminUserDoc(verifiedUid);
       if (adm) {
-        return { ok: true, uid: adm.uid, adminSessionToken: sessionTok };
+        return { ok: true, uid: adm.uid, adminSessionToken: signAdminSessionToken(adm.uid) };
       }
     }
   }
 
-  // 4. Check WhatsApp-Verified Permanent PassCode OR Device Auth Token against the Admin's Firestore doc
-  const candidateUid = String(b.adminUid || b.uid || b.phone || q.adminUid || q.uid || "").trim();
-  const suppliedPass = String(b.passCode || b.permanentPassCode || q.passCode || "").trim().toUpperCase();
-  const suppliedDevTok = String(b.deviceAuthToken || b.authToken || "").trim();
+  // 3b. Check Cryptographic 365-Day AES-256-GCM Device Auth Token (from main site / app login)
+  const suppliedDevTok = String(b.deviceAuthToken || b.authToken || q.deviceAuthToken || "").trim();
+  if (suppliedDevTok && suppliedDevTok.length >= 12) {
+    const dTok = verifyDeviceAuthToken(suppliedDevTok);
+    if (dTok && dTok.uid) {
+      const adm = await getAdminUserDoc(dTok.uid);
+      if (adm) {
+        return { ok: true, uid: adm.uid, adminSessionToken: signAdminSessionToken(adm.uid) };
+      }
+    }
+  }
 
-  if (candidateUid && ((suppliedPass && suppliedPass.length >= 4) || (suppliedDevTok && suppliedDevTok.length >= 8))) {
+  // 4. Check WhatsApp-Verified Permanent PassCode (hyphen-insensitive) or Device Token against Admin's Firestore doc
+  const candidateUid = String(b.adminUid || b.uid || b.waPhone || b.phone || q.adminUid || q.uid || "").trim();
+  const rawSuppliedPass = String(b.passCode || b.permanentPassCode || b.adminPassOrMagic || q.passCode || "").trim().toUpperCase();
+  const cleanSuppliedPass = rawSuppliedPass.replace(/[^A-Z0-9]/g, "");
+
+  if (candidateUid && (cleanSuppliedPass.length >= 4 || suppliedDevTok.length >= 8)) {
     const adm = await getAdminUserDoc(candidateUid);
     if (adm && adm.data) {
-      const dbPass = String(adm.data.permanentPassCode || adm.data.passCode || "").trim().toUpperCase();
+      const dbPassClean = String(adm.data.permanentPassCode || adm.data.passCode || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
       const dbDevTok = String(adm.data.deviceAuthToken || adm.data.waMagicToken || "").trim();
-      const passMatches = Boolean(suppliedPass && dbPass && suppliedPass === dbPass);
+      const passMatches = Boolean(cleanSuppliedPass && dbPassClean && cleanSuppliedPass === dbPassClean);
       const tokMatches = Boolean(suppliedDevTok && dbDevTok && suppliedDevTok === dbDevTok);
       if (passMatches || tokMatches) {
+        return { ok: true, uid: adm.uid, adminSessionToken: signAdminSessionToken(adm.uid) };
+      }
+    }
+  }
+
+  // 4b. Fallback: If PassCode alone was supplied without candidateUid, check if it belongs to an Admin doc
+  if (cleanSuppliedPass.length >= 5) {
+    const fmtPass = cleanSuppliedPass.length === 6 ? (cleanSuppliedPass.slice(0, 3) + "-" + cleanSuppliedPass.slice(3, 6)) : cleanSuppliedPass;
+    let qAdm = await db.collection("users").where("permanentPassCode", "==", fmtPass).limit(1).get();
+    if (qAdm.empty && fmtPass !== cleanSuppliedPass) {
+      qAdm = await db.collection("users").where("permanentPassCode", "==", cleanSuppliedPass).limit(1).get();
+    }
+    if (!qAdm.empty) {
+      const docSnap = qAdm.docs[0];
+      const adm = await getAdminUserDoc(docSnap.id);
+      if (adm) {
         return { ok: true, uid: adm.uid, adminSessionToken: signAdminSessionToken(adm.uid) };
       }
     }
@@ -2261,7 +2290,7 @@ exports.auditDoc = onRequest(
         if (!targetUid && b.adminSessionToken) {
           const vTok = verifyAdminSessionToken(String(b.adminSessionToken));
           const vUid = typeof vTok === "string" ? vTok : (vTok && vTok.uid);
-          if (vUid) {
+          if (vUid && vUid !== "analytics_readonly_viewer" && vUid !== "__ghost_admin__") {
             targetUid = vUid;
             const snapAdm = await db.collection("users").doc(targetUid).get();
             if (snapAdm.exists) userDocSnap = snapAdm;
@@ -2334,7 +2363,11 @@ exports.auditDoc = onRequest(
         let userDocSnap = null;
 
         if (passCode && passCode.length >= 5) {
-          const qPass = await db.collection("users").where("permanentPassCode", "==", passCode).limit(1).get();
+          const fmtCode = passCode.length === 6 ? (passCode.slice(0, 3) + "-" + passCode.slice(3, 6)) : passCode;
+          let qPass = await db.collection("users").where("permanentPassCode", "==", fmtCode).limit(1).get();
+          if (qPass.empty && fmtCode !== passCode) {
+            qPass = await db.collection("users").where("permanentPassCode", "==", passCode).limit(1).get();
+          }
           if (!qPass.empty) {
             userDocSnap = qPass.docs[0];
             targetUid = userDocSnap.id;
@@ -2356,7 +2389,7 @@ exports.auditDoc = onRequest(
         if (!targetUid && b.adminSessionToken) {
           const vTok = verifyAdminSessionToken(String(b.adminSessionToken));
           const vUid = typeof vTok === "string" ? vTok : (vTok && vTok.uid);
-          if (vUid) {
+          if (vUid && vUid !== "analytics_readonly_viewer" && vUid !== "__ghost_admin__") {
             targetUid = vUid;
             const snapAdm = await db.collection("users").doc(targetUid).get();
             if (snapAdm.exists) userDocSnap = snapAdm;

@@ -633,7 +633,7 @@
     var tok = localStorage.getItem('gat_admin_session_tok') || '';
     if (tok) {
       var parts = tok.split('.');
-      if (parts.length === 3 && Number(parts[1]) < Date.now()) {
+      if ((parts.length === 3 && Number(parts[1]) < Date.now()) || tok.indexOf('analytics_readonly_viewer') === 0) {
         localStorage.removeItem('gat_admin_session_tok'); localStorage.removeItem('gat_admin_pin');
         sessionStorage.removeItem('gat_admin_session_tok');
       }
@@ -670,7 +670,7 @@
         if (!pass && st.permanentPassCode) pass = st.permanentPassCode;
       } catch (e) {}
     }
-    return { adminSessionToken: tok, deviceAuthToken: devTok, adminUid: uid, adminPassOrMagic: pass, adminPin: pin };
+    return { adminSessionToken: tok, deviceAuthToken: devTok, adminUid: uid, uid: uid, passCode: pass, permanentPassCode: pass, adminPassOrMagic: pass, adminPin: pin };
   }
 
   var origFetch = window.fetch.bind(window);
@@ -682,7 +682,7 @@
         if (a.adminSessionToken) b.adminSessionToken = a.adminSessionToken;
         if (a.deviceAuthToken && !b.deviceAuthToken) b.deviceAuthToken = a.deviceAuthToken;
         if (a.adminUid) b.adminUid = a.adminUid;
-        if (a.adminPassOrMagic) b.adminPassOrMagic = a.adminPassOrMagic;
+        if (a.adminPassOrMagic) { b.adminPassOrMagic = a.adminPassOrMagic; if (!b.passCode) b.passCode = a.adminPassOrMagic; if (!b.permanentPassCode) b.permanentPassCode = a.adminPassOrMagic; }
         if (a.adminPin && !b.adminPin) b.adminPin = a.adminPin;
         opts.body = JSON.stringify(b);
       } catch (e) {}
