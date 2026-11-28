@@ -5018,7 +5018,6 @@
 })();
 
 ;(function initGatAuthoritativeHubActions() {
-  // 1. DOM-Level Armor (from V4): Prevent any background timer or listener from removing the open modal
   if (!window.__gatDomModalArmorInstalled) {
     window.__gatDomModalArmorInstalled = true;
 
@@ -5059,6 +5058,7 @@
     return null;
   }
 
+  // ONLY wire the actual '✕' close button — NEVER touch action buttons like '✨ Ask Spok Help on Step #1'!
   function wireCloseButtonsInsideModal(modalEl) {
     if (!modalEl) return;
     var btns = modalEl.querySelectorAll("button, [role='button'], .gat-bp-close");
@@ -5067,17 +5067,19 @@
       var txt = (b.textContent || "").replace(/\s+/g, "").trim();
       var oc = (b.getAttribute && b.getAttribute("onclick")) || "";
       var al = (b.getAttribute && b.getAttribute("aria-label")) || "";
-      if (
+      if (oc.indexOf("askGatAi") !== -1 || oc.indexOf("toggleGatStepComplete") !== -1 || oc.indexOf("openGat") !== -1) {
+        continue;
+      }
+      var isPureCloseBtn = (
         txt === "✕" ||
         txt === "×" ||
         txt === "X" ||
         txt === "x" ||
         /^close$/i.test(txt) ||
         /^close$/i.test(al) ||
-        oc.indexOf("closeGatStepBlueprintModal") !== -1 ||
-        oc.indexOf("__gatTryBackdropCloseModal") !== -1 ||
-        oc.indexOf("gatForceCloseStepBlueprintModalNow") !== -1
-      ) {
+        b.classList.contains("gat-bp-close")
+      );
+      if (isPureCloseBtn) {
         b.setAttribute("data-gat-bp-close-btn", "1");
         b.removeAttribute("onclick");
         b.style.setProperty("cursor", "pointer", "important");
@@ -5130,6 +5132,8 @@
     window.__gatStepModalIsOpen = true;
     window.__gatStepModalOpenedAt = Date.now();
     window.__gatExplicitUserCloseModal = false;
+    window.__gatLastOpenedStepId = sid || "";
+    window.__gatLastOpenedStepNum = (typeof idx === "number") ? (idx + 1) : 1;
     window.gatActiveTab = 4;
 
     var res;
@@ -5140,7 +5144,6 @@
     if (m) {
       armorAndLockOpenModal(m);
     }
-    // Re-lock at 20ms, 60ms, 140ms, 260ms, 450ms so no 60ms/180ms timer can hide it!
     [20, 60, 140, 260, 450].forEach(function(ms) {
       setTimeout(function() {
         if (window.__gatStepModalIsOpen && !window.__gatExplicitUserCloseModal) {
@@ -5154,11 +5157,10 @@
 
   window.gatForceCloseStepBlueprintModalNow = function(ev, isDirectCloseBtn) {
     var elapsed = Date.now() - (window.__gatStepModalOpenedAt || 0);
-    // Block any auto-close or synthetic tap within the first 450ms of opening (unless user explicitly tapped ✕ after 150ms)
     if (!isDirectCloseBtn && elapsed < 500) {
       return;
     }
-    if (isDirectCloseBtn && elapsed < 120) {
+    if (isDirectCloseBtn && elapsed < 80) {
       return;
     }
     if (ev) {
@@ -5167,7 +5169,6 @@
       if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
     }
 
-    // 1. Disarm the MutationObserver and protection flags FIRST
     window.__gatExplicitUserCloseModal = true;
     window.__gatStepModalIsOpen = false;
 
@@ -5185,7 +5186,6 @@
       m.style.setProperty("pointer-events", "none", "important");
     }
 
-    // 2. Run native close cleanup
     if (typeof _rawCloseBpModal === "function") {
       try { _rawCloseBpModal(true); } catch (e) {}
     }
@@ -5195,7 +5195,6 @@
     }
   };
 
-  // Block any background call to window.closeGatStepBlueprintModal() unless __gatExplicitUserCloseModal is true
   window.closeGatStepBlueprintModal = function() {
     if (!window.__gatExplicitUserCloseModal) {
       return;
@@ -5203,14 +5202,103 @@
     window.gatForceCloseStepBlueprintModalNow(null, true);
   };
 
-  // Inline onclick="__gatTryBackdropCloseModal()" inside modal template routes here
   window.__gatTryBackdropCloseModal = function(ev) {
     var elapsed = Date.now() - (window.__gatStepModalOpenedAt || 0);
     if (elapsed < 500) return;
     window.gatForceCloseStepBlueprintModalNow(ev, true);
   };
 
-  // Authoritative Back handler for the 4-Question Wizard ('← Back' button on Q1..Q4)
+  // ============================================================================
+  // AUTHORITATIVE SPOK WINDOW OPENER FOR ANY STEP OR TRACK BUTTON
+  // ============================================================================
+  var _rawAskSpokStep = window.askGatAiAboutTrackStep;
+
+  window.gatForceOpenSpokWindowWithStep = function(stepId, stepNum, customPrompt) {
+    // 1. Close Step Blueprint Modal first so it never covers the Spok window
+    if (window.__gatStepModalIsOpen) {
+      window.gatForceCloseStepBlueprintModalNow(null, true);
+    }
+    try {
+      localStorage.setItem("gat_spok_opened_ever", "1");
+    } catch (e) {}
+
+    // 2. Call original askGatAiAboutTrackStep if available (it prepares the step prompt)
+    if (typeof _rawAskSpokStep === "function" && !customPrompt) {
+      try { _rawAskSpokStep(stepId, stepNum); } catch (e) {}
+    }
+
+    // 3. Call all registered Spok drawer/panel openers across index.html & tracking_partner.js
+    if (typeof window.gatOpenSpokNow === "function") {
+      try { window.gatOpenSpokNow(); } catch (e) {}
+    }
+    if (typeof window.toggleGatHelpdesk === "function") {
+      try { window.toggleGatHelpdesk(true); } catch (e) {}
+    }
+    if (typeof window.openGatHelpdesk === "function") {
+      try { window.openGatHelpdesk(true); } catch (e) {}
+    }
+    if (typeof window.toggleHelpdesk === "function") {
+      try { window.toggleHelpdesk(true); } catch (e) {}
+    }
+
+    // 4. Directly force-display the Spok drawer / panel DOM element above everything
+    var spokPanels = document.querySelectorAll("#gat-hd-panel, .gat-hd-panel, #gat-hd-drawer, #gat-spok-drawer, #helpdesk-drawer, .helpdesk-drawer");
+    var openedAny = false;
+    for (var i = 0; i < spokPanels.length; i++) {
+      var p = spokPanels[i];
+      p.classList.add("open", "active");
+      p.removeAttribute("hidden");
+      p.style.setProperty("display", "flex", "important");
+      p.style.setProperty("opacity", "1", "important");
+      p.style.setProperty("visibility", "visible", "important");
+      p.style.setProperty("pointer-events", "auto", "important");
+      p.style.setProperty("z-index", "2147483646", "important");
+      openedAny = true;
+    }
+
+    if (!openedAny) {
+      var fab = document.getElementById("gat-legacy-noop-fab") ||
+                document.getElementById("gat-hd-fab") ||
+                document.querySelector("[onclick*='toggleGatHelpdesk'], [onclick*='gatOpenSpokNow']");
+      if (fab && typeof fab.click === "function") {
+        try { fab.click(); } catch (e) {}
+      }
+    }
+
+    // 5. Populate and focus the Spok input field
+    setTimeout(function() {
+      var inp = document.getElementById("gat-hd-in") ||
+                document.getElementById("gat-hd-input") ||
+                document.querySelector("#gat-hd-panel input, #gat-hd-panel textarea, #gat-hd-drawer input, #gat-hd-drawer textarea, .gat-hd-panel input, .gat-hd-panel textarea");
+      if (inp) {
+        if (customPrompt && !inp.value) {
+          inp.value = customPrompt;
+        }
+        try { inp.focus(); } catch (e) {}
+      }
+    }, 60);
+  };
+
+  window.askGatAiAboutTrackStep = function(stepId, stepNum) {
+    window.gatForceOpenSpokWindowWithStep(stepId, stepNum);
+  };
+
+  var _rawOpenB1Ai = window.openGatAiForB1Visa;
+  window.openGatAiForB1Visa = function() {
+    if (typeof _rawOpenB1Ai === "function") {
+      try { _rawOpenB1Ai(); } catch (e) {}
+    }
+    window.gatForceOpenSpokWindowWithStep("b1_visa", 1);
+  };
+
+  var _rawOpenRejAi = window.openGatAiForRejection;
+  window.openGatAiForRejection = function() {
+    if (typeof _rawOpenRejAi === "function") {
+      try { _rawOpenRejAi(); } catch (e) {}
+    }
+    window.gatForceOpenSpokWindowWithStep("rejection_rescue", 1);
+  };
+
   window.gatWizBack = function(ev) {
     if (ev) {
       if (ev.preventDefault) ev.preventDefault();
@@ -5485,11 +5573,34 @@
     var el = (t.nodeType === 3) ? t.parentElement : t;
     if (!el || !el.closest) return;
 
+    // 0. Clicking ANY 'Ask Spok' button (inside Step Blueprint Modal, on Tracker, or on Homepage)
+    var askSpokBtn = el.closest("[onclick*='askGatAiAboutTrackStep'], [onclick*='openGatAiForB1Visa'], [onclick*='openGatAiForRejection']");
+    if (!askSpokBtn) {
+      var candSpokBtn = el.closest("button, a");
+      if (candSpokBtn) {
+        var sTxt = (candSpokBtn.textContent || "").trim();
+        if (/Ask\s+Spok|שאלו\s+את\s+ספוק|Demander\s+à\s+Spok|Preguntar\s+a\s+Spok|Spok\s+fragen|Спросить\s+Спок/i.test(sTxt)) {
+          askSpokBtn = candSpokBtn;
+        }
+      }
+    }
+    if (askSpokBtn) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+      var spOc = (askSpokBtn.getAttribute && askSpokBtn.getAttribute("onclick")) || "";
+      var mSpok = spOc.match(/askGatAiAboutTrackStep\(\s*['"]([^'"]*)['"]\s*(?:,\s*(\d+))?\s*\)/);
+      var sid = mSpok ? mSpok[1] : (window.__gatLastOpenedStepId || "");
+      var snum = (mSpok && mSpok[2]) ? Number(mSpok[2]) : (window.__gatLastOpenedStepNum || 1);
+      window.gatForceOpenSpokWindowWithStep(sid, snum);
+      return;
+    }
+
     // 1. Inside an open Step Blueprint Modal:
     var bpModal = findLiveStepBlueprintModal();
     if (bpModal && window.__gatStepModalIsOpen && bpModal.contains(el)) {
       var elapsed = Date.now() - (window.__gatStepModalOpenedAt || 0);
-      var closeBtn = el.closest("[data-gat-bp-close-btn='1'], [onclick*='closeGatStepBlueprintModal'], [onclick*='__gatTryBackdropCloseModal'], [onclick*='gatForceCloseStepBlueprintModalNow'], .gat-bp-close, button[aria-label='Close']");
+      var closeBtn = el.closest("[data-gat-bp-close-btn='1'], .gat-bp-close, button[aria-label='Close']");
       if (!closeBtn) {
         var candBtn = el.closest("button, [role='button']");
         if (candBtn) {
@@ -5513,7 +5624,6 @@
         }
         return;
       }
-      // Keep any other click inside the open modal from bubbling out to tracking_partner.js document listeners
       ev.stopPropagation();
       return;
     }
