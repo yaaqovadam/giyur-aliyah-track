@@ -1,3 +1,380 @@
+// === [LINE-1 SSOT START] UNIVERSAL SPOK DRAG + CLEAN ONBOARDING + APPBAR + INPUT CONTRAST ===
+(function initGatLine1SingleSourceOfTruth() {
+  if (window.__gatLine1SsotActive) return;
+  window.__gatLine1SsotActive = true;
+
+  var SPOK_POS_KEY = "gat_spok_fab_xy_v6";
+  var hadInitialTab4Param = (/[?&]tab=4\b/.test(window.location.search || "") || window.location.hash === "#view-4");
+
+  function isSearchCrawler() {
+    var ua = (typeof navigator !== "undefined" && navigator.userAgent) ? navigator.userAgent : "";
+    return /(googlebot|bingbot|yandex|baiduspider|duckduckbot|slurp|facebot|ia_archiver|applebot|twitterbot|linkedinbot|whatsapp|telegrambot|discordbot)/i.test(ua);
+  }
+
+  function injectLine1SsotCss() {
+    if (document.getElementById("gat-line1-ssot-css")) return;
+    var st = document.createElement("style");
+    st.id = "gat-line1-ssot-css";
+    st.textContent = [
+      "/* 1. Appbar, Globe Pill & Language Dropdown SSOT */",
+      "header.app-header { position:fixed !important; top:0 !important; left:0 !important; right:0 !important; width:100% !important; height:62px !important; background:#082548 !important; border-bottom:1px solid rgba(2,136,232,0.35) !important; box-shadow:0 2px 10px rgba(8,37,72,0.22) !important; display:flex !important; align-items:center !important; justify-content:space-between !important; padding:0 18px !important; z-index:9500 !important; }",
+      ".app-header .app-nav-back { display:inline-flex !important; align-items:center !important; justify-content:center !important; width:28px !important; height:36px !important; margin-inline-start:-6px !important; margin-inline-end:4px !important; color:#ffffff !important; text-decoration:none !important; background:transparent !important; border:none !important; cursor:pointer !important; }",
+      ".app-header .app-nav-back svg { width:22px !important; height:22px !important; stroke:#ffffff !important; stroke-width:2.5 !important; stroke-linecap:round !important; stroke-linejoin:round !important; fill:none !important; }",
+      ".app-header .brand { display:inline-flex !important; align-items:center !important; text-decoration:none !important; gap:0 !important; flex-shrink:0 !important; }",
+      ".app-header .brand-title { font-size:1.25rem !important; font-weight:850 !important; letter-spacing:-0.4px !important; color:#ffffff !important; white-space:nowrap !important; text-decoration:none !important; }",
+      ".app-header .brand-title span { color:#0298ec !important; }",
+      ".app-header .header-right { display:flex !important; align-items:center !important; gap:10px !important; }",
+      ".app-header .lang-btn, #globe-lang-btn { background:rgba(255,255,255,0.1) !important; border:1.5px solid rgba(2,136,232,0.65) !important; color:#ffffff !important; height:36px !important; padding:0 11px !important; border-radius:999px !important; font-size:0.78rem !important; font-weight:800 !important; cursor:pointer !important; display:inline-flex !important; align-items:center !important; justify-content:center !important; gap:5px !important; white-space:nowrap !important; flex-shrink:0 !important; }",
+      ".app-header .lang-btn svg, #globe-lang-btn svg { width:14px !important; height:14px !important; min-width:14px !important; min-height:14px !important; stroke:#38bdf8 !important; fill:none !important; stroke-width:2 !important; display:inline-block !important; }",
+      "#gat-lang-pop { position:fixed !important; top:58px !important; right:54px !important; background:#ffffff !important; border:1.5px solid #cbd5e1 !important; border-radius:14px !important; box-shadow:0 14px 34px rgba(8,37,72,0.25) !important; padding:6px !important; z-index:99999 !important; display:none !important; flex-direction:column !important; gap:3px !important; min-width:168px !important; }",
+      "html[dir='rtl'] #gat-lang-pop { right:auto !important; left:54px !important; }",
+      "#gat-lang-pop.open { display:flex !important; }",
+      ".gat-lang-opt { display:flex !important; align-items:center !important; justify-content:space-between !important; gap:10px !important; padding:8px 11px !important; border-radius:9px !important; border:none !important; background:transparent !important; color:#082548 !important; -webkit-text-fill-color:#082548 !important; font-size:0.84rem !important; font-weight:800 !important; cursor:pointer !important; text-align:left !important; width:100% !important; }",
+      ".gat-lang-opt:hover, .gat-lang-opt.active { background:#e0f2fe !important; color:#0284c7 !important; -webkit-text-fill-color:#0284c7 !important; }",
+      "/* 2. Universal 🖖 Spok Button SSOT */",
+      "#gat-hd-fab, #gat-legacy-noop-fab, #gat-legacy-disabled-spok-fab { display:none !important; visibility:hidden !important; pointer-events:none !important; }",
+      "#gat-draggable-spok-fab { position:fixed !important; width:54px !important; height:54px !important; min-width:54px !important; min-height:54px !important; border-radius:50% !important; background:radial-gradient(circle at 32% 28%, #38bdf8 0%, #0284c7 52%, #0369a1 100%) !important; border:2px solid #38bdf8 !important; box-shadow:0 6px 16px rgba(2,132,199,0.44), inset 0 1px 2px rgba(255,255,255,0.4) !important; display:inline-flex !important; align-items:center !important; justify-content:center !important; padding:0 !important; margin:0 !important; cursor:grab !important; touch-action:none !important; user-select:none !important; -webkit-user-select:none !important; -webkit-user-drag:none !important; z-index:2147483640 !important; }",
+      "#gat-draggable-spok-fab:active { cursor:grabbing !important; }",
+      "#gat-draggable-spok-fab, #gat-draggable-spok-fab * { touch-action:none !important; transition:none !important; -webkit-tap-highlight-color:transparent !important; }",
+      "#gat-draggable-spok-fab * { pointer-events:none !important; user-select:none !important; -webkit-user-select:none !important; -webkit-user-drag:none !important; }",
+      "#gat-draggable-spok-fab .gat-vulcan-hand { font-size:34px !important; line-height:1 !important; display:inline-flex !important; align-items:center !important; justify-content:center !important; transform:translateY(-1px) !important; pointer-events:none !important; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.32)) !important; }",
+      "/* 3. Universal Input Contrast SSOT (Never white-on-white) */",
+      "#loc-checkout-modal input, #loc-checkout-modal textarea, #gat-step3-popup-card input, #chk-payer-name-inp, #chk-card-last4-inp, #chk-wa-phone-inp, #chk-wa-code-inp, #gat-step3-name-inp, #gat-step3-c4-inp, #gat-prof-wa-inp, #gat-prof-otp-inp, #gat-prof-passcode-inp, #gat-hd-input, input[style*='background:#fff'], input[style*='background: #fff'], input[style*='background:#ffffff'], input[style*='background: #ffffff'] { color:#0f172a !important; -webkit-text-fill-color:#0f172a !important; background-color:#ffffff !important; caret-color:#0284c7 !important; }",
+      "#loc-checkout-modal input::placeholder, #gat-step3-popup-card input::placeholder { color:#64748b !important; -webkit-text-fill-color:#64748b !important; opacity:1 !important; }",
+      "#gat-topright-real-close { color:#0f172a !important; -webkit-text-fill-color:#0f172a !important; }",
+      "/* 4. 100% SEO-Safe Pre-Onboarding & Change-Track Clean View-0 Lock (Human-only; Googlebot sees all SEO text) */",
+      "body:not([data-gat-seo-bot='1'])[data-gat-hide-v0-extras='1'] #view-0 > *:not(#gat-onboarding-stage),",
+      "body:not([data-gat-seo-bot='1'])[data-gat-hide-v0-extras='1'] #view-0 .exodus-alert,",
+      "body:not([data-gat-seo-bot='1'])[data-gat-hide-v0-extras='1'] #view-0 #gat-onboarded-active-hub,",
+      "body:not([data-gat-seo-bot='1'])[data-gat-hide-v0-extras='1'] #view-0 #gat-9-boxes-container,",
+      "body:not([data-gat-seo-bot='1'])[data-gat-hide-v0-extras='1'] #view-0 .obs-grid,",
+      "body:not([data-gat-seo-bot='1'])[data-gat-hide-v0-extras='1'] #view-0 #gat-seo-hub-details,",
+      "body:not([data-gat-seo-bot='1'])[data-gat-hide-v0-extras='1'] #view-0 #gat-seo-library,",
+      "body:not([data-gat-seo-bot='1'])[data-gat-hide-v0-extras='1'] #gat-tab-faq-0 {",
+      "  display:none !important; max-height:0 !important; overflow:hidden !important; visibility:hidden !important; opacity:0 !important; pointer-events:none !important; margin:0 !important; padding:0 !important; border:none !important;",
+      "}"
+    ].join("\n");
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  function isUserTrulyOnboardedAndNotInQuiz() {
+    if (window.__gatShowRawHeroCover || window.__gatInChangeTrackMode) return false;
+    var st = window.__gatWizardState || window.__gatWizState;
+    if (st && (st.forceRetake || ["intro_q1", "q2", "q2b", "q3", "q4", "em1", "em2"].indexOf(st.mode) !== -1)) {
+      return false;
+    }
+    try {
+      if (localStorage.getItem("gat_onboarding_completed_v3") === "1") return true;
+      var bpRaw = localStorage.getItem("gat_track_blueprint_v1");
+      if (bpRaw && bpRaw.indexOf('"trackId"') !== -1) return true;
+      if (window.__gatActiveBlueprint && window.__gatActiveBlueprint.trackId) return true;
+    } catch (e) {}
+    return false;
+  }
+
+  window.enforceCleanOnboardingOnlyOnView0 = function() {
+    if (!document.body) return;
+    if (isSearchCrawler()) {
+      document.body.setAttribute("data-gat-seo-bot", "1");
+      document.body.removeAttribute("data-gat-hide-v0-extras");
+      return;
+    }
+    var v0 = document.getElementById("view-0");
+    var onboardedAndDone = isUserTrulyOnboardedAndNotInQuiz();
+    if (!onboardedAndDone) {
+      document.body.setAttribute("data-gat-hide-v0-extras", "1");
+      document.body.setAttribute("data-gat-human-new", "1");
+      document.body.removeAttribute("data-gat-onboarded");
+      if (v0) {
+        var chs = v0.children;
+        for (var i = 0; i < chs.length; i++) {
+          var ch = chs[i];
+          if (!ch || ch.id === "gat-onboarding-stage") continue;
+          ch.style.setProperty("display", "none", "important");
+        }
+      }
+      var faq0 = document.getElementById("gat-tab-faq-0");
+      if (faq0) faq0.style.setProperty("display", "none", "important");
+      var hub = document.getElementById("gat-onboarded-active-hub");
+      if (hub) hub.style.setProperty("display", "none", "important");
+    } else {
+      document.body.removeAttribute("data-gat-hide-v0-extras");
+      document.body.removeAttribute("data-gat-human-new");
+      document.body.setAttribute("data-gat-onboarded", "1");
+    }
+  };
+
+  function setFabCoords(fab, x, y) {
+    var vw = window.innerWidth || document.documentElement.clientWidth || 390;
+    var vh = window.innerHeight || document.documentElement.clientHeight || 700;
+    var cx = Math.max(8, Math.min(vw - 62, Math.round(x)));
+    var cy = Math.max(8, Math.min(vh - 62, Math.round(y)));
+    fab.style.setProperty("position", "fixed", "important");
+    fab.style.setProperty("left", cx + "px", "important");
+    fab.style.setProperty("top", cy + "px", "important");
+    fab.style.setProperty("right", "auto", "important");
+    fab.style.setProperty("bottom", "auto", "important");
+    return { x: cx, y: cy };
+  }
+
+  function openSpokChatNow() {
+    if (typeof window.gatOpenSpokDrawerNow === "function") {
+      window.gatOpenSpokDrawerNow();
+      return;
+    }
+    if (typeof window.toggleGatHelpdesk === "function") {
+      window.toggleGatHelpdesk(true);
+    }
+    var d = document.getElementById("gat-hd-drawer") || document.getElementById("gat-spok-drawer");
+    if (d) {
+      d.classList.add("open");
+      d.style.setProperty("display", "flex", "important");
+      d.style.setProperty("visibility", "visible", "important");
+      d.style.setProperty("opacity", "1", "important");
+      d.style.setProperty("z-index", "2147483645", "important");
+    }
+  }
+
+  var activeFab = null;
+  var activePointerId = null;
+  var isDragging = false;
+  var startX = 0, startY = 0, origL = 0, origT = 0;
+  var lastDragEndMs = 0, lastOpenMs = 0;
+
+  // Normalize target element in Safari/Chrome when clicking on the 🖖 text/emoji node (nodeType === 3)
+  function findSpokFabFromEvent(e) {
+    var t = e && e.target;
+    if (!t) return null;
+    if (t.nodeType === 3) t = t.parentElement;
+    if (!t) return null;
+    if (t.id === "gat-draggable-spok-fab") return t;
+    if (t.closest) return t.closest("#gat-draggable-spok-fab");
+    while (t && t !== document.body) {
+      if (t.id === "gat-draggable-spok-fab") return t;
+      t = t.parentElement;
+    }
+    return null;
+  }
+
+  function getClientXY(e) {
+    if (e.touches && e.touches.length > 0) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    if (e.changedTouches && e.changedTouches.length > 0) return { x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY };
+    return { x: typeof e.clientX === "number" ? e.clientX : 0, y: typeof e.clientY === "number" ? e.clientY : 0 };
+  }
+
+  function handleDragStart(e) {
+    var fab = findSpokFabFromEvent(e);
+    if (!fab) return;
+    if ((e.type === "mousedown" || e.pointerType === "mouse") && typeof e.button === "number" && e.button !== 0) return;
+
+    if (e.cancelable && (e.type === "mousedown" || e.pointerType === "mouse")) {
+      e.preventDefault();
+    }
+    e.stopPropagation();
+    if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+
+    if (typeof e.pointerId === "number") {
+      activePointerId = e.pointerId;
+      try {
+        if (fab.setPointerCapture) fab.setPointerCapture(e.pointerId);
+      } catch (err) {}
+    } else {
+      activePointerId = null;
+    }
+
+    var pt = getClientXY(e);
+    var r = fab.getBoundingClientRect();
+    activeFab = fab;
+    isDragging = false;
+    startX = pt.x;
+    startY = pt.y;
+    origL = r.left;
+    origT = r.top;
+    fab.style.setProperty("transition", "none", "important");
+  }
+
+  function handleDragMove(e) {
+    if (!activeFab) return;
+    if (activePointerId !== null && typeof e.pointerId === "number" && e.pointerId !== activePointerId) return;
+    var pt = getClientXY(e);
+    var dx = pt.x - startX;
+    var dy = pt.y - startY;
+    if (!isDragging && Math.hypot(dx, dy) > 4) {
+      isDragging = true;
+      activeFab.setAttribute("data-user-dragged", "1");
+      if (activeFab.parentElement !== document.body) {
+        document.body.appendChild(activeFab);
+      }
+    }
+    if (isDragging) {
+      if (e.cancelable) e.preventDefault();
+      e.stopPropagation();
+      if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+      setFabCoords(activeFab, origL + dx, origT + dy);
+    }
+  }
+
+  function handleDragEnd(e) {
+    if (!activeFab) return;
+    if (activePointerId !== null && typeof e.pointerId === "number" && e.pointerId !== activePointerId) return;
+    var fab = activeFab;
+    var didDrag = isDragging;
+    var pid = activePointerId;
+    activeFab = null;
+    activePointerId = null;
+    isDragging = false;
+
+    if (pid !== null) {
+      try {
+        if (fab.releasePointerCapture) fab.releasePointerCapture(pid);
+      } catch (err) {}
+    }
+
+    if (e.cancelable) e.preventDefault();
+    e.stopPropagation();
+    if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+
+    if (e.type === "pointercancel" || e.type === "touchcancel") return;
+
+    if (didDrag) {
+      lastDragEndMs = Date.now();
+      var r = fab.getBoundingClientRect();
+      try {
+        localStorage.setItem(SPOK_POS_KEY, JSON.stringify({ x: Math.round(r.left), y: Math.round(r.top) }));
+        localStorage.setItem("gat_spok_dragged_once_v1", "1");
+      } catch (err) {}
+    } else {
+      if (Date.now() - lastOpenMs < 350) return;
+      lastOpenMs = Date.now();
+      openSpokChatNow();
+    }
+  }
+
+  window.addEventListener("dragstart", function(e) {
+    if (findSpokFabFromEvent(e)) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, { capture: true, passive: false });
+
+  if (typeof window.PointerEvent === "function") {
+    window.addEventListener("pointerdown", handleDragStart, { capture: true, passive: false });
+    window.addEventListener("pointermove", handleDragMove, { capture: true, passive: false });
+    window.addEventListener("pointerup", handleDragEnd, { capture: true, passive: false });
+    window.addEventListener("pointercancel", handleDragEnd, { capture: true, passive: false });
+  } else {
+    window.addEventListener("mousedown", handleDragStart, { capture: true, passive: false });
+    window.addEventListener("mousemove", handleDragMove, { capture: true, passive: false });
+    window.addEventListener("mouseup", handleDragEnd, { capture: true, passive: false });
+    window.addEventListener("touchstart", handleDragStart, { capture: true, passive: false });
+    window.addEventListener("touchmove", handleDragMove, { capture: true, passive: false });
+    window.addEventListener("touchend", handleDragEnd, { capture: true, passive: false });
+    window.addEventListener("touchcancel", handleDragEnd, { capture: true, passive: false });
+  }
+
+  window.addEventListener("click", function(e) {
+    var fab = findSpokFabFromEvent(e);
+    if (!fab) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+    if (Date.now() - lastDragEndMs < 450 || Date.now() - lastOpenMs < 350) return;
+    lastOpenMs = Date.now();
+    openSpokChatNow();
+  }, { capture: true, passive: false });
+
+  function ensureSingleDraggableVulcanSpok() {
+    if (!document.body) return;
+    var hdFab = document.getElementById("gat-hd-fab");
+    if (hdFab) hdFab.style.setProperty("display", "none", "important");
+
+    var allFabs = document.querySelectorAll("#gat-draggable-spok-fab");
+    for (var i = 1; i < allFabs.length; i++) {
+      if (allFabs[i] && allFabs[i].parentNode) allFabs[i].parentNode.removeChild(allFabs[i]);
+    }
+    var fab = allFabs[0];
+    if (!fab) {
+      fab = document.createElement("button");
+      fab.type = "button";
+      fab.id = "gat-draggable-spok-fab";
+      fab.setAttribute("aria-label", "Ask Spok");
+      fab.innerHTML = '<span class="gat-vulcan-hand">\ud83d\udd96</span>';
+      document.body.appendChild(fab);
+    } else if (fab.parentElement !== document.body) {
+      document.body.appendChild(fab);
+    }
+    if (fab.hasAttribute("onclick")) fab.removeAttribute("onclick");
+    if (!fab.querySelector(".gat-vulcan-hand")) {
+      fab.innerHTML = '<span class="gat-vulcan-hand">\ud83d\udd96</span>';
+    }
+
+    var d = document.getElementById("gat-hd-drawer") || document.getElementById("gat-spok-drawer");
+    var isOpen = d && d.classList.contains("open") && window.getComputedStyle(d).display !== "none" && d.offsetHeight > 80;
+    if (isOpen) {
+      fab.style.setProperty("display", "none", "important");
+      return;
+    }
+
+    fab.style.setProperty("display", "inline-flex", "important");
+    fab.style.setProperty("visibility", "visible", "important");
+    fab.style.setProperty("opacity", "1", "important");
+    fab.style.setProperty("pointer-events", "auto", "important");
+
+    if (!activeFab) {
+      var vw = window.innerWidth || document.documentElement.clientWidth || 390;
+      var vh = window.innerHeight || document.documentElement.clientHeight || 700;
+      var saved = null;
+      try { saved = JSON.parse(localStorage.getItem(SPOK_POS_KEY) || "null"); } catch (e) {}
+      if (saved && typeof saved.x === "number" && typeof saved.y === "number" && saved.x >= 0 && saved.x <= vw - 40 && saved.y >= 0 && saved.y <= vh - 40) {
+        fab.setAttribute("data-user-dragged", "1");
+        setFabCoords(fab, saved.x, saved.y);
+      } else {
+        fab.removeAttribute("data-user-dragged");
+        fab.style.setProperty("position", "fixed", "important");
+        fab.style.setProperty("bottom", "calc(80px + env(safe-area-inset-bottom, 0px))", "important");
+        fab.style.setProperty("right", "16px", "important");
+        fab.style.setProperty("left", "auto", "important");
+        fab.style.setProperty("top", "auto", "important");
+      }
+    }
+  }
+
+  function tickLine1Ssot() {
+    injectLine1SsotCss();
+    ensureSingleDraggableVulcanSpok();
+    window.enforceCleanOnboardingOnlyOnView0();
+    var v0 = document.getElementById("view-0");
+    var v4 = document.getElementById("view-4");
+    if (v0 && v4 && !isUserTrulyOnboardedAndNotInQuiz() && (hadInitialTab4Param || v4.classList.contains("active") || window.__gatPendingUnonboardedTrackerGate)) {
+      hadInitialTab4Param = false;
+      window.__gatPendingUnonboardedTrackerGate = false;
+      window.gatActiveTab = 0;
+      v4.classList.remove("active");
+      v4.style.setProperty("display", "none", "important");
+      v0.classList.add("active");
+      v0.style.setProperty("display", "block", "important");
+      if (window.__gatWizardState) {
+        window.__gatWizardState.mode = "hero_landing";
+        window.__gatWizardState.forceRetake = false;
+      }
+      if (typeof window.renderGatOnboardingStage === "function") {
+        try { window.renderGatOnboardingStage(); } catch (e) {}
+      }
+      window.enforceCleanOnboardingOnlyOnView0();
+      if (typeof window.showGatTrackerGatePopup === "function") {
+        window.showGatTrackerGatePopup();
+      }
+    }
+  }
+
+  tickLine1Ssot();
+  document.addEventListener("DOMContentLoaded", tickLine1Ssot);
+  window.addEventListener("load", tickLine1Ssot);
+  window.addEventListener("resize", ensureSingleDraggableVulcanSpok);
+  setInterval(tickLine1Ssot, 250);
+})();
+// === [LINE-1 SSOT END] ===
+
 // === GAT SAFED 5-DEVICE EXCLUSION GUARD (KEEPS AMSTERDAM & MADRID) ===
 window.__isGatSafedFamilyDevice = function() {
   try {
@@ -1082,7 +1459,7 @@ window.__gatIsHumanOrProblemQuery = window.__gatIsHumanOrProblemQuery || functio
     fab.id = "gat-hd-fab";
     fab.type = "button";
     fab.setAttribute("aria-label", "Spok");
-    fab.innerHTML = '<span style="pointer-events:none;">✨</span><span id="gat-hd-badge"></span>';
+    fab.innerHTML = '<span class="gat-vulcan-hand" style="pointer-events:none;font-size:32px;line-height:1;">\ud83d\udd96</span><span id="gat-hd-badge"></span>';
     document.body.appendChild(fab);
 
     applySavedFabPosition(fab);
@@ -1436,6 +1813,7 @@ window.__gatIsHumanOrProblemQuery = window.__gatIsHumanOrProblemQuery || functio
     mountDom();
     const d = document.getElementById("gat-hd-drawer");
     const fab = document.getElementById("gat-hd-fab");
+    const spokFab = document.getElementById("gat-draggable-spok-fab");
     if (!d) return;
     const next = typeof forceState === "boolean" ? forceState : !d.classList.contains("open");
     if (next) {
@@ -1447,6 +1825,9 @@ window.__gatIsHumanOrProblemQuery = window.__gatIsHumanOrProblemQuery || functio
       if (fab) {
         fab.classList.add("gat-hd-hidden");
         fab.classList.remove("gat-hd-pulse");
+      }
+      if (spokFab) {
+        spokFab.style.setProperty("display", "none", "important");
       }
       const msgs = document.getElementById("gat-hd-msgs");
       if (msgs) {
@@ -1464,6 +1845,9 @@ window.__gatIsHumanOrProblemQuery = window.__gatIsHumanOrProblemQuery || functio
         if (pulseFabOnMinimize || (window._gatHelpdeskHistory && window._gatHelpdeskHistory.length > 0)) {
           fab.classList.add("gat-hd-pulse");
         }
+      }
+      if (spokFab) {
+        spokFab.style.setProperty("display", "inline-flex", "important");
       }
     }
   };
@@ -13514,10 +13898,20 @@ if (typeof document !== 'undefined') {
       }
 
       if (targetTab !== null) {
-        window.gatActiveTab = targetTab;
-        if (targetTrack !== null) window.gatActiveTrack = targetTrack;
-        if (typeof window.syncActiveTabAndTrackUI === "function") {
-          window.syncActiveTabAndTrackUI(false);
+        if (targetTab === 4 && typeof window.isGatOnboardingComplete === "function" && !window.isGatOnboardingComplete()) {
+          window.gatActiveTab = 0;
+          if (typeof window.syncActiveTabAndTrackUI === "function") {
+            window.syncActiveTabAndTrackUI(false);
+          }
+          setTimeout(function() {
+            if (typeof window.showGatTrackerGatePopup === "function") window.showGatTrackerGatePopup();
+          }, 80);
+        } else {
+          window.gatActiveTab = targetTab;
+          if (targetTrack !== null) window.gatActiveTrack = targetTrack;
+          if (typeof window.syncActiveTabAndTrackUI === "function") {
+            window.syncActiveTabAndTrackUI(false);
+          }
         }
       }
       if (targetTrack !== null && typeof window.switchTrack === "function") {
@@ -14787,28 +15181,23 @@ if (typeof document !== 'undefined') {
     // 3. Switch to Start tab (#view-0) using native switchView if present
     if (typeof window.gatOpenTab === 'function') window.gatOpenTab(0);
 
-    // 4. Scroll smoothly to the top wizard card and click '🚀 START MY TRACK →' if still on the welcome screen
+    // 4. Reset wizard to the main Onboarding Intro cover (hero_landing with big CTA, nothing else on page)
+    if (window.__gatWizardState) {
+      window.__gatWizardState.mode = 'hero_landing';
+    }
+    if (typeof window.renderGatOnboardingStage === 'function') {
+      try { window.renderGatOnboardingStage(); } catch (e) {}
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    setTimeout(function() {
-      var buttons = document.querySelectorAll('button, a');
-      for (var i = 0; i < buttons.length; i++) {
-        var b = buttons[i];
-        if (!b || b.id === 'gat-draggable-spok-fab' || b.id === 'gat-hero-inline-spok-pill') continue;
-        var t = (b.textContent || '').replace(/\s+/g, ' ').trim();
-        if (CTA_TEXT_RX.test(t) || (t.indexOf('\ud83d\ude80') !== -1 && t.length < 44)) {
-          var r = b.getBoundingClientRect();
-          if (r.width > 120 && r.height >= 28) {
-            b.click();
-            break;
-          }
-        }
-      }
-    }, 120);
   };
 
   // Build & show the 6-language 'Establish Your Legal Track First' popup when clicking Tracker in bottom navbar
   window.showGatTrackerGatePopup = function() {
     var lg = getCurLang();
+    if (!document.getElementById('view-0')) {
+      window.location.href = (lg && lg !== 'en' && ['he','fr','es','de','ru'].indexOf(lg) !== -1) ? ('/' + lg + '/?tab=4') : '/?tab=4';
+      return;
+    }
     var t = GATE_I18N[lg] || GATE_I18N.en;
     var dir = (lg === 'he') ? 'rtl' : 'ltr';
 
@@ -15124,13 +15513,18 @@ if (typeof document !== 'undefined') {
 
   window.isGatOnboardingComplete = function() {
     try {
+      if (window.__gatShowRawHeroCover || window.__gatInChangeTrackMode) return false;
+      var _activeSt = window.__gatWizardState || window.__gatWizState;
+      if (_activeSt && (_activeSt.forceRetake || ['intro_q1','q2','q2b','q3','q4','em1','em2'].indexOf(_activeSt.mode) !== -1)) return false;
+      if (window.__gatShowRawHeroCover || window.__gatInChangeTrackMode) return false;
+      var _activeSt = window.__gatWizardState || window.__gatWizState;
+      if (_activeSt && (_activeSt.forceRetake || ['intro_q1','q2','q2b','q3','q4','em1','em2'].indexOf(_activeSt.mode) !== -1)) return false;
       if (localStorage.getItem('gat_onboarding_completed_v3') === '1') return true;
       if (typeof document !== 'undefined' && document.cookie && document.cookie.indexOf('perm_gat_onboard_v3=1') !== -1) return true;
       if (Boolean(window.__gatActiveBlueprint && window.__gatActiveBlueprint.trackId)) return true;
       var bpRaw = localStorage.getItem('gat_track_blueprint_v1');
       if (Boolean(bpRaw && bpRaw.indexOf('"trackId"') !== -1)) return true;
-      var v4 = typeof document !== 'undefined' ? document.getElementById('view-4') : null;
-      if (v4 && v4.classList.contains('active') && v4.querySelector('.gat-tl-row')) return true;
+      /* Never infer onboarding completion from #view-4 being active */
       return false;
     } catch (e) {
       return Boolean(window.__gatActiveBlueprint && window.__gatActiveBlueprint.trackId);
@@ -15384,7 +15778,7 @@ if (typeof document !== 'undefined') {
     var t = I18N[lg] || I18N.en;
 
     // 1. Strict Zero-Access Lock if un-onboarded and #view-4 somehow became active
-    if (false && !onboarded) {
+    if (!onboarded && v4.classList.contains('active')) {
       v4.classList.remove('active');
       v4.style.display = 'none';
       var v0 = document.getElementById('view-0');
@@ -15434,6 +15828,10 @@ if (typeof document !== 'undefined') {
   // Show the 6-language 'Establish Your Legal Track First' popup when an un-onboarded user taps Tracker
   window.showGatTrackerGatePopup = function() {
     var lg = getCurLang();
+    if (!document.getElementById('view-0')) {
+      window.location.href = (lg && lg !== 'en' && ['he','fr','es','de','ru'].indexOf(lg) !== -1) ? ('/' + lg + '/?tab=4') : '/?tab=4';
+      return;
+    }
     var t = I18N[lg] || I18N.en;
     var dir = (lg === 'he') ? 'rtl' : 'ltr';
 
@@ -15757,13 +16155,18 @@ if (typeof document !== 'undefined') {
   // Override window.isGatOnboardingComplete & window.markGatOnboardingComplete so ALL modules share ONBOARD_KEY_V3
   window.isGatOnboardingComplete = function() {
     try {
+      if (window.__gatShowRawHeroCover || window.__gatInChangeTrackMode) return false;
+      var _activeSt = window.__gatWizardState || window.__gatWizState;
+      if (_activeSt && (_activeSt.forceRetake || ['intro_q1','q2','q2b','q3','q4','em1','em2'].indexOf(_activeSt.mode) !== -1)) return false;
+      if (window.__gatShowRawHeroCover || window.__gatInChangeTrackMode) return false;
+      var _activeSt = window.__gatWizardState || window.__gatWizState;
+      if (_activeSt && (_activeSt.forceRetake || ['intro_q1','q2','q2b','q3','q4','em1','em2'].indexOf(_activeSt.mode) !== -1)) return false;
       if (localStorage.getItem('gat_onboarding_completed_v3') === '1') return true;
       if (typeof document !== 'undefined' && document.cookie && document.cookie.indexOf('perm_gat_onboard_v3=1') !== -1) return true;
       if (Boolean(window.__gatActiveBlueprint && window.__gatActiveBlueprint.trackId)) return true;
       var bpRaw = localStorage.getItem('gat_track_blueprint_v1');
       if (Boolean(bpRaw && bpRaw.indexOf('"trackId"') !== -1)) return true;
-      var v4 = typeof document !== 'undefined' ? document.getElementById('view-4') : null;
-      if (v4 && v4.classList.contains('active') && v4.querySelector('.gat-tl-row')) return true;
+      /* Never infer onboarding completion from #view-4 being active */
       return false;
     } catch (e) {
       return Boolean(window.__gatActiveBlueprint && window.__gatActiveBlueprint.trackId);
@@ -16070,8 +16473,7 @@ if (typeof document !== 'undefined') {
       if (Boolean(window.__gatActiveBlueprint && window.__gatActiveBlueprint.trackId)) return true;
       var bpRaw = localStorage.getItem('gat_track_blueprint_v1');
       if (Boolean(bpRaw && bpRaw.indexOf('"trackId"') !== -1)) return true;
-      var v4 = typeof document !== 'undefined' ? document.getElementById('view-4') : null;
-      if (v4 && v4.classList.contains('active') && v4.querySelector('.gat-tl-row')) return true;
+      /* Never infer onboarding completion from #view-4 being active */
       return false;
     } catch (e) {
       return Boolean(window.__gatActiveBlueprint && window.__gatActiveBlueprint.trackId);
@@ -17896,7 +18298,7 @@ if (typeof document !== 'undefined') {
   fabCss.id = "gat-clean-spok-fab-css";
   fabCss.textContent = [
     "#gat-legacy-noop-fab, #gat-hd-fab, #gat-ask-spok-bottom-pill, #gat-spok-first-time-callout, #gat-v16-ask-spok-pill, #gat-v17-callout-pill, #gat-floating-ask-spok-pill { display: none !important; visibility: hidden !important; pointer-events: none !important; }",
-    "#gat-draggable-spok-fab {",
+    "#gat-legacy-disabled-spok-fab {",
     "  width: 56px !important;",
     "  height: 56px !important;",
     "  border-radius: 50% !important;",
@@ -17914,7 +18316,7 @@ if (typeof document !== 'undefined') {
     "  padding: 0 !important;",
     "  margin: 0 !important;",
     "}",
-    "#gat-draggable-spok-fab:active { cursor: grabbing !important; }",
+    "#gat-legacy-disabled-spok-fab:active { cursor: grabbing !important; }",
 "#gat-hero-inline-spok-row { max-width: 100% !important; box-sizing: border-box !important; flex-wrap: nowrap !important; padding-left: 0 !important; padding-right: 0 !important; min-height: 56px !important; }",
     "#gat-hero-inline-spok-pill { white-space: nowrap !important; max-width: calc(100% - 68px) !important; overflow: hidden !important; text-overflow: ellipsis !important; transform: none !important; animation: none !important; transition: none !important; }",
     "#gat-spok-first-time-callout {",
@@ -18277,6 +18679,7 @@ if (typeof document !== 'undefined') {
   }
 
   window.gatOpenSpokDrawerNow = function(){
+    window.__gatSpokOpenedAtMs = Date.now();
     if(typeof window.toggleGatHelpdesk==='function'){
       try { window.toggleGatHelpdesk(true); } catch(e){}
     }
@@ -18288,6 +18691,14 @@ if (typeof document !== 'undefined') {
       d.style.setProperty('opacity','1','important');
       d.style.setProperty('z-index','2147483645','important');
       d.style.setProperty('pointer-events','auto','important');
+      // Guarantee drawer is inside the visible viewport on every page
+      var rect = d.getBoundingClientRect();
+      if (rect.width < 100 || rect.height < 100 || rect.right < 40 || rect.left > window.innerWidth - 40 || rect.bottom < 40 || rect.top > window.innerHeight - 40) {
+        d.style.setProperty('left', window.innerWidth >= 500 ? 'auto' : '8px', 'important');
+        d.style.setProperty('right', window.innerWidth >= 500 ? '16px' : '8px', 'important');
+        d.style.setProperty('bottom', '14px', 'important');
+        d.style.setProperty('top', 'auto', 'important');
+      }
     }
     // Permanently retire Ask Spok callout once chat is opened, and hide the 🖖 FAB while chat window is open
     try {
@@ -18309,6 +18720,7 @@ if (typeof document !== 'undefined') {
   };
 
   window.gatCloseSpokDrawerNow = function(){
+    if (window.__gatSpokOpenedAtMs && Date.now() - window.__gatSpokOpenedAtMs < 350) return;
     if(typeof window.toggleGatHelpdesk==='function'){
       try { window.toggleGatHelpdesk(false); } catch(e){}
     }
@@ -18338,18 +18750,27 @@ if (typeof document !== 'undefined') {
   window.gatOpenSpokNow = window.gatOpenSpokDrawerNow;
 
   function wireLauncherButtons(){
-    // 1. Wire #gat-hd-fab so calling target.click() from ANY script opens the drawer
+    var staleLegacyFab = document.getElementById('gat-legacy-disabled-spok-fab');
+    if (staleLegacyFab && staleLegacyFab.parentNode) {
+      staleLegacyFab.parentNode.removeChild(staleLegacyFab);
+    }
+    // 1. Wire #gat-hd-fab so synthetic target.click() opens the drawer WITHOUT closing a drawer just opened 1ms ago by mouseup/touchend!
     var hdFab=document.getElementById('gat-hd-fab');
-    if(hdFab && !hdFab.getAttribute('data-v22-click')){
-      hdFab.setAttribute('data-v22-click','1');
-      hdFab.addEventListener('click', function(e){
-        e.preventDefault();
-        window.gatToggleSpokDrawerNow();
-      });
+    if(hdFab){
+      if(document.getElementById('gat-draggable-spok-fab')){
+        hdFab.style.setProperty('display','none','important');
+      }
+      if(!hdFab.getAttribute('data-v22-click')){
+        hdFab.setAttribute('data-v22-click','1');
+        hdFab.addEventListener('click', function(e){
+          e.preventDefault();
+          if(!isChatDrawerOpen()) window.gatOpenSpokDrawerNow();
+        });
+      }
     }
 
-    // 2. Wire #gat-spok-fab and #gat-draggable-spok-fab and inline Ask Spok pills
-    ['gat-spok-fab','gat-draggable-spok-fab','gat-hero-inline-spok-pill','gat-ask-spok-inline-pill','gat-hero-inline-spok-row','gat-hero-spok-inline-row'].forEach(function(id){
+    // 2. Wire #gat-spok-fab and #gat-legacy-disabled-spok-fab and inline Ask Spok pills
+    ['gat-spok-fab','gat-hero-inline-spok-pill','gat-ask-spok-inline-pill','gat-hero-inline-spok-row','gat-hero-spok-inline-row'].forEach(function(id){
       var el=document.getElementById(id);
       if(!el) return;
       if(isUnonboardedOnHome() && (id.indexOf('pill')!==-1 || id.indexOf('row')!==-1)){
@@ -18365,9 +18786,11 @@ if (typeof document !== 'undefined') {
         }, true);
         el.addEventListener('pointerup', function(e){
           var dx=Math.abs((e.clientX||0)-sX), dy=Math.abs((e.clientY||0)-sY);
-          if(dx<10 && dy<10){
+          if(dx<12 && dy<12){
+            e.preventDefault();
+            e.stopPropagation();
             setTimeout(function(){
-              if(!isChatDrawerOpen()) window.gatOpenSpokDrawerNow();
+              window.gatOpenSpokDrawerNow();
             }, 10);
           } else {
             try { localStorage.setItem(DRAG_DONE_KEY, '1'); } catch(err){}
@@ -18597,28 +19020,6 @@ if (typeof document !== 'undefined') {
   } catch (_e) {}
 })();
 
-;(function initGatPermanentOnboardFlagWatcher() {
-  function autoLockOnboardingComplete() {
-    try {
-      var v4 = document.getElementById('view-4');
-      var bp = window.__gatActiveBlueprint;
-      var v4Active = v4 && (v4.classList.contains('active') || v4.style.display === 'block');
-      if ((bp && bp.trackId) || (v4Active && v4.querySelector('.gat-tl-row'))) {
-        if (localStorage.getItem('gat_onboarding_completed_v3') !== '1') {
-          localStorage.setItem('gat_onboarding_completed_v3', '1');
-          localStorage.setItem('gat_onboarding_completed_v2', '1');
-          localStorage.setItem('gat_onboarding_done', '1');
-          document.cookie = 'perm_gat_onboard_v3=1; path=/; max-age=315360000; SameSite=Lax';
-          if (typeof window.renderOnboardedHomepageHub === 'function') {
-            window.renderOnboardedHomepageHub();
-          }
-        }
-        if (bp && bp.trackId) {
-          localStorage.setItem('gat_track_blueprint_v1', JSON.stringify(bp));
-        }
-      }
-    } catch (e) {}
-  }
-  setInterval(autoLockOnboardingComplete, 250);
-})();
+
+
 

@@ -443,7 +443,7 @@
       tlBadgeSynced: "🟢 Synced Across Your Devices (Cloud)",
       tlBadgeGuest: "⚪ Guest Preview — Save to Sync Across Up to 5 Devices",
       tlSyncBtn: "📲 Save & Sync My Track on Up to 5 Devices (WhatsApp) →",
-      tlRetakeBtn: "↺ Change Answers",
+      tlRetakeBtn: "🧭 Change Track",
       tlTrackerBtn: "⏱️ Open My Adaptive Deadline Tracker →",
       tlAiBtn: "✨ Ask Spok About My Track",
       tlTapHint: "👇 Tap any numbered step circle below to open your blueprint, pitfalls, guides & tools:",
@@ -547,7 +547,7 @@
       tlBadgeSynced: "🟢 מסונכרן בענן בין המכשירים שלכם",
       tlBadgeGuest: "⚪ תצוגת אורח — שמרו לסנכרון עד 5 מכשירים",
       tlSyncBtn: "📲 שמרו וסנכרנו את המסלול שלי בעד 5 מכשירים (וואטסאפ) ←",
-      tlRetakeBtn: "↺ שינוי תשובות",
+      tlRetakeBtn: "🧭 החלף מסלול",
       tlTrackerBtn: "⏱️ פתחו את מעקב המועדים המותאם למסלול שלי ←",
       tlAiBtn: "✨ התייעצו עם Spok (ספוק) על המסלול שלי",
       tlTapHint: "👇 לחצו על כל עיגול ממוספר בציר הזמן לפתיחת תוכנית הפעולה, המלכודות, המדריכים והכלים:",
@@ -651,7 +651,7 @@
       tlBadgeSynced: "🟢 Synchronisé sur vos appareils (Cloud)",
       tlBadgeGuest: "⚪ Aperçu Invité — Sauvegardez sur jusqu'à 5 appareils",
       tlSyncBtn: "📲 Sauvegarder & Synchroniser mon parcours (WhatsApp) →",
-      tlRetakeBtn: "↺ Modifier mes réponses",
+      tlRetakeBtn: "🧭 Changer de parcours",
       tlTrackerBtn: "⏱️ Ouvrir mon Suivi de Délais Personnalisé →",
       tlAiBtn: "✨ Demander à Spok sur mon parcours",
       tlTapHint: "👇 Touchez chaque cercle numéroté pour ouvrir le plan d'action, les pièges, guides et outils :",
@@ -755,7 +755,7 @@
       tlBadgeSynced: "🟢 Sincronizado en tus dispositivos (Nube)",
       tlBadgeGuest: "⚪ Vista de Invitado — Guarda para sincronizar en hasta 5 dispositivos",
       tlSyncBtn: "📲 Guardar y Sincronizar mi ruta en hasta 5 dispositivos (WhatsApp) →",
-      tlRetakeBtn: "↺ Cambiar respuestas",
+      tlRetakeBtn: "🧭 Cambiar de ruta",
       tlTrackerBtn: "⏱️ Abrir mi Rastreador de Plazos Adaptado →",
       tlAiBtn: "✨ Preguntar a Spok sobre mi ruta",
       tlTapHint: "👇 Toca cualquier círculo numerado para ver el plan paso a paso, trampas, guías y herramientas:",
@@ -859,7 +859,7 @@
       tlBadgeSynced: "🟢 Über Ihre Geräte synchronisiert (Cloud)",
       tlBadgeGuest: "⚪ Gast-Vorschau — Für bis zu 5 Geräte speichern",
       tlSyncBtn: "📲 Meinen Plan auf bis zu 5 Geräten synchronisieren (WhatsApp) →",
-      tlRetakeBtn: "↺ Antworten ändern",
+      tlRetakeBtn: "🧭 Track wechseln",
       tlTrackerBtn: "⏱️ Meinen angepassten Fristen-Tracker öffnen →",
       tlAiBtn: "✨ Spok zu meinem Plan fragen",
       tlTapHint: "👇 Tippen Sie auf einen nummerierten Kreis für Aktionsplan, Fallen, Leitfäden & Tools:",
@@ -963,7 +963,7 @@
       tlBadgeSynced: "🟢 Синхронизировано в облаке (до 5 устройств)",
       tlBadgeGuest: "⚪ Гостевой режим — сохраните для синхронизации до 5 устройств",
       tlSyncBtn: "📲 Сохранить и синхронизировать маршрут (WhatsApp) →",
-      tlRetakeBtn: "↺ Изменить ответы",
+      tlRetakeBtn: "🧭 Сменить маршрут",
       tlTrackerBtn: "⏱️ Открыть мой персональный трекер сроков →",
       tlAiBtn: "✨ Спросить Spok (Спок) по моему маршруту",
       tlTapHint: "👇 Нажмите на любой кружок с номером, чтобы открыть пошаговый план, ловушки, статьи и инструменты:",
@@ -3155,6 +3155,41 @@
     window.renderGatOnboardingStage();
   };
 
+  
+  window.gatClearActiveTrackAndResetToIntro = function() {
+    window.__gatActiveBlueprint = null;
+    window.__gatInChangeTrackMode = false;
+    window.__gatShowRawHeroCover = true;
+    window._gatUserClickedStartTrack = false;
+    if (window.__gatWizardState) {
+      window.__gatWizardState.mode = "hero_landing";
+      window.__gatWizardState.forceRetake = false;
+      window.__gatWizardState.answers = {
+        q1_goal: "", q2_household: "", q2b_partner_status: "", q2b_relationship: "",
+        q3_location: "", q4_detail: "", em_q1_loc: "", em_q2_elig: ""
+      };
+    }
+    try {
+      localStorage.removeItem("gat_track_blueprint_v1");
+      localStorage.removeItem("gat_onboarding_completed_v3");
+      localStorage.removeItem("gat_onboarding_completed_v2");
+      localStorage.removeItem("gat_onboarding_done");
+      localStorage.removeItem("gat_saved_track_snapshot_v2");
+      document.cookie = "perm_gat_onboard_v3=; path=/; max-age=0; SameSite=Lax";
+      document.cookie = "perm_gat_onboard_v2=; path=/; max-age=0; SameSite=Lax";
+      document.cookie = "perm_gat_onboarding_done=; path=/; max-age=0; SameSite=Lax";
+    } catch (e) {}
+    if (document.body) {
+      document.body.removeAttribute("data-gat-onboarded");
+      document.body.removeAttribute("data-gat-in-quiz");
+    }
+    var hub = document.getElementById("gat-onboarded-active-hub");
+    if (hub) hub.style.display = "none";
+    if (typeof window.enforceCleanOnboardingOnlyOnView0 === "function") {
+      window.enforceCleanOnboardingOnlyOnView0();
+    }
+  };
+
   window.gatWizBack = function() {
     const st = window.__gatWizardState;
     if (st.mode === "em2") st.mode = "em1";
@@ -3164,9 +3199,13 @@
     else if (st.mode === "q2b") st.mode = "q2";
     else if (st.mode === "q2") st.mode = "intro_q1";
     else {
-      window._gatUserClickedStartTrack = false;
-      st.mode = "hero_landing";
-      st.forceRetake = false;
+      if (typeof window.gatClearActiveTrackAndResetToIntro === "function") {
+        window.gatClearActiveTrackAndResetToIntro();
+      } else {
+        window._gatUserClickedStartTrack = false;
+        st.mode = "hero_landing";
+        st.forceRetake = false;
+      }
     }
     window.renderGatOnboardingStage();
   };
@@ -4137,6 +4176,7 @@
     const a = st.answers;
 
     function finishWizardAndOpenTracker(isEm) {
+    window.__gatShowRawHeroCover = false;
     window.__gatInChangeTrackMode = false;
     if (window.__gatWizardState) window.__gatWizardState.forceRetake = false;
     if (document.body) document.body.removeAttribute("data-gat-in-quiz");
@@ -4942,6 +4982,7 @@
   function handleTapOrClick(e) {
     var t = e.target;
     if (!t || !t.closest) return;
+    if (t.closest("#gat-draggable-spok-fab")) return;
 
     var pt = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0] : e;
     var moved = Math.hypot((pt.clientX || downX) - downX, (pt.clientY || downY) - downY);
@@ -5319,17 +5360,15 @@
     } else if (st.mode === "em2") {
       st.mode = "em1";
     } else {
-      window.__gatInChangeTrackMode = false;
-      window.__gatShowRawHeroCover = true;
-      window._gatUserClickedStartTrack = false;
-      st.forceRetake = true;
-      st.mode = "hero_landing";
-      if (document.body) {
-        document.body.setAttribute("data-gat-in-quiz", "1");
+      if (typeof window.gatClearActiveTrackAndResetToIntro === "function") {
+        window.gatClearActiveTrackAndResetToIntro();
       }
     }
     if (typeof window.renderGatOnboardingStage === "function") {
       window.renderGatOnboardingStage();
+    }
+    if (typeof window.enforceCleanOnboardingOnlyOnView0 === "function") {
+      window.enforceCleanOnboardingOnlyOnView0();
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -5360,6 +5399,9 @@
     if (typeof window.renderGatOnboardingStage === "function") {
       window.renderGatOnboardingStage();
     }
+    if (typeof window.enforceCleanOnboardingOnlyOnView0 === "function") {
+      window.enforceCleanOnboardingOnlyOnView0();
+    }
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -5369,9 +5411,8 @@
       window.gatForceCloseStepBlueprintModalNow(ev, true);
     }
     if (targetIdx === 4) {
-      var done = (typeof window.isGatOnboardingComplete === "function" && window.isGatOnboardingComplete()) ||
-                 Boolean(window.__gatActiveBlueprint && window.__gatActiveBlueprint.trackId) ||
-                 Boolean(localStorage.getItem("gat_track_blueprint_v1") && localStorage.getItem("gat_track_blueprint_v1").indexOf('"trackId"') !== -1);
+      var done = !window.__gatShowRawHeroCover &&
+                 (typeof window.isGatOnboardingComplete === "function" && window.isGatOnboardingComplete());
       if (!done) {
         if (ev) {
           if (ev.preventDefault) ev.preventDefault();
@@ -5535,6 +5576,9 @@
     if (typeof window.renderGatOnboardingStage === "function") {
       window.renderGatOnboardingStage();
     }
+    if (typeof window.enforceCleanOnboardingOnlyOnView0 === "function") {
+      window.enforceCleanOnboardingOnlyOnView0();
+    }
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -5554,6 +5598,9 @@
     }
     if (typeof window.renderGatOnboardingStage === "function") {
       window.renderGatOnboardingStage();
+    }
+    if (typeof window.enforceCleanOnboardingOnlyOnView0 === "function") {
+      window.enforceCleanOnboardingOnlyOnView0();
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
