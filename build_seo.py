@@ -37,7 +37,7 @@ SPOKES = [
             "ru": "5-dokumentov-apostil-spravka-o-nesudimosti-180-dnej-izrail"
         },
         "seo_titles": {
-            "en": "5 Apostilled Docs, FBI Police Check & 180-Day Rule | Israel",
+            "en": "Apostille Documents & FBI Police Check for Aliyah & Misrad HaPanim",
             "he": "5 מסמכי אפוסטיל, תעודת יושר ושעון 180 הימים במשרד הפנים",
             "fr": "5 Documents Apostillés, Casier Judiciaire & Règle 180 Jours",
             "es": "5 Documentos Apostillados, Antecedentes y Regla de 180 Días",
@@ -257,7 +257,7 @@ SPOKES = [
             "ru": "voprosy-bejt-dina-giyur-izrail-700"
         },
         "seo_titles": {
-            "en": "700 Beit Din Conversion Questions & Answers (2026 Israel)",
+            "en": "Beit Din Conversion Interview Questions & Answers in Israel (Giyur)",
             "he": "700 שאלות ותשובות לבית הדין לגיור בישראל (מאגר הכנה 2026)",
             "fr": "700 Questions & Réponses du Beit Din (Conversion Israël 2026)",
             "es": "700 Preguntas y Respuestas del Beit Din (Guiur Israel 2026)",
@@ -277,7 +277,7 @@ SPOKES = [
             "ru": "300-voprosov-sobesedovanie-stupro-mvd-izrailya"
         },
         "seo_titles": {
-            "en": "300 Misrad HaPanim Couples Visa Questions (Nohal 5.2.0008)",
+            "en": "Misrad HaPanim Spousal Visa Couples Interview Questions (StuPro 5.2.0008)",
             "he": "300 שאלות שימוע זוגי במשרד הפנים (נוהל 5.2.0008 / 5.2.0009)",
             "fr": "300 Questions d'Entretien Couple Misrad HaPanim (5.2.0008)",
             "es": "300 Preguntas de Entrevista de Pareja Misrad HaPanim (5.2.0008)",
@@ -2823,7 +2823,7 @@ FORM_DEEP_SECTIONS_I18N = {
 }
 
 FORMS_HUB_SEO_TITLES = {
-    "en": "8 Official Misrad HaPanim (PIBA) & Nativ Hebrew Forms Vault",
+    "en": "Official Misrad HaPanim (PIBA) & Nativ Hebrew Forms Auto-Filler",
     "he": "מאגר 8 טפסי משרד הפנים ונתיב להורדה ומילוי אוטומטי בעברית",
     "fr": "Les 8 Formulaires Officiels Misrad HaPanim (PIBA) & Nativ",
     "es": "Los 8 Formularios Oficiales de Misrad HaPanim (PIBA) y Nativ",
