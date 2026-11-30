@@ -15,8 +15,52 @@
  * ============================================================================ */
 (function initGatOnboardingAndTrajectoryEngine() {
   var arrowChar = "→";
+  function PurgeTrackKeysNow() {
+    try {
+      [
+        "gat_track_blueprint_v1",
+        "gat_onboarding_completed_v3",
+        "gat_onboarding_completed_v2",
+        "gat_onboarding_done",
+        "gat_saved_track_snapshot_v2",
+        "gat_active_track_v1",
+        "gat_active_track_title_v2",
+        "gat_last_track_id",
+        "gat_selected_track"
+      ].forEach(function(k) { localStorage.removeItem(k); });
+      var cNames = ["perm_gat_onboard_v3", "perm_gat_onboard_v2", "perm_gat_onboarding_done"];
+      var host = window.location.hostname || "giyuraliyahtrack.com";
+      var doms = ["", "; domain=" + host, "; domain=." + host, "; domain=giyuraliyahtrack.com", "; domain=.giyuraliyahtrack.com"];
+      var paths = ["/", "/he", "/fr", "/es", "/de", "/ru"];
+      cNames.forEach(function(cn) {
+        paths.forEach(function(p) {
+          doms.forEach(function(dm) {
+            document.cookie = cn + "=; path=" + p + dm + "; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax";
+          });
+        });
+      });
+    } catch (e) {}
+  }
+
+  function isTrackExplicitlyUndone() {
+    try {
+      return localStorage.getItem("gat_track_undone_v1") === "1";
+    } catch (e) {
+      return false;
+    }
+  }
+
+  if (isTrackExplicitlyUndone()) {
+    window.__gatActiveBlueprint = null;
+    PurgeTrackKeysNow();
+  }
+
   function readLocalBlueprint() {
     try {
+      if (isTrackExplicitlyUndone()) {
+        PurgeTrackKeysNow();
+        return null;
+      }
       const raw = localStorage.getItem("gat_track_blueprint_v1");
       if (!raw) return null;
       const parsed = JSON.parse(raw);
@@ -29,6 +73,9 @@
 
   function persistActiveBlueprintToLocal(bp) {
     try {
+      if (isTrackExplicitlyUndone() || window.__gatShowRawHeroCover || window.__gatInChangeTrackMode) {
+        return;
+      }
       var target = bp || window.__gatActiveBlueprint;
       if (target && typeof target === "object" && target.trackId) {
         localStorage.setItem("gat_track_blueprint_v1", JSON.stringify(target));
@@ -2675,6 +2722,7 @@
   };
 
   window.restoreGatBlueprintByTrackId = function(trackId, optionalStepId) {
+    try { localStorage.removeItem("gat_track_undone_v1"); } catch (e) {}
     const preset = TRACK_ID_PRESET_ANSWERS[trackId];
     if (!preset) return false;
     window.__gatWizardState.answers = Object.assign({}, window.__gatWizardState.answers, preset.ans);
@@ -2736,6 +2784,7 @@
       const data = await res.json();
       if (data && data.ok) {
         if (act === "load") {
+          if (isTrackExplicitlyUndone()) return false;
           if (data.trackBlueprint) {
             window.__gatActiveBlueprint = enrichServerBlueprint(data.trackBlueprint); persistActiveBlueprintToLocal(window.__gatActiveBlueprint);
             window.__gatWizardState.mode = "timeline";
@@ -2754,6 +2803,7 @@
 
   // Public hydration hook called whenever `restore_wa_session`, `wa_verify_login`, or `claim_pass` returns userData
   window.applyServerTrackBlueprint = function(serverBp) {
+    if (isTrackExplicitlyUndone()) return;
     if (serverBp && typeof serverBp === "object" && serverBp.trackId) {
       // If user just created a fresh blueprint in RAM right before signing in, save the fresh RAM one to Firestore!
       if (window.__gatActiveBlueprint && (!serverBp.updatedAtMs || window.__gatActiveBlueprint.updatedAtMs > serverBp.updatedAtMs)) {
@@ -3157,6 +3207,7 @@
 
   
   window.gatClearActiveTrackAndResetToIntro = function() {
+    try { localStorage.setItem("gat_track_undone_v1", "1"); } catch (e) {}
     window.__gatActiveBlueprint = null;
     window.__gatInChangeTrackMode = false;
     window.__gatShowRawHeroCover = true;
@@ -3169,19 +3220,14 @@
         q3_location: "", q4_detail: "", em_q1_loc: "", em_q2_elig: ""
       };
     }
-    try {
-      localStorage.removeItem("gat_track_blueprint_v1");
-      localStorage.removeItem("gat_onboarding_completed_v3");
-      localStorage.removeItem("gat_onboarding_completed_v2");
-      localStorage.removeItem("gat_onboarding_done");
-      localStorage.removeItem("gat_saved_track_snapshot_v2");
-      document.cookie = "perm_gat_onboard_v3=; path=/; max-age=0; SameSite=Lax";
-      document.cookie = "perm_gat_onboard_v2=; path=/; max-age=0; SameSite=Lax";
-      document.cookie = "perm_gat_onboarding_done=; path=/; max-age=0; SameSite=Lax";
-    } catch (e) {}
+    PurgeTrackKeysNow();
+    if (typeof window.syncGatTrackBlueprintToFirestore === "function") {
+      try { window.syncGatTrackBlueprintToFirestore("reset"); } catch (e) {}
+    }
     if (document.body) {
       document.body.removeAttribute("data-gat-onboarded");
       document.body.removeAttribute("data-gat-in-quiz");
+      document.body.setAttribute("data-gat-human-new", "1");
     }
     var hub = document.getElementById("gat-onboarded-active-hub");
     if (hub) hub.style.display = "none";
@@ -3310,17 +3356,6 @@
                                Boolean(readLocalBlueprint());
     if (isAlreadyOnboarded && !window.__gatActiveBlueprint) {
       window.__gatActiveBlueprint = readLocalBlueprint();
-      if (!window.__gatActiveBlueprint && typeof buildBlueprintFromAnswers === "function") {
-        window.__gatActiveBlueprint = buildBlueprintFromAnswers(st.answers || {
-          q1_goal: "giyur_private",
-          q2_household: "solo",
-          q3_location: "abroad",
-          q4_detail: "priv_orthodox_abroad"
-        }, false, null);
-        if (typeof persistActiveBlueprintToLocal === "function") {
-          persistActiveBlueprintToLocal(window.__gatActiveBlueprint);
-        }
-      }
     }
     if (typeof enrichBlueprintStepIds === "function" && window.__gatActiveBlueprint) {
       window.__gatActiveBlueprint = enrichBlueprintStepIds(window.__gatActiveBlueprint);
@@ -3364,16 +3399,22 @@
           '<button type="button" onclick="window.gatWizStartQuiz()" style="width:100%;background:linear-gradient(135deg,#103856 0%,#03A9F4 100%);color:#ffffff;border:2px solid #38bdf8;border-radius:13px;padding:13px 16px;font-size:1.02rem;font-weight:900;text-transform:uppercase;letter-spacing:0.03em;cursor:pointer;box-shadow:0 7px 18px rgba(3,169,244,0.28);display:flex;align-items:center;justify-content:center;gap:8px;">' +
             '<strong style="font-weight:900;text-transform:uppercase;letter-spacing:0.03em;">' + escHtml(mhObj.cta) + '</strong>' +
           '</button>' +
+          '<div id="gat-static-cover-ask-spok-row" style="display:flex;align-items:center;justify-content:' + (l === "he" ? "flex-start" : "flex-end") + ';min-height:46px;margin-top:10px;padding:6px 70px 4px 70px;">' +
+            '<span id="gat-static-cover-ask-spok-text" onclick="if(typeof window.gatOpenSpokDrawerNow===\'function\')window.gatOpenSpokDrawerNow();else if(typeof window.toggleGatHelpdesk===\'function\')window.toggleGatHelpdesk(true);" style="cursor:pointer;font-size:0.95rem;font-weight:900;color:#0284c7 !important;-webkit-text-fill-color:#0284c7 !important;background:transparent !important;border:none !important;padding:4px 6px;display:inline-flex;align-items:center;gap:5px;user-select:none;">' +
+              escHtml(({en:"✨ Ask Spok →",he:"✨ שאלו את ספוק ←",fr:"✨ Demander à Spok →",es:"✨ Preguntar a Spok →",de:"✨ Spok fragen →",ru:"✨ Спросить Спока →"})[l] || "✨ Ask Spok →") +
+            '</span>' +
+          '</div>' +
         '</div>';
       if (typeof window.syncLiveAddressableUrl === "function") window.syncLiveAddressableUrl();
       if (typeof window.updateBackBarUI === "function") window.updateBackBarUI();
+      if (typeof window.syncGatAskSpokSidle === "function") { window.syncGatAskSpokSidle(); setTimeout(window.syncGatAskSpokSidle, 30); }
       if (typeof window.syncOnboardingAndTrackerLifecycle === "function") {
         try { window.syncOnboardingAndTrackerLifecycle(); } catch (e) {}
       }
       return;
     }
     const isRtl = (l === "he");
-    const arrowChar = isRtl ? "←" : "→";
+    var arrowChar = isRtl ? "←" : "→";
     host.dir = isRtl ? "rtl" : "ltr";
     // st initialized at top
     if (window.__gatActiveBlueprint && !st.forceRetake) {
@@ -3643,6 +3684,7 @@
         '</div>';
       if (typeof window.syncLiveAddressableUrl === "function") window.syncLiveAddressableUrl();
       if (typeof window.updateBackBarUI === "function") window.updateBackBarUI();
+      if (typeof window.syncGatAskSpokSidle === "function") { window.syncGatAskSpokSidle(); setTimeout(window.syncGatAskSpokSidle, 30); }
       return;
     }
 
@@ -3751,6 +3793,7 @@
       '</div>';
     if (typeof window.syncLiveAddressableUrl === "function") window.syncLiveAddressableUrl();
     if (typeof window.updateBackBarUI === "function") window.updateBackBarUI();
+      if (typeof window.syncGatAskSpokSidle === "function") { window.syncGatAskSpokSidle(); setTimeout(window.syncGatAskSpokSidle, 30); }
   };
 
   // ==========================================================================
@@ -3775,6 +3818,7 @@
     if (typeof window._gatSyncModalScrollLock === "function") window._gatSyncModalScrollLock();
     if (!skipUrlSync && typeof window.syncLiveAddressableUrl === "function") window.syncLiveAddressableUrl();
     if (typeof window.updateBackBarUI === "function") window.updateBackBarUI();
+      if (typeof window.syncGatAskSpokSidle === "function") { window.syncGatAskSpokSidle(); setTimeout(window.syncGatAskSpokSidle, 30); }
   };
 
   window.openGatStepBlueprintModal = function(stepId, stepIdx, skipStackPush) {
@@ -3879,6 +3923,7 @@
     if (typeof window._gatSyncModalScrollLock === "function") window._gatSyncModalScrollLock();
     /* do not mutate URL with ?trackId= when opening modal */
     if (typeof window.updateBackBarUI === "function") window.updateBackBarUI();
+      if (typeof window.syncGatAskSpokSidle === "function") { window.syncGatAskSpokSidle(); setTimeout(window.syncGatAskSpokSidle, 30); }
   };
 
   window.toggleGatStepComplete = function(stepId) { setTimeout(function(){ if(window.__gatActiveBlueprint && typeof window.__gatPersistActiveBlueprintToLocal==="function"){ window.__gatPersistActiveBlueprintToLocal(window.__gatActiveBlueprint); } if(typeof window.renderGatOnboardingStage==="function"){ window.renderGatOnboardingStage(); } }, 20);
@@ -4176,6 +4221,7 @@
     const a = st.answers;
 
     function finishWizardAndOpenTracker(isEm) {
+    try { localStorage.removeItem("gat_track_undone_v1"); } catch (e) {}
     window.__gatShowRawHeroCover = false;
     window.__gatInChangeTrackMode = false;
     if (window.__gatWizardState) window.__gatWizardState.forceRetake = false;
@@ -4298,7 +4344,7 @@
 
     const l = getLang();
     const isRtl = (l === "he");
-    const arrowChar = isRtl ? "←" : "→";
+    var arrowChar = isRtl ? "←" : "→";
     const t = UI[l] || UI.en;
     const tk = (window.GAT_TRACKER_I18N_6L && window.GAT_TRACKER_I18N_6L[l]) ? window.GAT_TRACKER_I18N_6L[l] : (window.GAT_TRACKER_I18N_6L ? window.GAT_TRACKER_I18N_6L.en : {});
 
@@ -4589,82 +4635,7 @@
   }
 })();
 
-// === GAT MEET SPOK EARLY ONBOARDING HOOK V1 START ===
-(function initMeetSpokOnboardingBannerV1() {
-  if (window._gatMeetSpokObV1) return;
-  window._gatMeetSpokObV1 = true;
-
-  const MEET_SPOK_I18N = {
-    en: {
-      line: "🖖 Hi, I'm <strong>Spok</strong> — your 24/7 Aliyah, Conversion &amp; Misrad HaPanim guide.",
-      btn: "✨ Ask Spok →"
-    },
-    he: {
-      line: "🖖 שלום, אני <strong>Spok (ספוק)</strong> — המלווה האישי שלכם 24/7 לעלייה, גיור ומשרד הפנים.",
-      btn: "✨ שאלו את Spok ←"
-    },
-    fr: {
-      line: "🖖 Bonjour, je suis <strong>Spok</strong> — votre guide 24/7 Aliyah, Conversion &amp; Misrad HaPanim.",
-      btn: "✨ Demander à Spok →"
-    },
-    es: {
-      line: "🖖 Hola, soy <strong>Spok</strong> — tu guía 24/7 de Aliyá, Conversión y Misrad HaPanim.",
-      btn: "✨ Preguntar a Spok →"
-    },
-    de: {
-      line: "🖖 Hallo, ich bin <strong>Spok</strong> — Ihr 24/7 Lotse für Alija, Giur &amp; Misrad HaPanim.",
-      btn: "✨ Spok fragen →"
-    },
-    ru: {
-      line: "🖖 Привет, я <strong>Spok (Спок)</strong> — ваш гид 24/7 по репатриации, гиюру и МВД Израиля.",
-      btn: "✨ Спросить Spok →"
-    }
-  };
-
-  function curLang() {
-    const seg = (window.location.pathname.split("/")[1] || "").toLowerCase();
-    if (MEET_SPOK_I18N[seg]) return seg;
-    const st = String(window.appLang || window.gatLang || document.documentElement.lang || "en").slice(0, 2).toLowerCase();
-    return MEET_SPOK_I18N[st] ? st : "en";
-  }
-
-  function injectMeetSpokPill() {
-    const stage = document.getElementById("gat-onboarding-stage");
-    if (!stage || document.getElementById("gat-meet-spok-early-bar")) return;
-    const mode = (window.__gatWizardState && window.__gatWizardState.mode) || "";
-    if (mode && mode !== "hero_landing" && mode !== "intro_q1") return;
-
-    const l = curLang();
-    const t = MEET_SPOK_I18N[l] || MEET_SPOK_I18N.en;
-    const bar = document.createElement("div");
-    bar.id = "gat-meet-spok-early-bar";
-    bar.dir = (l === "he") ? "rtl" : "ltr";
-    bar.style.cssText = "background:#f0f9ff;border:1.5px solid #38bdf8;border-radius:14px;padding:9px 13px;margin:0 0 12px 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 4px 12px rgba(3,169,244,0.10);";
-    bar.innerHTML =
-      '<span style="font-size:0.82rem;color:#103856;font-weight:700;line-height:1.4;">' + t.line + '</span>' +
-      '<button type="button" onclick="if(typeof window.askGatAiAboutTrackStep===\'function\'){window.askGatAiAboutTrackStep(null);}else if(typeof window.toggleGatHelpdesk===\'function\'){window.toggleGatHelpdesk(true);}" style="background:linear-gradient(135deg,#103856 0%,#03A9F4 100%);color:#ffffff;border:none;border-radius:999px;padding:6px 13px;font-size:0.78rem;font-weight:900;cursor:pointer;white-space:nowrap;">' + t.btn + '</button>';
-
-    stage.insertBefore(bar, stage.firstChild);
-  }
-
-  if (typeof window.renderGatOnboardingStage === "function" && !window.renderGatOnboardingStage._spokWrapped) {
-    const origRender = window.renderGatOnboardingStage;
-    const wrapped = function() {
-      const r = origRender.apply(this, arguments);
-      injectMeetSpokPill();
-      return r;
-    };
-    wrapped._spokWrapped = true;
-    window.renderGatOnboardingStage = wrapped;
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function() { setTimeout(injectMeetSpokPill, 30); });
-  } else {
-    setTimeout(injectMeetSpokPill, 30);
-  }
-})();
-// === GAT MEET SPOK EARLY ONBOARDING HOOK V1 END ===
+// === GAT MEET SPOK EARLY ONBOARDING HOOK V1 REMOVED (NO TOP BANNER) ===
 
 /* === GAT_SPOK_BOTTOM_PILL_NEXT_TO_FAB_V1 === */
 (function initGatSpokBottomPillV2() { return; /* disabled: Line-1 SSOT owns Spok FAB */
@@ -4906,6 +4877,7 @@
   var downX = 0, downY = 0;
 
   window.gatOpenSpokDrawerNow = function() {
+    if (typeof window.markGatSpokOpenedForever === "function") window.markGatSpokOpenedForever();
     if (typeof window.toggleGatHelpdesk === "function") {
       try { window.toggleGatHelpdesk(true); } catch (e) {}
     }
@@ -5026,7 +4998,7 @@
   var origRenderStage = window.renderGatOnboardingStage;
   if (typeof origRenderStage === "function") {
     var wrappedStage = function() {
-      if (window.__gatActiveBlueprint && window.__gatActiveBlueprint.trackId && typeof window.__gatPersistActiveBlueprintToLocal === "function") {
+      if (!window.__gatShowRawHeroCover && !window.__gatInChangeTrackMode && window.__gatActiveBlueprint && window.__gatActiveBlueprint.trackId && typeof window.__gatPersistActiveBlueprintToLocal === "function") {
         window.__gatPersistActiveBlueprintToLocal(window.__gatActiveBlueprint);
       }
       var res = origRenderStage.apply(this, arguments);
@@ -5410,6 +5382,14 @@
     if (window.__gatStepModalIsOpen) {
       window.gatForceCloseStepBlueprintModalNow(ev, true);
     }
+    var curP = (window.location.pathname || "/").replace(/\/index\.html$/i, "").replace(/\/+$/, "");
+    var isRootHub = (curP === "" || /^\/(he|fr|es|de|ru)$/i.test(curP));
+    if (!isRootHub) {
+      var seg = (window.location.pathname.split("/")[1] || "").toLowerCase();
+      var baseHub = (["he", "fr", "es", "de", "ru"].indexOf(seg) !== -1) ? ("/" + seg + "/") : "/";
+      window.location.href = (targetIdx === 0) ? baseHub : (baseHub + "?tab=" + targetIdx);
+      return false;
+    }
     if (targetIdx === 4) {
       var done = !window.__gatShowRawHeroCover &&
                  (typeof window.isGatOnboardingComplete === "function" && window.isGatOnboardingComplete());
@@ -5455,6 +5435,7 @@
     if (targetIdx === 0 && !window.__gatInChangeTrackMode && !window.__gatShowRawHeroCover && typeof window.renderGatOnboardingStage === "function") {
       window.renderGatOnboardingStage();
     }
+    if (typeof window.updateBackBarUI === "function") window.updateBackBarUI();
     window.scrollTo({ top: 0, behavior: "smooth" });
     return false;
   };
@@ -5526,6 +5507,7 @@
       }
     }
 
+    if (typeof window.updateBackBarUI === "function") window.updateBackBarUI();
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 

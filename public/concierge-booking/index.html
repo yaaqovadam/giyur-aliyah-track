@@ -2200,7 +2200,7 @@
   })();
   </script>
 
-  <script src="/i18n/tracking_partner.js?v=1796024157"></script>
+  <script src="/i18n/tracking_partner.js?v=1796034503"></script>
 <!-- SLIDE-OUT HAMBURGER DRAWER (EXACT ZEHUT 2026 STYLE FROM INDEX.HTML) -->
 <style id="gat-pricing-zehut-drawer-css">
   header.app-header {
@@ -2790,6 +2790,10 @@
   // Override window.isGatOnboardingComplete & window.markGatOnboardingComplete so ALL modules share ONBOARD_KEY_V3
   window.isGatOnboardingComplete = function() {
     try {
+      if (localStorage.getItem('gat_track_undone_v1') === '1') return false;
+      if (window.__gatShowRawHeroCover || window.__gatInChangeTrackMode) return false;
+      var _activeSt = window.__gatWizardState || window.__gatWizState;
+      if (_activeSt && (_activeSt.forceRetake || ['intro_q1','q2','q2b','q3','q4','em1','em2'].indexOf(_activeSt.mode) !== -1)) return false;
       if (localStorage.getItem('gat_onboarding_completed_v3') === '1') return true;
       if (typeof document !== 'undefined' && document.cookie && document.cookie.indexOf('perm_gat_onboard_v3=1') !== -1) return true;
       if (Boolean(window.__gatActiveBlueprint && window.__gatActiveBlueprint.trackId)) return true;

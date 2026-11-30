@@ -3,7 +3,8 @@
   if (window.__gatLine1SsotActive) return;
   window.__gatLine1SsotActive = true;
 
-  var SPOK_POS_KEY = "gat_spok_fab_xy_v6";
+  var SPOK_POS_KEY = "gat_spok_fab_xy_v10";
+  var SPOK_OPENED_KEY = "gat_spok_opened_v10";
   var hadInitialTab4Param = (/[?&]tab=4\b/.test(window.location.search || "") || window.location.hash === "#view-4");
 
   function isSearchCrawler() {
@@ -18,20 +19,29 @@
     st.textContent = [
       "/* 1. Appbar, Globe Pill & Language Dropdown SSOT */",
       "header.app-header { position:fixed !important; top:0 !important; left:0 !important; right:0 !important; width:100% !important; height:62px !important; background:#082548 !important; border-bottom:1px solid rgba(2,136,232,0.35) !important; box-shadow:0 2px 10px rgba(8,37,72,0.22) !important; display:flex !important; align-items:center !important; justify-content:space-between !important; padding:0 18px !important; z-index:9500 !important; }",
-      ".app-header .app-nav-back { display:inline-flex !important; align-items:center !important; justify-content:center !important; width:28px !important; height:36px !important; margin-inline-start:-6px !important; margin-inline-end:4px !important; color:#ffffff !important; text-decoration:none !important; background:transparent !important; border:none !important; cursor:pointer !important; }",
+      ".app-header .app-nav-back:not(.visible) { display:none !important; } .app-header .app-nav-back.visible { display:inline-flex !important; align-items:center !important; justify-content:center !important; width:28px !important; height:36px !important; margin-inline-start:-6px !important; margin-inline-end:4px !important; color:#ffffff !important; text-decoration:none !important; background:transparent !important; border:none !important; cursor:pointer !important; }",
       ".app-header .app-nav-back svg { width:22px !important; height:22px !important; stroke:#ffffff !important; stroke-width:2.5 !important; stroke-linecap:round !important; stroke-linejoin:round !important; fill:none !important; }",
       ".app-header .brand { display:inline-flex !important; align-items:center !important; text-decoration:none !important; gap:0 !important; flex-shrink:0 !important; }",
       ".app-header .brand-title { font-size:1.25rem !important; font-weight:850 !important; letter-spacing:-0.4px !important; color:#ffffff !important; white-space:nowrap !important; text-decoration:none !important; }",
       ".app-header .brand-title span { color:#0298ec !important; }",
       ".app-header .header-right { display:flex !important; align-items:center !important; gap:10px !important; }",
-      ".app-header .lang-btn, #globe-lang-btn { background:rgba(255,255,255,0.1) !important; border:1.5px solid rgba(2,136,232,0.65) !important; color:#ffffff !important; height:36px !important; padding:0 11px !important; border-radius:999px !important; font-size:0.78rem !important; font-weight:800 !important; cursor:pointer !important; display:inline-flex !important; align-items:center !important; justify-content:center !important; gap:5px !important; white-space:nowrap !important; flex-shrink:0 !important; }",
-      ".app-header .lang-btn svg, #globe-lang-btn svg { width:14px !important; height:14px !important; min-width:14px !important; min-height:14px !important; stroke:#38bdf8 !important; fill:none !important; stroke-width:2 !important; display:inline-block !important; }",
+      "body[data-gat-is-home-root='1'] .app-header .app-nav-back, body[data-gat-is-home-root='1'] #app-nav-back { display:none !important; }",
+      "body[data-gat-is-home-root='1'] .app-header .brand { display:inline-flex !important; }",
+      "body[data-gat-is-home-root='0'] .app-header .app-nav-back, body[data-gat-is-home-root='0'] #app-nav-back { display:inline-flex !important; }",
+      "body[data-gat-is-home-root='0'] .app-header .brand { display:none !important; }",
+      "@media (max-width: 410px) { .app-header { padding:0 10px !important; } .app-header .brand-title { font-size:1.1rem !important; } .app-header .header-right { gap:6px !important; } }",
+      "#gat-top-search-trigger-btn { background:transparent !important; border:none !important; box-shadow:none !important; color:#ffffff !important; width:38px !important; height:40px !important; min-width:38px !important; display:inline-flex !important; align-items:center !important; justify-content:center !important; cursor:pointer !important; padding:0 !important; margin-inline-start:auto !important; margin-inline-end:-7px !important; flex-shrink:0 !important; }",
+      "#gat-top-search-trigger-btn svg { width:25px !important; height:25px !important; stroke:#ffffff !important; stroke-width:2.35 !important; fill:none !important; }",
+      "#appbar-profile-btn { margin-inline-start:0 !important; }",
+      ".app-header .lang-btn, #globe-lang-btn { background:transparent !important; border:none !important; box-shadow:none !important; border-radius:0 !important; padding:2px 4px !important; color:#ffffff !important; display:inline-flex !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; gap:1px !important; cursor:pointer !important; height:38px !important; min-width:30px !important; }",
+      ".app-header .lang-btn svg, #globe-lang-btn svg { width:17px !important; height:17px !important; min-width:17px !important; min-height:17px !important; stroke:#38bdf8 !important; fill:none !important; stroke-width:2 !important; }",
       "#gat-lang-pop { position:fixed !important; top:58px !important; right:54px !important; background:#ffffff !important; border:1.5px solid #cbd5e1 !important; border-radius:14px !important; box-shadow:0 14px 34px rgba(8,37,72,0.25) !important; padding:6px !important; z-index:99999 !important; display:none !important; flex-direction:column !important; gap:3px !important; min-width:168px !important; }",
       "html[dir='rtl'] #gat-lang-pop { right:auto !important; left:54px !important; }",
       "#gat-lang-pop.open { display:flex !important; }",
       ".gat-lang-opt { display:flex !important; align-items:center !important; justify-content:space-between !important; gap:10px !important; padding:8px 11px !important; border-radius:9px !important; border:none !important; background:transparent !important; color:#082548 !important; -webkit-text-fill-color:#082548 !important; font-size:0.84rem !important; font-weight:800 !important; cursor:pointer !important; text-align:left !important; width:100% !important; }",
       ".gat-lang-opt:hover, .gat-lang-opt.active { background:#e0f2fe !important; color:#0284c7 !important; -webkit-text-fill-color:#0284c7 !important; }",
       "/* 2. Universal 🖖 Spok Button SSOT */",
+      "#gat-meet-spok-early-bar, #gat-hero-inline-spok-row, #gat-hero-spok-inline-row, #gat-hero-inline-spok-pill, #gat-ask-spok-inline-pill, #gat-ask-spok-bottom-pill { display:none !important; visibility:hidden !important; height:0 !important; margin:0 !important; padding:0 !important; overflow:hidden !important; border:none !important; }",
       "#gat-hd-fab, #gat-legacy-noop-fab, #gat-legacy-disabled-spok-fab { display:none !important; visibility:hidden !important; pointer-events:none !important; }",
       "#gat-draggable-spok-fab { position:fixed !important; width:54px !important; height:54px !important; min-width:54px !important; min-height:54px !important; border-radius:50% !important; background:radial-gradient(circle at 32% 28%, #38bdf8 0%, #0284c7 52%, #0369a1 100%) !important; border:2px solid #38bdf8 !important; box-shadow:0 6px 16px rgba(2,132,199,0.44), inset 0 1px 2px rgba(255,255,255,0.4) !important; display:inline-flex !important; align-items:center !important; justify-content:center !important; padding:0 !important; margin:0 !important; cursor:grab !important; touch-action:none !important; user-select:none !important; -webkit-user-select:none !important; -webkit-user-drag:none !important; z-index:2147483640 !important; }",
       "#gat-draggable-spok-fab:active { cursor:grabbing !important; }",
@@ -62,6 +72,7 @@
   }
 
   function isUserTrulyOnboardedAndNotInQuiz() {
+    try { if (localStorage.getItem("gat_track_undone_v1") === "1") return false; } catch (e) {}
     if (window.__gatShowRawHeroCover || window.__gatInChangeTrackMode) return false;
     var st = window.__gatWizardState || window.__gatWizState;
     if (st && (st.forceRetake || ["intro_q1", "q2", "q2b", "q3", "q4", "em1", "em2"].indexOf(st.mode) !== -1)) {
@@ -76,31 +87,75 @@
     return false;
   }
 
+  window.isTrueRootHubPath = function() {
+    var p = (window.location.pathname || "/").replace(/\/index\.html$/i, "").replace(/\/+$/, "");
+    return (p === "" || /^\/(he|fr|es|de|ru)$/i.test(p));
+  };
+
   window.enforceCleanOnboardingOnlyOnView0 = function() {
     if (!document.body) return;
+    // Always hide crawler-only .gat-hub-pillar-links for human visitors on all pages
+    if (!isSearchCrawler()) {
+      var pillarNavs = document.querySelectorAll(".gat-hub-pillar-links");
+      for (var p = 0; p < pillarNavs.length; p++) {
+        pillarNavs[p].style.setProperty("display", "none", "important");
+      }
+    }
+    // CRITICAL: On Spoke & Form pages (anything other than /, /he/, /fr/, /es/, /de/, /ru/),
+    // NEVER hide #view-0 children! Always show the spoke <article> and hide #gat-onboarding-stage.
+    if (!window.isTrueRootHubPath()) {
+      document.body.removeAttribute("data-gat-hide-v0-extras");
+      document.body.removeAttribute("data-gat-human-new");
+      var spStage = document.getElementById("gat-onboarding-stage");
+      if (spStage) spStage.style.setProperty("display", "none", "important");
+      var spFunnel = document.getElementById("gat-3track-funnel-card");
+      if (spFunnel) spFunnel.style.setProperty("display", "none", "important");
+      var spV0 = document.getElementById("view-0");
+      if (spV0 && (!window.gatActiveTab || window.gatActiveTab === 0)) {
+        spV0.classList.add("active");
+        spV0.style.setProperty("display", "block", "important");
+        var spChs = spV0.children;
+        for (var k = 0; k < spChs.length; k++) {
+          var cEl = spChs[k];
+          if (!cEl || cEl.id === "gat-onboarding-stage" || cEl.id === "gat-3track-funnel-card") continue;
+          cEl.style.removeProperty("display");
+        }
+      }
+      return;
+    }
+
     if (isSearchCrawler()) {
       document.body.setAttribute("data-gat-seo-bot", "1");
       document.body.removeAttribute("data-gat-hide-v0-extras");
       return;
     }
     var v0 = document.getElementById("view-0");
+    var stage = document.getElementById("gat-onboarding-stage");
     var onboardedAndDone = isUserTrulyOnboardedAndNotInQuiz();
     if (!onboardedAndDone) {
-      document.body.setAttribute("data-gat-hide-v0-extras", "1");
-      document.body.setAttribute("data-gat-human-new", "1");
-      document.body.removeAttribute("data-gat-onboarded");
-      if (v0) {
-        var chs = v0.children;
-        for (var i = 0; i < chs.length; i++) {
-          var ch = chs[i];
-          if (!ch || ch.id === "gat-onboarding-stage") continue;
-          ch.style.setProperty("display", "none", "important");
+      if (stage && stage.innerHTML.trim().length > 20) {
+        document.body.setAttribute("data-gat-hide-v0-extras", "1");
+        document.body.setAttribute("data-gat-human-new", "1");
+        document.body.removeAttribute("data-gat-onboarded");
+        stage.style.setProperty("display", "block", "important");
+        stage.style.setProperty("visibility", "visible", "important");
+        stage.style.setProperty("opacity", "1", "important");
+        if (v0 && (!window.gatActiveTab || window.gatActiveTab === 0)) {
+          v0.style.setProperty("display", "block", "important");
+          var chs = v0.children;
+          for (var i = 0; i < chs.length; i++) {
+            var ch = chs[i];
+            if (!ch || ch.id === "gat-onboarding-stage") continue;
+            ch.style.setProperty("display", "none", "important");
+          }
         }
+        var faq0 = document.getElementById("gat-tab-faq-0");
+        if (faq0) faq0.style.setProperty("display", "none", "important");
+        var hub = document.getElementById("gat-onboarded-active-hub");
+        if (hub) hub.style.setProperty("display", "none", "important");
+      } else {
+        document.body.removeAttribute("data-gat-hide-v0-extras");
       }
-      var faq0 = document.getElementById("gat-tab-faq-0");
-      if (faq0) faq0.style.setProperty("display", "none", "important");
-      var hub = document.getElementById("gat-onboarded-active-hub");
-      if (hub) hub.style.setProperty("display", "none", "important");
     } else {
       document.body.removeAttribute("data-gat-hide-v0-extras");
       document.body.removeAttribute("data-gat-human-new");
@@ -121,7 +176,14 @@
     return { x: cx, y: cy };
   }
 
+  window.markGatSpokOpenedForever = function() {
+    try { localStorage.setItem("gat_spok_opened_v10", "1"); } catch (e) {}
+    var row = document.getElementById("gat-static-cover-ask-spok-row");
+    if (row) row.style.setProperty("display", "none", "important");
+  };
+
   function openSpokChatNow() {
+    window.markGatSpokOpenedForever();
     if (typeof window.gatOpenSpokDrawerNow === "function") {
       window.gatOpenSpokDrawerNow();
       return;
@@ -300,29 +362,72 @@
     return false;
   }
 
-  function applyInitialOrClampedPos(fab) {
+  function syncAskSpokRowAndSidleFab(fab) {
     var vw = window.innerWidth || document.documentElement.clientWidth || 390;
     var vh = window.innerHeight || document.documentElement.clientHeight || 700;
+    var openedEver = false;
     var saved = null;
-    try { saved = JSON.parse(localStorage.getItem(SPOK_POS_KEY) || "null"); } catch (e) {}
+    try {
+      openedEver = (localStorage.getItem("gat_spok_opened_v10") === "1");
+      saved = JSON.parse(localStorage.getItem(SPOK_POS_KEY) || "null");
+    } catch (e) {}
+
+    var askRow = document.getElementById("gat-static-cover-ask-spok-row");
+    var askText = document.getElementById("gat-static-cover-ask-spok-text") || (askRow && askRow.querySelector("span"));
+    var heroCard = document.getElementById("gat-wiz-step-hero_landing");
+    var v0 = document.getElementById("view-0");
+    var onOnboardingCover = Boolean(heroCard && heroCard.offsetParent !== null && (!v0 || v0.classList.contains("active")));
+
+    // Rule 1: Once Spok has been opened even once, "✨ Ask Spok →" NEVER returns.
+    // Otherwise, it shows ONLY when on the homepage onboarding cover card.
+    if (openedEver || !onOnboardingCover) {
+      if (askRow) askRow.style.setProperty("display", "none", "important");
+    } else if (askRow) {
+      askRow.style.setProperty("display", "flex", "important");
+    }
+
+    // Rule 2: Once the user moves/drags 🖖, it stays where they moved it and NEVER snaps back
     if (saved && typeof saved.x === "number" && typeof saved.y === "number" && saved.x >= 0 && saved.x <= vw - 40 && saved.y >= 0 && saved.y <= vh - 40) {
       fab.setAttribute("data-user-dragged", "1");
-      setFabCoords(fab, saved.x, saved.y);
-    } else {
-      fab.removeAttribute("data-user-dragged");
+      if (fab.getAttribute("data-pos-init") !== "1") {
+        setFabCoords(fab, saved.x, saved.y);
+        fab.setAttribute("data-pos-init", "1");
+      }
+      return;
+    }
+
+    // Rule 3: For as long as "✨ Ask Spok →" appears on the homepage onboarding card (and user hasn't moved 🖖),
+    // sidle 🖖 right up next to the arrow (8px gap, vertically aligned with the text)
+    if (!openedEver && onOnboardingCover && !fab.getAttribute("data-user-dragged") && askRow && askText) {
+      var tRect = askText.getBoundingClientRect();
+      if (tRect.width > 10 && tRect.top > 40 && tRect.bottom <= vh) {
+        var isRtl = (document.documentElement.dir === "rtl");
+        var fabW = 54, fabH = 54;
+        var tx = isRtl ? Math.round(tRect.left - fabW - 8) : Math.round(tRect.right + 8);
+        var ty = Math.round(tRect.top + (tRect.height / 2) - (fabH / 2));
+        setFabCoords(fab, tx, ty);
+        fab.setAttribute("data-pos-init", "1");
+        fab.setAttribute("data-sidled-to-arrow", "1");
+        return;
+      }
+    }
+
+    // Rule 4: When off the onboarding cover page (or after Spok was opened) and user hasn't dragged 🖖,
+    // park 🖖 in the bottom-right corner
+    if (!fab.getAttribute("data-user-dragged") && (fab.getAttribute("data-pos-init") !== "1" || fab.getAttribute("data-sidled-to-arrow") === "1")) {
+      fab.removeAttribute("data-sidled-to-arrow");
       fab.style.setProperty("position", "fixed", "important");
       fab.style.setProperty("bottom", "calc(80px + env(safe-area-inset-bottom, 0px))", "important");
       fab.style.setProperty("right", "16px", "important");
       fab.style.setProperty("left", "auto", "important");
       fab.style.setProperty("top", "auto", "important");
+      fab.setAttribute("data-pos-init", "1");
     }
-    fab.setAttribute("data-pos-init", "1");
   }
 
   function ensureSingleDraggableVulcanSpok(forceReposition) {
     if (!document.body) return;
 
-    // 1. Always hide every legacy/duplicate Spok button or floating pill across the entire DOM
     var legacyIds = ["gat-hd-fab", "gat-legacy-noop-fab", "gat-legacy-disabled-spok-fab", "gat-ask-spok-bottom-pill", "gat-spok-fab", "spok-fab-pill", "ask-spok-pill"];
     for (var k = 0; k < legacyIds.length; k++) {
       var leg = document.getElementById(legacyIds[k]);
@@ -333,7 +438,6 @@
       }
     }
 
-    // 2. Deduplicate #gat-draggable-spok-fab so strictly ONE exists on document.body
     var allFabs = document.querySelectorAll("#gat-draggable-spok-fab");
     for (var i = 1; i < allFabs.length; i++) {
       if (allFabs[i] && allFabs[i].parentNode) allFabs[i].parentNode.removeChild(allFabs[i]);
@@ -344,35 +448,40 @@
       fab.type = "button";
       fab.id = "gat-draggable-spok-fab";
       fab.setAttribute("aria-label", "Ask Spok");
-      fab.innerHTML = '<span class="gat-vulcan-hand">\ud83d\udd96</span>';
+      fab.innerHTML = '<span class="gat-vulcan-hand">🖖</span>';
       document.body.appendChild(fab);
     } else if (fab.parentElement !== document.body) {
       document.body.appendChild(fab);
     }
     if (fab.hasAttribute("onclick")) fab.removeAttribute("onclick");
     if (!fab.querySelector(".gat-vulcan-hand")) {
-      fab.innerHTML = '<span class="gat-vulcan-hand">\ud83d\udd96</span>';
+      fab.innerHTML = '<span class="gat-vulcan-hand">🖖</span>';
     }
 
-    // 3. When the chat window is open, hide #gat-draggable-spok-fab completely
     if (isAnySpokChatOpen()) {
+      window.markGatSpokOpenedForever();
       fab.style.setProperty("display", "none", "important");
       fab.style.setProperty("visibility", "hidden", "important");
       fab.style.setProperty("pointer-events", "none", "important");
       return;
     }
 
-    // 4. When the chat window is closed, show #gat-draggable-spok-fab
     fab.style.setProperty("display", "inline-flex", "important");
     fab.style.setProperty("visibility", "visible", "important");
     fab.style.setProperty("opacity", "1", "important");
     fab.style.setProperty("pointer-events", "auto", "important");
 
-    // 5. ONLY set coordinates once on initial mount (or on window resize), NEVER on a 250ms timer!
-    if (!activeFab && (forceReposition === true || fab.getAttribute("data-pos-init") !== "1")) {
-      applyInitialOrClampedPos(fab);
+    if (!activeFab) {
+      syncAskSpokRowAndSidleFab(fab);
     }
   }
+
+  window.syncGatAskSpokSidle = function() {
+    var fab = document.getElementById("gat-draggable-spok-fab");
+    if (fab && !activeFab) syncAskSpokRowAndSidleFab(fab);
+  };
+  window.addEventListener("resize", window.syncGatAskSpokSidle, { passive: true });
+  document.addEventListener("scroll", window.syncGatAskSpokSidle, { capture: true, passive: true });
 
   function tickLine1Ssot() {
     injectLine1SsotCss();
@@ -4729,6 +4838,25 @@ if (typeof document !== 'undefined') {
         rightContainer.insertBefore(profBtn, rightContainer.firstChild);
       }
     }
+    if (!document.getElementById("gat-top-search-trigger-btn")) {
+      var sBtn = document.createElement("button");
+      sBtn.type = "button";
+      sBtn.id = "gat-top-search-trigger-btn";
+      sBtn.setAttribute("aria-label", "Search Site & Ask Spok");
+      sBtn.title = "Search Site & Ask Spok";
+      sBtn.style.cssText = "background:transparent !important;border:none !important;box-shadow:none !important;color:#ffffff !important;width:38px !important;height:40px !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;cursor:pointer !important;padding:0 !important;margin-inline-start:auto !important;margin-inline-end:-7px !important;flex-shrink:0 !important;";
+      sBtn.innerHTML = '<svg viewBox="0 0 24 24" style="width:25px;height:25px;stroke:#ffffff;stroke-width:2.35;fill:none;stroke-linecap:round;stroke-linejoin:round;"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>';
+      sBtn.onclick = function(e) {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        if (typeof window.gatOpenSpokDrawerNow === "function") window.gatOpenSpokDrawerNow();
+        else if (typeof window.toggleGatHelpdesk === "function") window.toggleGatHelpdesk(true);
+        setTimeout(function() {
+          var inp = document.getElementById("gat-hd-input") || document.getElementById("gat-spok-input");
+          if (inp) inp.focus();
+        }, 50);
+      };
+      rightContainer.insertBefore(sBtn, profBtn);
+    }
     window.refreshGatProfileBadge();
   }
 
@@ -4786,13 +4914,11 @@ if (typeof document !== 'undefined') {
   };
 
   window.renderUnifiedHamburgerDrawer = function() {
-    // 1. Retire the duplicate left-edge `❯` pull-tab and left drawer
     const leftHandle = document.getElementById("left-edge-handle");
     if (leftHandle) leftHandle.style.setProperty("display", "none", "important");
     const leftDr = document.getElementById("left-drawer");
     if (leftDr) leftDr.style.setProperty("display", "none", "important");
 
-    // 2. Ensure `#app-drawer` exists on every page
     let appDr = document.getElementById("app-drawer");
     if (!appDr) {
       appDr = document.createElement("div");
@@ -4812,64 +4938,140 @@ if (typeof document !== 'undefined') {
     const l = curLang();
     const t = SHELL_I18N[l] || SHELL_I18N.en;
     const synced = isUserCloudSynced();
-    const rowStyle = "display:flex;align-items:center;gap:9px;width:100%;padding:10px 11px;border:none;border-bottom:1px solid #f1f5f9;background:transparent;color:#082548;font-size:0.86rem;font-weight:800;text-align:start;cursor:pointer;border-radius:9px;text-decoration:none;";
-    const secHeadStyle = "font-size:0.7rem;font-weight:900;color:#0284c7;letter-spacing:0.05em;padding:10px 8px 4px;text-transform:uppercase;";
+    const rowStyle = "display:flex;align-items:center;gap:9px;width:100%;padding:10px 11px;border:none;border-bottom:1px solid #f1f5f9;background:#ffffff;color:#082548;font-size:0.84rem;font-weight:800;text-align:start;cursor:pointer;text-decoration:none;line-height:1.34;border-radius:8px;margin-bottom:4px;";
+
+    const accTitles = {
+      en: [
+        "🛡️ 1. Emergency & Survival Hub",
+        "🛠️ 2. Interactive Tools, Forms & Exam Vaults",
+        "🧭 3. Statutory Playbooks & Vetted Concierge"
+      ],
+      he: [
+        "🛡️ 1. מרכז חירום והישרדות (אנטישמיות, *6405, מזון ומאוחדת)",
+        "🛠️ 2. כלים, 8 טפסים בעברית וסימולטורים (/app/)",
+        "🧭 3. מדריכי המסלולים וליווי מומחים"
+      ],
+      fr: [
+        "🛡️ 1. Urgence & Survie (Antisémitisme, *6405, Aide & Meuhedet)",
+        "🛠️ 2. Outils Interactifs, 8 Formulaires & Simulateurs",
+        "🧭 3. Guides Statutaires & Conciergerie Agréée"
+      ],
+      es: [
+        "🛡️ 1. Emergencia y Supervivencia (Antisemitismo, *6405, Comida y Meuhedet)",
+        "🛠️ 2. Herramientas, 8 Formularios en Hebreo y Simuladores",
+        "🧭 3. Guías Normativas y Concierge Acreditado"
+      ],
+      de: [
+        "🛡️ 1. Notfall & Überleben (Antisemitismus, *6405, Hilfe & Meuhedet)",
+        "🛠️ 2. Interaktive Tools, 8 Hebräische Formulare & Simulatoren",
+        "🧭 3. Gesetzes-Playbooks & Geprüfter Concierge"
+      ],
+      ru: [
+        "🛡️ 1. Экстренная Алия и Выживание (*6405, Помощь и Меухедет)",
+        "🛠️ 2. Инструменты, 8 бланков МВД и Тренажёры (/app/)",
+        "🧭 3. Руководства по трекам и Проверенные эксперты"
+      ]
+    }[l] || [
+      "🛡️ 1. Emergency & Survival Hub",
+      "🛠️ 2. Interactive Tools, Forms & Exam Vaults",
+      "🧭 3. Statutory Playbooks & Vetted Concierge"
+    ];
+
+    const emergUrl = ({
+      en: "/emergency-aliyah-go-bag-shinui-maamad/",
+      he: "/he/aliyat-cherum-tik-mismachim-shinui-maamad/",
+      fr: "/fr/aliyah-urgence-dossier-apostille-shinui-maamad/",
+      es: "/es/aliya-emergencia-carpeta-apostilla-shinui-maamad/",
+      de: "/de/notfall-alija-apostille-dokumente-shinui-maamad/",
+      ru: "/ru/ekstrennaya-repatriaciya-dokumenty-shinuj-maamad/"
+    })[l] || "/emergency-aliyah-go-bag-shinui-maamad/";
+
+    const survUrl = ({
+      en: "/tourist-visa-israel-remote-work-housing-giyur/",
+      he: "/he/ashrat-tayar-avoda-merachok-megurim-bituach-refui/",
+      fr: "/fr/visa-touriste-israel-teletravail-logement-assurance-sante/",
+      es: "/es/visa-turista-israel-trabajo-remoto-alojamiento-seguro-medico/",
+      de: "/de/touristenvisum-israel-fernstudium-wohnung-krankenversicherung/",
+      ru: "/ru/turisticheskaya-viza-izrail-udalennaya-rabota-zhile-strahovka/"
+    })[l] || "/tourist-visa-israel-remote-work-housing-giyur/";
 
     panel.innerHTML =
       '<div>' +
         '<div class="drawer-brand-center" style="margin:0 0 10px 0;padding:4px 10px 12px 10px;border-bottom:1.5px solid #e2e8f0;text-align:center;display:flex;align-items:center;justify-content:space-between;">' +
           '<div style="font-size:1.22rem;font-weight:900;color:#082548;direction:ltr;">Giyur<span style="color:#03A9F4;">Aliyah</span>Track</div>' +
-          '<button type="button" onclick="window.toggleDrawer(false)" style="background:#f1f5f9;color:#082548;border:none;width:30px;height:30px;border-radius:50%;font-weight:900;cursor:pointer;">✕</button>' +
+          '<button type="button" onclick="window.toggleDrawer(false)" style="background:#f1f5f9;color:#082548;border:none;width:30px;height:30px;border-radius:8px;font-weight:900;cursor:pointer;">✕</button>' +
         '</div>' +
 
         // Top 3 Action Pills: Profile & Docs Vault, Sync Devices, All 23 Services & Pricing
-        '<div style="display:flex;flex-direction:column;gap:7px;margin-bottom:10px;">' +
-          '<button type="button" onclick="window.openGatProfileModal(event)" style="width:100%;background:#082548;color:#ffffff;border:2px solid ' + (synced ? '#22c55e' : '#f59e0b') + ';padding:11px 13px;border-radius:11px;font-size:0.86rem;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+        '<div style="display:flex;flex-direction:column;gap:7px;margin-bottom:12px;">' +
+          '<button type="button" onclick="window.openGatProfileModal(event)" style="width:100%;background:#082548;color:#ffffff;border:2px solid #03A9F4;border-radius:11px;padding:10px 12px;font-size:0.84rem;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:space-between;">' +
             '<span>' + t.hamProfile + '</span>' +
             '<span style="font-size:0.75rem;">' + (synced ? '🟢' : '🟠') + ' →</span>' +
           '</button>' +
-          '<button type="button" onclick="window.toggleDrawer(false); if(typeof window.openDeviceSyncModal===\'function\') window.openDeviceSyncModal(); else window.location.href=\'/app/?sync=1\';" style="width:100%;background:linear-gradient(135deg,#082548 0%,#03A9F4 100%);color:#ffffff;border:2px solid #4FC3F7;padding:11px 13px;border-radius:11px;font-size:0.86rem;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">' +
+          '<button type="button" onclick="window.toggleDrawer(false); if(typeof window.openDeviceSyncModal===\'function\') window.openDeviceSyncModal();" style="width:100%;background:linear-gradient(135deg,#0284c7 0%,#03A9F4 100%);color:#ffffff;border:none;border-radius:11px;padding:10px 12px;font-size:0.83rem;font-weight:900;cursor:pointer;text-align:start;">' +
             '<span>' + t.hamSync + '</span>' +
           '</button>' +
-          '<a href="' + (l === "en" ? "/pricing/" : ("/" + l + "/pricing/")) + '" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 13px;border-radius:11px;background:linear-gradient(135deg,#0284c7,#2563eb);color:#ffffff !important;font-weight:900;font-size:0.86rem;text-decoration:none;">' +
+          '<a href="' + (l === "en" ? "/pricing/" : ("/" + l + "/pricing/")) + '" style="display:flex;align-items:center;justify-content:space-between;width:100%;background:#f0f9ff;color:#082548;border:1.5px solid #38bdf8;border-radius:11px;padding:9px 12px;font-size:0.83rem;font-weight:900;text-decoration:none;">' +
             '<span>' + t.hamPricing + '</span><span>→</span>' +
           '</a>' +
         '</div>' +
 
-        // Section 1: Interactive Command Center (/app/)
-        '<div style="' + secHeadStyle + '">' + t.hamSec1 + '</div>' +
-        '<div class="drawer-list" style="display:flex;flex-direction:column;gap:1px;">' +
-          '<button type="button" style="' + rowStyle + '" onclick="window.gatNavAction(\'tab\', 0)">' + t.hamHome + '</button>' +
-          '<button type="button" style="' + rowStyle + '" onclick="window.gatNavAction(\'mod\', \'hebrew-engine\')">' + t.hamForms + '</button>' +
-          '<button type="button" style="' + rowStyle + '" onclick="window.gatNavAction(\'mod\', \'beit-din-150\')">' + t.hamBd + '</button>' +
-          '<button type="button" style="' + rowStyle + '" onclick="window.gatNavAction(\'mod\', \'couples-sync\')">' + t.hamCouples + '</button>' +
-          '<button type="button" style="' + rowStyle + '" onclick="window.gatNavAction(\'mod\', \'songs-prayers\')">' + t.hamSongs + '</button>' +
-          '<button type="button" style="' + rowStyle + '" onclick="window.gatNavAction(\'mod\', \'rabbi-letters\')">' + t.hamLetters + '</button>' +
-          '<button type="button" style="' + rowStyle + '" onclick="window.gatNavAction(\'tab\', 4)">' + t.hamTracker + '</button>' +
-        '</div>' +
+        // ACCORDION 1: 🛡️ Emergency & Survival Hub
+        '<details open style="margin-bottom:10px;background:#fff1f2 !important;border:2px solid #e11d48 !important;border-radius:12px;padding:9px 11px;">' +
+          '<summary style="cursor:pointer;font-size:0.85rem;font-weight:900;color:#9f1239 !important;-webkit-text-fill-color:#9f1239 !important;line-height:1.35;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:6px;">' +
+            '<span>' + accTitles[0] + '</span><span>▾</span>' +
+          '</summary>' +
+          '<div style="margin-top:9px;display:flex;flex-direction:column;gap:6px;">' +
+            '<a href="' + emergUrl + '" style="display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:9px;background:#ffffff;border:1.5px solid #f43f5e;color:#9f1239 !important;-webkit-text-fill-color:#9f1239 !important;font-size:0.79rem;font-weight:900;text-decoration:none;line-height:1.34;">' +
+              '<span>🚨</span><span>' + (l === "he" ? "עליית חירום מחו״ל (אנטישמיות מסוכנת — תיק מסמכים וטופס אש/456)" : "Emergency Aliyah from Outside Israel (Dangerous Antisemitism Go-Bag & Ash/456)") + '</span>' +
+            '</a>' +
+            '<a href="' + survUrl + '#gat-jump-survival" style="display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:9px;background:#ffffff;border:1.5px solid #059669;color:#082548 !important;-webkit-text-fill-color:#082548 !important;font-size:0.79rem;font-weight:800;text-decoration:none;line-height:1.34;">' +
+              '<span>⚖️</span><span>' + (l === "he" ? "עורך דין חינם מהמדינה *6405 (הסיוע המשפטי — שבות וביטוח לאומי)" : "Free *6405 State Lawyers (Ministry of Justice Legal Aid)") + '</span>' +
+            '</a>' +
+            '<a href="' + survUrl + '#gat-jump-survival" style="display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:9px;background:#ffffff;border:1.5px solid #059669;color:#082548 !important;-webkit-text-fill-color:#082548 !important;font-size:0.79rem;font-weight:800;text-decoration:none;line-height:1.34;">' +
+              '<span>🍼</span><span>' + (l === "he" ? "תמ״ל לתינוקות וסלי מזון (2HELP בנק תמ״ל ופתחון לב *5068)" : "Food & Baby Formula (2HELP Formula Bank & Pitchon Lev *5068)") + '</span>' +
+            '</a>' +
+            '<a href="' + survUrl + '#gat-jump-survival" style="display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:9px;background:#ffffff;border:1.5px solid #059669;color:#082548 !important;-webkit-text-fill-color:#082548 !important;font-size:0.79rem;font-weight:800;text-decoration:none;line-height:1.34;">' +
+              '<span>🏠</span><span>' + (l === "he" ? "מגן סיוע בשכר דירה מלג״ם • רופא לתיירים במאוחדת *3833" : "Milgam Rent Shield • Meuhedet *3833 Tourist Doctors") + '</span>' +
+            '</a>' +
+          '</div>' +
+        '</details>' +
 
-        // Section 2: Vetted Concierge & Partner Shields
-        '<div style="' + secHeadStyle + '">' + t.hamSec2 + '</div>' +
-        '<div class="drawer-list" style="display:flex;flex-direction:column;gap:1px;">' +
-          '<a href="' + (l === "en" ? "/concierge-booking/" : ("/" + l + "/concierge-booking/")) + '" style="' + rowStyle + '">' + t.hamVetted + '</a>' +
-          '<button type="button" style="' + rowStyle + '" onclick="window.gatNavAction(\'term\', \'fx_shield\')">' + t.hamFx + '</button>' +
-          '<button type="button" style="' + rowStyle + '" onclick="window.gatNavAction(\'term\', \'bridge_health\')">' + t.hamHealth + '</button>' +
-        '</div>' +
+        // ACCORDION 2: 🛠️ Interactive Command Center (/app/)
+        '<details style="margin-bottom:10px;background:#f0f9ff !important;border:2px solid #0284c7 !important;border-radius:12px;padding:9px 11px;">' +
+          '<summary style="cursor:pointer;font-size:0.85rem;font-weight:900;color:#082548 !important;-webkit-text-fill-color:#082548 !important;line-height:1.35;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:6px;">' +
+            '<span>' + accTitles[1] + '</span><span>▾</span>' +
+          '</summary>' +
+          '<div class="drawer-list" style="margin-top:9px;display:flex;flex-direction:column;gap:4px;">' +
+            '<button type="button" style="' + rowStyle + '" onclick="window.gatNavAction(\'mod\', \'hebrew-engine\')">' + t.hamForms + '</button>' +
+            '<button type="button" style="' + rowStyle + '" onclick="window.gatNavAction(\'mod\', \'beit-din-150\')">' + t.hamBd + '</button>' +
+            '<button type="button" style="' + rowStyle + '" onclick="window.gatNavAction(\'mod\', \'couples-sync\')">' + t.hamCouples + '</button>' +
+            '<button type="button" style="' + rowStyle + '" onclick="window.gatNavAction(\'mod\', \'songs-prayers\')">' + t.hamSongs + '</button>' +
+            '<button type="button" style="' + rowStyle + '" onclick="window.gatNavAction(\'mod\', \'rabbi-letters\')">' + t.hamLetters + '</button>' +
+            '<button type="button" style="' + rowStyle + '" onclick="window.gatNavAction(\'tab\', 4)">' + t.hamTracker + '</button>' +
+          '</div>' +
+        '</details>' +
 
-        // Section 3: Statutory Playbooks & Survival Guides
-        '<div style="' + secHeadStyle + '">' + t.hamSec3 + '</div>' +
-        '<div class="drawer-list" style="display:flex;flex-direction:column;gap:1px;">' +
-          '<button type="button" style="' + rowStyle + ';color:#b91c1c;" onclick="window.gatNavAction(\'term\', \'go_bag\')">' + t.hamGoBag + '</button>' +
-          '<button type="button" style="' + rowStyle + '" onclick="window.gatNavAction(\'term\', \'five_docs\')">' + t.hamFiveDocs + '</button>' +
-          '<button type="button" style="' + rowStyle + '" onclick="window.gatNavAction(\'term\', \'vaadat_charigim\')">' + t.hamVc + '</button>' +
-          '<button type="button" style="' + rowStyle + '" onclick="window.gatNavAction(\'obs\', 8)">' + t.hamSurvival + '</button>' +
-          '<button type="button" style="' + rowStyle + '" onclick="window.gatNavAction(\'tab\', 3)">' + t.hamAbout + '</button>' +
-        '</div>' +
+        // ACCORDION 3: 🧭 Core Track Playbooks & Vetted Concierge
+        '<details style="margin-bottom:10px;background:#f8fafc !important;border:2px solid #059669 !important;border-radius:12px;padding:9px 11px;">' +
+          '<summary style="cursor:pointer;font-size:0.85rem;font-weight:900;color:#082548 !important;-webkit-text-fill-color:#082548 !important;line-height:1.35;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:6px;">' +
+            '<span>' + accTitles[2] + '</span><span>▾</span>' +
+          '</summary>' +
+          '<div class="drawer-list" style="margin-top:9px;display:flex;flex-direction:column;gap:4px;">' +
+            '<button type="button" style="' + rowStyle + '" onclick="window.gatNavAction(\'tab\', 0)">' + t.hamHome + '</button>' +
+            '<a href="' + (l === "en" ? "/concierge-booking/" : ("/" + l + "/concierge-booking/")) + '" style="' + rowStyle + '">' + t.hamVetted + '</a>' +
+            '<button type="button" style="' + rowStyle + '" onclick="window.gatNavAction(\'term\', \'five_docs\')">' + t.hamFiveDocs + '</button>' +
+            '<button type="button" style="' + rowStyle + '" onclick="window.gatNavAction(\'term\', \'vaadat_charigim\')">' + t.hamVc + '</button>' +
+            '<button type="button" style="' + rowStyle + '" onclick="window.gatNavAction(\'term\', \'fx_shield\')">' + t.hamFx + '</button>' +
+            '<button type="button" style="' + rowStyle + '" onclick="window.gatNavAction(\'term\', \'bridge_health\')">' + t.hamHealth + '</button>' +
+            '<button type="button" style="' + rowStyle + '" onclick="window.gatNavAction(\'tab\', 3)">' + t.hamAbout + '</button>' +
+          '</div>' +
+        '</details>' +
       '</div>' +
 
-      '<div style="margin-top:12px;padding-top:10px;border-top:1px solid #e2e8f0;display:flex;flex-direction:column;gap:7px;">' +
-        '<button type="button" onclick="window.toggleDrawer(false); if(typeof window.shareExactCurrentPage===\'function\') window.shareExactCurrentPage(event);" style="width:100%;background:#f0f9ff;color:#0369a1;border:1.5px solid #bae6fd;border-radius:10px;padding:9px 12px;font-size:0.82rem;font-weight:900;cursor:pointer;">' + t.hamShare + '</button>' +
-        '<button type="button" class="btn-install-navy" onclick="alert(\'To install GiyurAliyahTrack on your phone: Tap Share in Safari/Chrome and select Add to Home Screen.\')" style="width:100%;background:#082548;color:#fff;border:none;border-radius:10px;padding:10px 12px;font-size:0.82rem;font-weight:900;cursor:pointer;">' + t.hamInstall + '</button>' +
+      '<div style="margin-top:10px;padding-top:10px;border-top:1px solid #e2e8f0;display:flex;flex-direction:column;gap:7px;">' +
+        '<button type="button" onclick="window.toggleDrawer(false); if(typeof window.shareExactCurrentPage===\'function\') window.shareExactCurrentPage(event);" style="width:100%;background:#e0f2fe;color:#0284c7;border:1.5px solid #38bdf8;padding:11px;border-radius:11px;font-size:0.84rem;font-weight:900;cursor:pointer;">🔗 ' + t.shareTitle + '</button>' +
+        '<button type="button" class="btn-install-navy" onclick="alert(\'To install GiyurAliyahTrack on your phone: Tap Share in Safari/Chrome and select Add to Home Screen.\')">' + t.hamInstall + '</button>' +
       '</div>';
   };
 
@@ -13598,6 +13800,17 @@ if (typeof document !== 'undefined') {
   };
 
   // Make #app-nav-back 100% SEO-readable with the exact destination href & aria-label
+  window.isAnyInnerTabViewVisible = function() {
+    if (typeof window.gatActiveTab === "number" && window.gatActiveTab > 0) return true;
+    for (var i = 1; i <= 4; i++) {
+      var v = document.getElementById("view-" + i);
+      if (v && (v.classList.contains("active") || window.getComputedStyle(v).display === "block")) {
+        return true;
+      }
+    }
+    return false;
+  };
+
   window.updateBackBarUI = function() {
     var b = document.getElementById("app-nav-back");
     if (!b) return;
@@ -13607,13 +13820,29 @@ if (typeof document !== 'undefined') {
     var topSnap = st.length ? st[st.length - 1] : null;
 
     var stepModal = document.getElementById("gat-step-blueprint-modal");
+    var isStepModalOpen = Boolean(stepModal && window.getComputedStyle(stepModal).display !== "none");
     var obsSheet = document.getElementById("obstacle-sheet");
     var isObsOpen = Boolean(obsSheet && obsSheet.classList.contains("open"));
-    var wizPastHero = Boolean(window.__gatWizardState && window.__gatWizardState.mode !== "hero_landing");
-    var isSubPage = (typeof window.isSpokePage === "function" && window.isSpokePage()) || window.location.pathname.indexOf("/app") === 0 || window.location.pathname.indexOf("/pricing") !== -1 || window.location.pathname.indexOf("/concierge") !== -1;
+    var isQuizMode = Boolean(window.__gatWizardState && ["intro_q1","q2","q2b","q3","q4","em1","em2"].indexOf(window.__gatWizardState.mode) !== -1);
+    var isSubPage = (typeof window.isTrueRootHubPath === "function" && !window.isTrueRootHubPath()) ||
+                    (typeof window.isSpokePage === "function" && window.isSpokePage()) ||
+                    window.location.pathname.indexOf("/app") === 0 ||
+                    window.location.pathname.indexOf("/pricing") !== -1 ||
+                    window.location.pathname.indexOf("/concierge") !== -1 ||
+                    window.location.pathname.indexOf("/forms") !== -1;
+    var isInnerTab = window.isAnyInnerTabViewVisible();
 
-    var show = Boolean(stepModal || isObsOpen || wizPastHero || (window.gatActiveTab > 0) || (st.length > 0) || isSubPage);
+    var show = Boolean(isStepModalOpen || isObsOpen || isQuizMode || isInnerTab || isSubPage);
     b.classList.toggle("visible", show);
+    if (show) {
+      b.style.setProperty("display", "inline-flex", "important");
+    } else {
+      b.style.setProperty("display", "none", "important");
+    }
+    var brandEls = document.querySelectorAll(".app-header .brand, header.topbar .brand");
+    for (var br = 0; br < brandEls.length; br++) {
+      brandEls[br].style.setProperty("display", show ? "none" : "inline-flex", "important");
+    }
 
     var BACK_ARIA_6L = {
       en: "← Back", he: "→ חזרה", fr: "← Retour", es: "← Volver", de: "← Zurück", ru: "← Назад"
@@ -13698,6 +13927,36 @@ if (typeof document !== 'undefined') {
   window.handleSmartBack = function(e) {
     if (e) { e.preventDefault(); e.stopPropagation(); }
     try { sessionStorage.setItem("gat_skip_intro_once", "1"); } catch (err) {}
+
+    // 0. If user is on Tracker (#view-4) or Tracks/Savings/Rabbi (#view-1..3) on the Root Hub,
+    //    pressing '< Back' immediately returns to Start (#view-0) and clears inline display locks!
+    if (typeof window.isTrueRootHubPath === "function" && window.isTrueRootHubPath() &&
+        typeof window.isAnyInnerTabViewVisible === "function" && window.isAnyInnerTabViewVisible()) {
+      window.gatActiveTab = 0;
+      window.gatActiveTrack = 0;
+      for (var vi = 0; vi <= 4; vi++) {
+        var vEl = document.getElementById("view-" + vi);
+        if (!vEl) continue;
+        if (vi === 0) {
+          vEl.classList.add("active");
+          vEl.style.setProperty("display", "block", "important");
+        } else {
+          vEl.classList.remove("active");
+          vEl.style.setProperty("display", "none", "important");
+        }
+      }
+      document.querySelectorAll(".bottom-nav .nav-tab").forEach(function(t, idx) {
+        t.classList.toggle("active", idx === 0);
+      });
+      if (typeof window.renderGatOnboardingStage === "function") {
+        try { window.renderGatOnboardingStage(); } catch (err) {}
+      }
+      window.updateBackBarUI();
+      var vp0 = document.getElementById("viewport");
+      if (vp0) vp0.scrollTop = 0;
+      window.scrollTo(0, 0);
+      return false;
+    }
 
     // 1. If Spok Drawer or Side Drawers are open, close them first
     var hdDrw = document.getElementById("gat-hd-drawer");
@@ -15163,6 +15422,8 @@ if (typeof document !== 'undefined') {
 
   // Watch the 4-question wizard DOM: when the user completes Question 4 of 4 (or reaches the result playbook), mark onboarding complete!
   function detectWizardCompletionFromDOM() {
+    try { if (localStorage.getItem("gat_track_undone_v1") === "1") return; } catch (e) {}
+    if (window.__gatShowRawHeroCover || !window.__gatActiveBlueprint) return;
     var bodyTxt = (document.body && document.body.textContent) || '';
     // If the user is on the final step/result of the 4-question wizard (e.g., personalized roadmap / action plan visible after Q4)
     var wizResult = document.querySelector('#gat-wizard-result, .wizard-result, [data-wizard-complete="1"], [data-step="result"], [data-step="5"]');
@@ -15548,6 +15809,7 @@ if (typeof document !== 'undefined') {
 
   window.isGatOnboardingComplete = function() {
     try {
+      if (localStorage.getItem("gat_track_undone_v1") === "1") return false;
       if (window.__gatShowRawHeroCover || window.__gatInChangeTrackMode) return false;
       var _activeSt = window.__gatWizardState || window.__gatWizState;
       if (_activeSt && (_activeSt.forceRetake || ['intro_q1','q2','q2b','q3','q4','em1','em2'].indexOf(_activeSt.mode) !== -1)) return false;
@@ -15748,7 +16010,7 @@ if (typeof document !== 'undefined') {
 
   // Render the user-friendly, informative Active Track Hub Card on the Homepage (#view-0) once onboarding is complete
   function renderOnboardedHomepageHub() {
-    if (!isHomepage()) return;
+    if (!isHomepage() || (typeof window.isTrueRootHubPath === 'function' && !window.isTrueRootHubPath())) return;
     var ua = (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent : '';
     var isSearchBot = /(googlebot|bingbot|yandex|baiduspider|duckduckbot|slurp|facebot|ia_archiver|applebot|twitterbot|linkedinbot|whatsapp|telegrambot|Lighthouse|Google-InspectionTool|Storebot-Google|GoogleOther)/i.test(ua);
 
@@ -16190,6 +16452,7 @@ if (typeof document !== 'undefined') {
   // Override window.isGatOnboardingComplete & window.markGatOnboardingComplete so ALL modules share ONBOARD_KEY_V3
   window.isGatOnboardingComplete = function() {
     try {
+      if (localStorage.getItem("gat_track_undone_v1") === "1") return false;
       if (window.__gatShowRawHeroCover || window.__gatInChangeTrackMode) return false;
       var _activeSt = window.__gatWizardState || window.__gatWizState;
       if (_activeSt && (_activeSt.forceRetake || ['intro_q1','q2','q2b','q3','q4','em1','em2'].indexOf(_activeSt.mode) !== -1)) return false;
@@ -16503,6 +16766,10 @@ if (typeof document !== 'undefined') {
 
   function isOnboarded() {
     try {
+      if (localStorage.getItem("gat_track_undone_v1") === "1") return false;
+      if (window.__gatShowRawHeroCover || window.__gatInChangeTrackMode) return false;
+      var _st = window.__gatWizardState || window.__gatWizState;
+      if (_st && (_st.forceRetake || ['intro_q1','q2','q2b','q3','q4','em1','em2'].indexOf(_st.mode) !== -1)) return false;
       if (localStorage.getItem('gat_onboarding_completed_v3') === '1') return true;
       if (typeof document !== 'undefined' && document.cookie && document.cookie.indexOf('perm_gat_onboard_v3=1') !== -1) return true;
       if (Boolean(window.__gatActiveBlueprint && window.__gatActiveBlueprint.trackId)) return true;
@@ -17534,9 +17801,31 @@ if (typeof document !== 'undefined') {
     }
   };
 
-  // Reset the Homepage Wizard inside #view-0 back to the FIRST Cover Screen ('🚀 START MY TRACK →')
+  // Reset the Homepage Wizard inside #view-0 back to the FIRST Cover Screen ('🚀 START MY TRACK →') AND wipe stored track
   window.gatResetWizardToCoverScreen = function() {
     try {
+      localStorage.setItem("gat_track_undone_v1", "1");
+      if (typeof window.gatClearActiveTrackAndResetToIntro === "function") { try { window.gatClearActiveTrackAndResetToIntro(); } catch (e) {} }
+      window.__gatActiveBlueprint = null;
+      window.__gatInChangeTrackMode = false;
+      window.__gatShowRawHeroCover = true;
+      window._gatUserClickedStartTrack = false;
+      [
+        'gat_track_blueprint_v1',
+        'gat_onboarding_completed_v3',
+        'gat_onboarding_completed_v2',
+        'gat_onboarding_done',
+        'gat_saved_track_snapshot_v2',
+        'gat_active_track_v1',
+        'gat_active_track_title_v2'
+      ].forEach(function(k) { localStorage.removeItem(k); });
+      document.cookie = 'perm_gat_onboard_v3=; path=/; max-age=0; SameSite=Lax';
+      document.cookie = 'perm_gat_onboard_v2=; path=/; max-age=0; SameSite=Lax';
+      document.cookie = 'perm_gat_onboarding_done=; path=/; max-age=0; SameSite=Lax';
+      if (document.body) {
+        document.body.removeAttribute('data-gat-onboarded');
+        document.body.removeAttribute('data-gat-in-quiz');
+      }
       var hub = document.getElementById('gat-onboarded-active-hub');
       if (hub) hub.style.display = 'none';
       var cancelBar = document.getElementById('gat-onboard-cancel-bar');
@@ -17854,6 +18143,7 @@ if (typeof document !== 'undefined') {
   // 2. When Onboarding Completes: Save State, Transform Homepage into Active Track Hub,
   //    Unlock 9 Boxes 100px Below, and AUTO-REDIRECT Straight to Smart Tracker (#view-4)!
   window.gatCompleteOnboardingAndGoToSmartTracker = function(chosenLabel) {
+    try { localStorage.removeItem("gat_track_undone_v1"); } catch (e) {}
     if (window.__gatStepModalIsOpen) return;
     var _v4Check = document.getElementById("view-4");
     if (_v4Check && _v4Check.classList.contains("active")) return;
@@ -18647,7 +18937,7 @@ if (typeof document !== 'undefined') {
     }
   } catch (e) {}
 // === GAT V16: SMALL-SCREEN TOP-ALIGN / LARGE-SCREEN CENTER + GUARANTEED ASK SPOK PILL ===
-(function(){
+(function(){ return; /* disabled: static HTML in onboarding_trajectory.js owns Ask Spok text */
   var DRAG_DONE_KEY = 'gat_spok_dragged_once_v1';
   var INTRO_SEEN_KEY = 'gat_spok_intro_completed_v5';
 
@@ -18714,6 +19004,7 @@ if (typeof document !== 'undefined') {
   }
 
   window.gatOpenSpokDrawerNow = function(){
+    if (typeof window.markGatSpokOpenedForever === "function") window.markGatSpokOpenedForever();
     window.__gatSpokOpenedAtMs = Date.now();
     if(typeof window.toggleGatHelpdesk==='function'){
       try { window.toggleGatHelpdesk(true); } catch(e){}
@@ -19055,6 +19346,324 @@ if (typeof document !== 'undefined') {
   } catch (_e) {}
 })();
 
+// === [GAT SITE SEARCH, 3-DOOR DRAWER & JUMP BAR V1 START] ===
+(function initGatEventDrivenNavAndSearchV4() {
+  if (window.__gatEventDrivenNavV4) return;
+  window.__gatEventDrivenNavV4 = true;
 
+  function detectLang() {
+    var seg = ((window.location.pathname || "/").split("/")[1] || "").toLowerCase();
+    if (seg === "he" || seg === "fr" || seg === "es" || seg === "de" || seg === "ru") return seg;
+    var qLang = "";
+    try { qLang = (new URLSearchParams(window.location.search).get("lang") || "").toLowerCase(); } catch (e) {}
+    if (qLang === "he" || qLang === "fr" || qLang === "es" || qLang === "de" || qLang === "ru") return qLang;
+    var hLang = ((document.documentElement && document.documentElement.lang) || "").toLowerCase().slice(0, 2);
+    if (hLang === "he" || hLang === "fr" || hLang === "es" || hLang === "de" || hLang === "ru") return hLang;
+    return "en";
+  }
 
+  function isRootHomepageLanding() {
+    var p = (window.location.pathname || "/").replace(/\/+$/, "");
+    var isRootPath = (p === "" || p === "/index.html" || /^\/(he|fr|es|de|ru)(\/index\.html)?$/.test(p));
+    if (!isRootPath) return false;
+    var v1 = document.getElementById("view-1"), v2 = document.getElementById("view-2"), v3 = document.getElementById("view-3"), v4 = document.getElementById("view-4");
+    if ((v1 && v1.classList.contains("active")) || (v2 && v2.classList.contains("active")) || (v3 && v3.classList.contains("active")) || (v4 && v4.classList.contains("active"))) {
+      return false;
+    }
+    var st = window.__gatWizardState || window.__gatWizState;
+    if (st && ["q2", "q2b", "q3", "q4", "em1", "em2"].indexOf(st.mode) !== -1) {
+      return false;
+    }
+    return true;
+  }
+
+  function syncAppBarHomeVsInnerLayout() {
+    if (!document.body) return;
+    var isHome = isRootHomepageLanding();
+    document.body.setAttribute("data-gat-is-home-root", isHome ? "1" : "0");
+    var backBtn = document.getElementById("app-nav-back") || document.querySelector(".app-header .app-nav-back");
+    var brandEl = document.querySelector(".app-header .brand");
+    if (isHome) {
+      if (backBtn) {
+        backBtn.classList.remove("visible");
+        backBtn.style.setProperty("display", "none", "important");
+      }
+      if (brandEl) brandEl.style.setProperty("display", "inline-flex", "important");
+    } else {
+      if (backBtn) {
+        backBtn.classList.add("visible");
+        backBtn.style.setProperty("display", "inline-flex", "important");
+      }
+      if (brandEl) brandEl.style.setProperty("display", "none", "important");
+    }
+  }
+
+  // Hook window.updateBackBarUI and window.renderGatOnboardingStage so AppBar updates immediately on navigation (NO timer needed)
+  var _origUpdateBackBar = window.updateBackBarUI;
+  window.updateBackBarUI = function() {
+    if (typeof _origUpdateBackBar === "function") {
+      try { _origUpdateBackBar.apply(this, arguments); } catch (e) {}
+    }
+    syncAppBarHomeVsInnerLayout();
+  };
+
+  var EMERG_PATH = {
+    en: "/emergency-aliyah-go-bag-shinui-maamad/",
+    he: "/he/aliyat-cherum-tik-mismachim-shinui-maamad/",
+    fr: "/fr/comment-faire-aliyah-conversion-giyur-israel-sans-avocat/",
+    es: "/es/como-convertirse-al-judaismo-en-israel-guiur-guia/",
+    de: "/de/notfall-alija-apostille-dokumente-shinui-maamad/",
+    ru: "/ru/ekstrennaya-repatriaciya-dokumenty-shinuj-maamad/"
+  };
+
+  var SURV_PATH = {
+    en: "/tourist-visa-israel-remote-work-housing-giyur/",
+    he: "/he/ashrat-tayar-avoda-merachok-megurim-bituach-refui/",
+    fr: "/fr/comment-faire-aliyah-conversion-giyur-israel-sans-avocat/",
+    es: "/es/como-convertirse-al-judaismo-en-israel-guiur-guia/",
+    de: "/de/notfall-alija-apostille-dokumente-shinui-maamad/",
+    ru: "/ru/ekstrennaya-repatriaciya-dokumenty-shinuj-maamad/"
+  };
+
+  var GIYUR_PRIVATE_PATH = {
+    en: "/gush-etzion-private-conversion-aliyah/",
+    he: "/he/giyur-prati-gush-etzion-bnei-brak-rabbanut-aliyah/",
+    fr: "/fr/comment-faire-aliyah-conversion-giyur-israel-sans-avocat/",
+    es: "/es/como-convertirse-al-judaismo-en-israel-guiur-guia/",
+    de: "/de/auslands-giur-ord-ikg-alija-ishur-giyur-oberrabbinat/",
+    ru: "/ru/kak-projti-giyur-v-izraile-gosudarstvennyj-chastnyj-gid/"
+  };
+
+  var SPOUSAL_PATH = {
+    en: "/misrad-hapanim-spousal-visa-nohal-5-2-0008/",
+    he: "/he/halich-medurag-bnei-zug-nohal-5-2-0008-tofes-ash6/",
+    fr: "/fr/visa-conjoint-israel-misrad-hapanim-nohal-5-2-0008-ash6/",
+    es: "/es/visa-pareja-conyuge-israel-misrad-hapanim-nohal-5-2-0008-ash6/",
+    de: "/de/ehepartner-visum-israel-misrad-hapanim-nohal-5-2-0008-ash6/",
+    ru: "/ru/stupenchataya-procedura-sst-mvd-izrailya-nohal-5-2-0008-ash6/"
+  };
+
+  var UI_I18N = {
+    en: {
+      searchBtnTitle: "Search Site & Ask Spok",
+      quickBarTitle: "🔍 Instant Site Finder (Type Below or Tap Any Shortcut):",
+      door1Title: "🛡️ Emergency & Survival: Emergency Aliyah (Antisemitism), Free *6405 Lawyers, Food & Meuhedet *3833",
+      door2Title: "🛠️ Do It Now: 8 Hebrew Forms & Exam Vaults",
+      door3Title: "🧭 Core Track Guides",
+      items: [
+        { cat: "emerg", icon: "🚨", label: "Emergency Aliyah from Outside Israel (Dangerous Antisemitism Go-Bag & Form Ash/456)", url: EMERG_PATH.en, kw: "emergency aliyah outside israel dangerous antisemitism fly first go bag shinui maamad ash456 tourist" },
+        { cat: "emerg", icon: "🛡️", label: "Family Survival Hub: Free *6405 State Lawyers • Food & Baby Formula (2HELP / Pitchon Lev) • Milgam Rent Shield • Meuhedet *3833 Tourist Doctors", url: SURV_PATH.en, kw: "survival hub free lawyer 6405 state legal aid food baby formula 2help pitchon lev 5068 milgam rent subsidy permanent disability meuhedet 3833 tourist doctor" },
+        { cat: "tool",  icon: "🖨️", label: "Auto-Stamp All 8 Hebrew Misrad HaPanim & Nativ Forms (Ash/1, Ash/3, Ash/6, Ash/456, Nespach Alef)", url: "/forms/", kw: "forms auto stamper ash1 ash3 ash6 ash456 mr14a mr14b nespach alef nativ hebrew pdf" },
+        { cat: "tool",  icon: "🕍", label: "700 Beit Din Conversion Exam Flashcards & Halachic Answers", url: "/app/?module=beit-din-150&lang=en", kw: "700 beit din conversion questions answers flashcards rabbinical court exam" },
+        { cat: "tool",  icon: "📱", label: "300 Separated-Room Couples Interview Simulator (2-Phone Sync)", url: "/app/?module=couples-sync&lang=en", kw: "300 couples interview questions separated room misrad hapanim shimua zugi" },
+        { cat: "tool",  icon: "📸", label: "AI Hebrew Clerk Demand Letter & Protocol Decoder", url: "/app/?module=hebrew-engine&lang=en", kw: "hebrew clerk letter translator decoder 30 day deficiency benny protocol" },
+        { cat: "guide", icon: "🕍", label: "Private Orthodox Batei Din (Gush Etzion, Bnei Brak, Giyur KeHalacha, Ahavat HaGer) vs. Rabbanut & PIBA", url: GIYUR_PRIVATE_PATH.en, kw: "gush etzion bnei brak karelitz giyur kehalacha ahavat hager private conversion rabbanut" },
+        { cat: "guide", icon: "💍", label: "Married & Unmarried Spousal Visa Guide (Nohal 5.2.0008 Ash/6 & 5.2.0009 Nespach Alef)", url: SPOUSAL_PATH.en, kw: "spousal visa marriage 5.2.0008 5.2.0009 ash6 nespach alef utah zoom" },
+        { cat: "guide", icon: "👶", label: "Newborn Baby Teudat Zehut Sefach Registration (Nohal 5.2.0004 — Without DNA Court Order)", url: "/newborn-baby-teudat-zehut-sefach-registration-israel/", kw: "newborn baby child registration sefach teudat zehut dna 5.2.0004 luna" },
+        { cat: "guide", icon: "💰", label: "2026 Sal Klita Calculator (₪21,694 Single / ₪41,359 Couple) & 24-Month Tourist Cliff", url: "/aliyah-benefits-sal-klita-24-month-rule-cost-calculator/", kw: "sal klita calculator benefits 2026 24 month tourist rule money" }
+      ]
+    },
+    he: {
+      searchBtnTitle: "חיפוש באתר ושיחה עם ספוק",
+      quickBarTitle: "🔍 חיפוש מהיר באתר (הקלידו למטה או לחצו על קיצור דרך):",
+      door1Title: "🛡️ חירום והישרדות: עליית חירום (אנטישמיות), עו״ד חינם *6405, מזון ומאוחדת *3833",
+      door2Title: "🛠️ ביצוע מיידי: 8 טפסי משרד הפנים וסימולטורים",
+      door3Title: "🧭 מדריכי המסלולים המלאים",
+      items: [
+        { cat: "emerg", icon: "🚨", label: "עליית חירום מחו״ל (הימלטות מאנטישמיות מסוכנת — נחיתה ושינוי מעמד בטופס אש/456)", url: EMERG_PATH.he, kw: "עליית חירום אנטישמיות חול שינוי מעמד אש 456 תיק מסמכים אפוסטיל" },
+        { cat: "emerg", icon: "🛡️", label: "מרכז הישרדות למשפחות: עו״ד חינם *6405 • מזון ותמ״ל (2HELP / פתחון לב) • מגן שכר דירה מלג״ם • רופא לתיירים מאוחדת *3833", url: SURV_PATH.he, kw: "עורך דין חינם 6405 סיוע משפטי מזון תינוקות תמל 2help פתחון לב מלגם שכר דירה נכות צמיתה מאוחדת 3833" },
+        { cat: "tool",  icon: "🖨️", label: "מילוי אוטומטי של כל 8 טפסי משרד הפנים ונתיב (אש/1, אש/3, אש/6, אש/456, נספח א׳)", url: "/he/forms/", kw: "טפסים מילוי אוטומטי אש1 אש3 אש6 אש456 מר14א מר14ב נספח א נתיב" },
+        { cat: "tool",  icon: "🕍", label: "700 שאלות ותשובות אמיתיות לבית הדין לגיור", url: "/app/?module=beit-din-150&lang=he", kw: "700 שאלות בית דין לגיור תשובות הלכה מבחן" },
+        { cat: "tool",  icon: "📱", label: "300 שאלות שימוע זוגי במשרד הפנים (סימולטור ב-2 טלפונים)", url: "/app/?module=couples-sync&lang=he", kw: "300 שאלות שימוע זוגי משרד הפנים חדרים נפרדים הליך מדורג" },
+        { cat: "tool",  icon: "📸", label: "מפענח מכתבי דרישה ופרוטוקולים של משרד הפנים ב-AI", url: "/app/?module=hebrew-engine&lang=he", kw: "מפענח מכתבים משרד הפנים פקיד 30 יום סירוב" },
+        { cat: "guide", icon: "🕍", label: "בתי דין פרטיים (גוש עציון, בני ברק, גיור כהלכה, אהבת הגר) מול הרבנות ומשרד הפנים", url: GIYUR_PRIVATE_PATH.he, kw: "גוש עציון בני ברק קרליץ גיור כהלכה אהבת הגר גיור פרטי רבנות" },
+        { cat: "guide", icon: "💍", label: "הליך מדורג לבני זוג נשואים וידועים בציבור (נוהל 5.2.0008 ונוהל 5.2.0009)", url: SPOUSAL_PATH.he, kw: "הליך מדורג נשואים ידועים בציבור 5.2.0008 5.2.0009 אש6 יוטה" },
+        { cat: "guide", icon: "👶", label: "רישום תינוק שנולד בישראל בספח תעודת הזהות (נוהל 5.2.0004 ללא צו בדיקת רקמות)", url: "/he/rishum-tinok-sefach-teudat-zehut-misrad-hapanim-bdikat-rikmot/", kw: "רישום תינוק בספח תעודת זהות בדיקת רקמות קצבת ילדים 5.2.0004" }
+      ]
+    }
+  };
+
+  ["fr", "es", "de", "ru"].forEach(function(code) {
+    var baseItems = UI_I18N.en.items.map(function(it) {
+      var copy = { cat: it.cat, icon: it.icon, label: it.label, url: it.url, kw: it.kw };
+      if (copy.url === "/forms/") copy.url = "/" + code + "/forms/";
+      if (copy.url.indexOf("lang=en") !== -1) copy.url = copy.url.replace("lang=en", "lang=" + code);
+      return copy;
+    });
+    baseItems[0].url = EMERG_PATH[code];
+    baseItems[1].url = SURV_PATH[code];
+    baseItems[6].url = GIYUR_PRIVATE_PATH[code];
+    baseItems[7].url = SPOUSAL_PATH[code];
+    UI_I18N[code] = {
+      searchBtnTitle: UI_I18N.en.searchBtnTitle,
+      quickBarTitle: UI_I18N.en.quickBarTitle,
+      door1Title: UI_I18N.en.door1Title,
+      door2Title: UI_I18N.en.door2Title,
+      door3Title: UI_I18N.en.door3Title,
+      items: baseItems
+    };
+  });
+
+  function getDict() {
+    var lg = detectLang();
+    return UI_I18N[lg] || UI_I18N.en;
+  }
+
+  function ensureTopAppBarSearchButton() {
+    if (document.getElementById("gat-top-search-trigger-btn")) return;
+    var headerRight = document.querySelector(".app-header .header-right") || document.querySelector("header .header-right");
+    if (!headerRight) return;
+
+    var btn = document.createElement("button");
+    btn.id = "gat-top-search-trigger-btn";
+    btn.type = "button";
+    btn.setAttribute("aria-label", getDict().searchBtnTitle);
+    btn.title = getDict().searchBtnTitle;
+    btn.innerHTML = '<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>';
+    btn.addEventListener("click", function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof window.gatOpenSpokDrawerNow === "function") {
+        window.gatOpenSpokDrawerNow();
+      } else if (typeof window.toggleGatHelpdesk === "function") {
+        window.toggleGatHelpdesk(true);
+      }
+      setTimeout(function() {
+        ensureSpokInstantFinder();
+        var inp = document.getElementById("gat-hd-input") || document.getElementById("gat-spok-input");
+        if (inp) inp.focus();
+      }, 50);
+    });
+
+    var shareBtn = document.getElementById("appbar-share-btn") || headerRight.firstElementChild;
+    if (shareBtn) {
+      headerRight.insertBefore(btn, shareBtn);
+    } else {
+      headerRight.appendChild(btn);
+    }
+  }
+
+  function renderFinderResults(container, queryStr) {
+    var d = getDict();
+    var q = (queryStr || "").toLowerCase().trim();
+    var matches = [];
+    if (!q) {
+      matches = d.items.slice(0, 6);
+    } else {
+      var tokens = q.split(/\s+/);
+      matches = d.items.filter(function(it) {
+        var hay = (it.label + " " + it.kw).toLowerCase();
+        return tokens.every(function(tk) { return hay.indexOf(tk) !== -1; });
+      });
+      if (matches.length === 0) matches = d.items.slice(0, 5);
+    }
+
+    container.innerHTML = matches.slice(0, 6).map(function(it) {
+      var bg = it.cat === "emerg" ? "#fff1f2" : (it.cat === "tool" ? "#f0f9ff" : "#f8fafc");
+      var bd = it.cat === "emerg" ? "#f43f5e" : (it.cat === "tool" ? "#38bdf8" : "#cbd5e1");
+      return (
+        "<a href='" + it.url + "' style='display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:9px;" +
+        "background:" + bg + ";border:1.5px solid " + bd + ";color:#082548 !important;-webkit-text-fill-color:#082548 !important;" +
+        "font-size:0.76rem;font-weight:800;text-decoration:none;line-height:1.32;'>" +
+        "<span style='font-size:0.95rem;flex-shrink:0;'>" + it.icon + "</span>" +
+        "<span>" + it.label + "</span></a>"
+      );
+    }).join("");
+  }
+
+  function ensureSpokInstantFinder() {
+    var drw = document.getElementById("gat-hd-drawer");
+    if (!drw) return;
+    var box = document.getElementById("gat-spok-instant-finder-box");
+    var d = getDict();
+    var lg = detectLang();
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "gat-spok-instant-finder-box";
+      box.setAttribute("data-nosnippet", "");
+      box.dir = lg === "he" ? "rtl" : "ltr";
+      box.style.cssText = "padding:8px 10px;background:#f8fafc;border-top:1.5px solid #cbd5e1;border-bottom:1px solid #e2e8f0;max-height:165px;overflow-y:auto;";
+      box.innerHTML =
+        "<div id='gat-spok-finder-hdr' style='font-size:0.73rem;font-weight:900;color:#0369a1;margin-bottom:6px;'>" + d.quickBarTitle + "</div>" +
+        "<div id='gat-spok-finder-list' style='display:flex;flex-direction:column;gap:5px;'></div>";
+      var foot = drw.querySelector(".gat-hd-foot") || drw.lastElementChild;
+      if (foot && foot.parentNode === drw) {
+        drw.insertBefore(box, foot);
+      } else {
+        drw.appendChild(box);
+      }
+      renderFinderResults(box.querySelector("#gat-spok-finder-list"), "");
+    }
+
+    var inp = document.getElementById("gat-hd-input") || document.getElementById("gat-spok-input");
+    if (inp && !inp.getAttribute("data-gat-finder-wired")) {
+      inp.setAttribute("data-gat-finder-wired", "1");
+      inp.addEventListener("input", function() {
+        var lst = document.getElementById("gat-spok-finder-list");
+        if (lst) renderFinderResults(lst, inp.value || "");
+      });
+    }
+  }
+
+  function ensure3DoorHamburgerDirectory() {
+    var panel = document.querySelector("#app-drawer .drawer-panel");
+    if (!panel) return;
+    var existing = document.getElementById("gat-3door-drawer-directory");
+    if (existing && panel.contains(existing)) return;
+    if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+
+    var d = getDict();
+    var lg = detectLang();
+    var wrap = document.createElement("div");
+    wrap.id = "gat-3door-drawer-directory";
+    wrap.setAttribute("data-nosnippet", "");
+    wrap.dir = lg === "he" ? "rtl" : "ltr";
+    wrap.style.cssText = "margin:8px 10px 12px 10px;padding:10px;background:#f8fafc;border:2px solid #0284c7;border-radius:14px;";
+
+    function buildSection(title, catKey, borderCol, bgCol) {
+      var links = d.items.filter(function(it) { return it.cat === catKey; }).map(function(it) {
+        return (
+          "<a href='" + it.url + "' onclick='try{toggleDrawer(false);}catch(e){}' style='display:flex;align-items:center;gap:8px;padding:8px 9px;border-radius:9px;" +
+          "background:#ffffff !important;border:1.5px solid " + borderCol + ";color:#082548 !important;-webkit-text-fill-color:#082548 !important;" +
+          "font-size:0.78rem;font-weight:800;text-decoration:none;line-height:1.34;margin-bottom:6px;box-shadow:0 2px 5px rgba(8,37,72,0.06);'>" +
+          "<span style='font-size:1.05rem;flex-shrink:0;'>" + it.icon + "</span>" +
+          "<span>" + it.label + "</span></a>"
+        );
+      }).join("");
+      return (
+        "<div style='margin-bottom:10px;padding:9px;border-radius:11px;background:" + bgCol + ";border:1.5px solid " + borderCol + ";'>" +
+        "<div style='font-size:0.78rem;font-weight:900;color:#082548 !important;-webkit-text-fill-color:#082548 !important;margin-bottom:7px;line-height:1.35;'>" + title + "</div>" +
+        links +
+        "</div>"
+      );
+    }
+
+    wrap.innerHTML =
+      buildSection(d.door1Title, "emerg", "#e11d48", "#fff1f2") +
+      buildSection(d.door2Title, "tool",  "#0284c7", "#f0f9ff") +
+      buildSection(d.door3Title, "guide", "#059669", "#ecfdf5");
+
+    var drawerList = panel.querySelector(".drawer-list");
+    if (drawerList) {
+      panel.insertBefore(wrap, drawerList);
+    } else {
+      panel.appendChild(wrap);
+    }
+  }
+
+  function initOnceAndOnEvents() {
+    syncAppBarHomeVsInnerLayout();
+    ensureTopAppBarSearchButton();
+    ensureSpokInstantFinder();
+  }
+
+  initOnceAndOnEvents();
+  document.addEventListener("DOMContentLoaded", initOnceAndOnEvents);
+  window.addEventListener("load", initOnceAndOnEvents);
+  window.addEventListener("popstate", syncAppBarHomeVsInnerLayout);
+  document.addEventListener("click", function() {
+    setTimeout(syncAppBarHomeVsInnerLayout, 20);
+  }, true);
+})();
+// === [GAT SITE SEARCH, 3-DOOR DRAWER & JUMP BAR V1 END] ===
 

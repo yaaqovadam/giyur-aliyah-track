@@ -208,6 +208,15 @@
             "value": "public, max-age=604800, s-maxage=2592000"
           }
         ]
+      },
+      {
+        "source": "**/*.html",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, no-store, must-revalidate"
+          }
+        ]
       }
     ],
     "redirects": [
