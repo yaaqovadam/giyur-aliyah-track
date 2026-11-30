@@ -4913,6 +4913,75 @@ if (typeof document !== 'undefined') {
     }
   };
 
+  window.gatAutoExpandHashDossier = function(optionalHash) {
+    var h = optionalHash || window.location.hash || "";
+    if (!h || h.charAt(0) !== "#") return;
+
+    // 1. Specific Survival Accordion Item (#surv-legal-aid-6405, #surv-food-formula, #surv-milgam-rent, #surv-meuhedet-doctors, #surv-remote-work, #surv-emerg-aliyah)
+    if (h.indexOf("#surv-") === 0) {
+      var targetItem = document.querySelector(h);
+      if (targetItem) {
+        var outerDet = targetItem.closest("details.gat-2026-dossier-accordion") || document.getElementById("gat-jump-survival");
+        if (outerDet && outerDet.tagName === "DETAILS") {
+          outerDet.open = true;
+        }
+        // Close all other survival accordion siblings so ONLY the requested section is open!
+        var allSurvItems = document.querySelectorAll("details.gat-surv-acc-item");
+        for (var i = 0; i < allSurvItems.length; i++) {
+          allSurvItems[i].open = (allSurvItems[i] === targetItem);
+        }
+        targetItem.open = true;
+        setTimeout(function() {
+          try {
+            targetItem.scrollIntoView({ behavior: "smooth", block: "start" });
+            targetItem.style.transition = "box-shadow 0.3s ease";
+            targetItem.style.boxShadow = "0 0 0 4px rgba(2, 132, 199, 0.35), 0 8px 24px rgba(8, 37, 72, 0.18)";
+            setTimeout(function() { targetItem.style.boxShadow = ""; }, 2200);
+          } catch (e) {}
+        }, 70);
+      }
+      return;
+    }
+
+    // 2. Outer Dossier Hash (#gat-jump-survival, #gat-jump-traps, #gat-jump-statutory)
+    if (h === "#gat-jump-survival" || h === "#gat-jump-traps" || h === "#gat-jump-statutory") {
+      var target = document.querySelector(h);
+      if (target) {
+        var det = target.tagName === "DETAILS" ? target : (target.closest("details") || target.querySelector("details"));
+        if (det) det.open = true;
+        setTimeout(function() {
+          try { (det || target).scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+        }, 70);
+      }
+    }
+  };
+  window.addEventListener("hashchange", function() { window.gatAutoExpandHashDossier(); });
+  window.addEventListener("DOMContentLoaded", function() { setTimeout(window.gatAutoExpandHashDossier, 60); });
+  window.addEventListener("load", function() { setTimeout(window.gatAutoExpandHashDossier, 120); });
+
+  window.gatFollowDrawerLink = function(ev, targetHref) {
+    window.toggleDrawer(false);
+    try {
+      sessionStorage.setItem("gat_skip_intro_once", "1");
+      sessionStorage.setItem("gat_session_entered_v1", "1");
+    } catch (e) {}
+    if (!targetHref) return true;
+    try {
+      var u = new URL(targetHref, window.location.origin);
+      var curP = (window.location.pathname || "/").replace(/\/index\.html$/i, "").replace(/\/+$/, "") || "/";
+      var dstP = (u.pathname || "/").replace(/\/index\.html$/i, "").replace(/\/+$/, "") || "/";
+      if (curP === dstP && u.hash) {
+        if (ev && ev.preventDefault) ev.preventDefault();
+        if (window.location.hash !== u.hash) {
+          window.history.pushState(null, "", u.pathname + u.search + u.hash);
+        }
+        window.gatAutoExpandHashDossier(u.hash);
+        return false;
+      }
+    } catch (e) {}
+    return true;
+  };
+
   window.renderUnifiedHamburgerDrawer = function() {
     const leftHandle = document.getElementById("left-edge-handle");
     if (leftHandle) leftHandle.style.setProperty("display", "none", "important");
@@ -5016,23 +5085,26 @@ if (typeof document !== 'undefined') {
           '</a>' +
         '</div>' +
 
-        // ACCORDION 1: 🛡️ Emergency & Survival Hub
+        // ACCORDION 1: 🛡️ Emergency & Survival Hub (Each item anchored to its own collapsible section!)
         '<details open style="margin-bottom:10px;background:#fff1f2 !important;border:2px solid #e11d48 !important;border-radius:12px;padding:9px 11px;">' +
           '<summary style="cursor:pointer;font-size:0.85rem;font-weight:900;color:#9f1239 !important;-webkit-text-fill-color:#9f1239 !important;line-height:1.35;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:6px;">' +
             '<span>' + accTitles[0] + '</span><span>▾</span>' +
           '</summary>' +
           '<div style="margin-top:9px;display:flex;flex-direction:column;gap:6px;">' +
-            '<a href="' + emergUrl + '" style="display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:9px;background:#ffffff;border:1.5px solid #f43f5e;color:#9f1239 !important;-webkit-text-fill-color:#9f1239 !important;font-size:0.79rem;font-weight:900;text-decoration:none;line-height:1.34;">' +
+            '<a href="' + emergUrl + '" onclick="return window.gatFollowDrawerLink(event, this.href);" style="display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:9px;background:#ffffff;border:1.5px solid #f43f5e;color:#9f1239 !important;-webkit-text-fill-color:#9f1239 !important;font-size:0.79rem;font-weight:900;text-decoration:none;line-height:1.34;">' +
               '<span>🚨</span><span>' + (l === "he" ? "עליית חירום מחו״ל (אנטישמיות מסוכנת — תיק מסמכים וטופס אש/456)" : "Emergency Aliyah from Outside Israel (Dangerous Antisemitism Go-Bag & Ash/456)") + '</span>' +
             '</a>' +
-            '<a href="' + survUrl + '#gat-jump-survival" style="display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:9px;background:#ffffff;border:1.5px solid #059669;color:#082548 !important;-webkit-text-fill-color:#082548 !important;font-size:0.79rem;font-weight:800;text-decoration:none;line-height:1.34;">' +
+            '<a href="' + survUrl + '#surv-legal-aid-6405" onclick="return window.gatFollowDrawerLink(event, this.href);" style="display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:9px;background:#ffffff;border:1.5px solid #0284c7;color:#082548 !important;-webkit-text-fill-color:#082548 !important;font-size:0.79rem;font-weight:800;text-decoration:none;line-height:1.34;">' +
               '<span>⚖️</span><span>' + (l === "he" ? "עורך דין חינם מהמדינה *6405 (הסיוע המשפטי — שבות וביטוח לאומי)" : "Free *6405 State Lawyers (Ministry of Justice Legal Aid)") + '</span>' +
             '</a>' +
-            '<a href="' + survUrl + '#gat-jump-survival" style="display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:9px;background:#ffffff;border:1.5px solid #059669;color:#082548 !important;-webkit-text-fill-color:#082548 !important;font-size:0.79rem;font-weight:800;text-decoration:none;line-height:1.34;">' +
+            '<a href="' + survUrl + '#surv-food-formula" onclick="return window.gatFollowDrawerLink(event, this.href);" style="display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:9px;background:#ffffff;border:1.5px solid #059669;color:#082548 !important;-webkit-text-fill-color:#082548 !important;font-size:0.79rem;font-weight:800;text-decoration:none;line-height:1.34;">' +
               '<span>🍼</span><span>' + (l === "he" ? "תמ״ל לתינוקות וסלי מזון (2HELP בנק תמ״ל ופתחון לב *5068)" : "Food & Baby Formula (2HELP Formula Bank & Pitchon Lev *5068)") + '</span>' +
             '</a>' +
-            '<a href="' + survUrl + '#gat-jump-survival" style="display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:9px;background:#ffffff;border:1.5px solid #059669;color:#082548 !important;-webkit-text-fill-color:#082548 !important;font-size:0.79rem;font-weight:800;text-decoration:none;line-height:1.34;">' +
-              '<span>🏠</span><span>' + (l === "he" ? "מגן סיוע בשכר דירה מלג״ם • רופא לתיירים במאוחדת *3833" : "Milgam Rent Shield • Meuhedet *3833 Tourist Doctors") + '</span>' +
+            '<a href="' + survUrl + '#surv-milgam-rent" onclick="return window.gatFollowDrawerLink(event, this.href);" style="display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:9px;background:#ffffff;border:1.5px solid #d97706;color:#082548 !important;-webkit-text-fill-color:#082548 !important;font-size:0.79rem;font-weight:800;text-decoration:none;line-height:1.34;">' +
+              '<span>🏠</span><span>' + (l === "he" ? "מגן סיוע בשכר דירה מלג״ם וקצבת נכות בביטוח לאומי" : "Milgam Rent Subsidy Shield & Bituach Leumi Disability Protection") + '</span>' +
+            '</a>' +
+            '<a href="' + survUrl + '#surv-meuhedet-doctors" onclick="return window.gatFollowDrawerLink(event, this.href);" style="display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:9px;background:#ffffff;border:1.5px solid #0284c7;color:#082548 !important;-webkit-text-fill-color:#082548 !important;font-size:0.79rem;font-weight:800;text-decoration:none;line-height:1.34;">' +
+              '<span>🏥</span><span>' + (l === "he" ? "רופא לתיירים ומעקב הריון ללא ת״ז (מאוחדת *3833)" : "Meuhedet *3833 Tourist Doctors & Pregnancy Care (No Teudat Zehut)") + '</span>' +
             '</a>' +
           '</div>' +
         '</details>' +
@@ -5070,7 +5142,7 @@ if (typeof document !== 'undefined') {
       '</div>' +
 
       '<div style="margin-top:10px;padding-top:10px;border-top:1px solid #e2e8f0;display:flex;flex-direction:column;gap:7px;">' +
-        '<button type="button" onclick="window.toggleDrawer(false); if(typeof window.shareExactCurrentPage===\'function\') window.shareExactCurrentPage(event);" style="width:100%;background:#e0f2fe;color:#0284c7;border:1.5px solid #38bdf8;padding:11px;border-radius:11px;font-size:0.84rem;font-weight:900;cursor:pointer;">🔗 ' + t.shareTitle + '</button>' +
+        '<button type="button" onclick="window.toggleDrawer(false); if(typeof window.shareExactCurrentPage===\'function\') window.shareExactCurrentPage(event);" style="width:100%;background:#e0f2fe;color:#0284c7;border:1.5px solid #38bdf8;padding:11px;border-radius:11px;font-size:0.84rem;font-weight:900;cursor:pointer;">🔗 ' + (t.hamShare || t.shareTitle || ({en:"Share This Exact Page",he:"שתפו עמוד זה בדיוק",fr:"Partager cette page exacte",es:"Compartir esta página exacta",de:"Genau diese Seite teilen",ru:"Поделиться этой страницей"})[l] || "Share This Exact Page") + '</button>' +
         '<button type="button" class="btn-install-navy" onclick="alert(\'To install GiyurAliyahTrack on your phone: Tap Share in Safari/Chrome and select Add to Home Screen.\')">' + t.hamInstall + '</button>' +
       '</div>';
   };
@@ -13861,6 +13933,14 @@ if (typeof document !== 'undefined') {
 
   window.applyCapturedStateSnapshot = function(snap) {
     if (!snap) return false;
+    try {
+      if (localStorage.getItem('gat_track_undone_v1') === '1' || !localStorage.getItem('gat_track_blueprint_v1')) {
+        snap.hasBlueprint = false;
+        snap.blueprint = null;
+        snap.wizMode = 'hero_landing';
+        if (snap.tab === 4) snap.tab = 0;
+      }
+    } catch (e) {}
     window._gatRestoringSnapshot = true;
     try {
       // 1. Close any currently open modals first
@@ -13927,6 +14007,19 @@ if (typeof document !== 'undefined') {
   window.handleSmartBack = function(e) {
     if (e) { e.preventDefault(); e.stopPropagation(); }
     try { sessionStorage.setItem("gat_skip_intro_once", "1"); } catch (err) {}
+
+    // 00. If Hamburger Drawer (#app-drawer) or Left Drawer is open, close it first!
+    var openAppDrw = document.getElementById("app-drawer");
+    if (openAppDrw && openAppDrw.classList.contains("open")) {
+      window.toggleDrawer(false);
+      return false;
+    }
+    // 0A. If user is inside the 4-Question Wizard (e.g. Question 1 'intro_q1'), pressing the top-left '<' Back button
+    //     steps back in the wizard (and on Question 1 drops the track & returns to the Homepage Cover Card)!
+    if (window.__gatWizardState && ["intro_q1","q2","q2b","q3","q4","em1","em2"].indexOf(window.__gatWizardState.mode) !== -1 && typeof window.gatWizBack === "function") {
+      window.gatWizBack(e);
+      return false;
+    }
 
     // 0. If user is on Tracker (#view-4) or Tracks/Savings/Rabbi (#view-1..3) on the Root Hub,
     //    pressing '< Back' immediately returns to Start (#view-0) and clears inline display locks!
@@ -14153,6 +14246,7 @@ if (typeof document !== 'undefined') {
 
   // Boot & restore any pending cross-page state or URL deep-link parameters (?obs=..., ?term=..., ?tab=..., ?track=...)
   function bootDeepStateRestore() {
+    try { if (localStorage.getItem('gat_track_undone_v1') === '1' || !localStorage.getItem('gat_track_blueprint_v1')) return; } catch (e) {}
     ensureHardcodedDomIds();
     hookObstacleAndTermModals();
     try {
@@ -15912,6 +16006,7 @@ if (typeof document !== 'undefined') {
 
   window.markGatOnboardingComplete = function(customTitle) {
     try {
+      if (localStorage.getItem('gat_track_undone_v1') === '1' && (!window.__gatActiveBlueprint || !window.__gatActiveBlueprint.trackId)) return;
       localStorage.setItem(ONBOARD_DONE_KEY, '1');
       localStorage.setItem('gat_onboarding_done', '1');
       document.cookie = 'perm_gat_onboard_v2=1; path=/; max-age=315360000; SameSite=Lax';
@@ -15965,6 +16060,7 @@ if (typeof document !== 'undefined') {
 
   // Cancel button handler: closes the onboarding wizard without losing any data and returns to the already-onboarded view!
   window.cancelGatChangeTrackFlow = function(ev) {
+    if (typeof window.gatCancelChangeTrack === 'function') { return window.gatCancelChangeTrack(ev); }
     if (ev) {
       ev.preventDefault();
       ev.stopPropagation();
@@ -16474,6 +16570,7 @@ if (typeof document !== 'undefined') {
   var origMarkComplete = window.markGatOnboardingComplete;
   window.markGatOnboardingComplete = function(customTitle) {
     try {
+      if (localStorage.getItem('gat_track_undone_v1') === '1' && (!window.__gatActiveBlueprint || !window.__gatActiveBlueprint.trackId)) return;
       localStorage.setItem(ONBOARD_KEY_V3, '1');
       localStorage.setItem('gat_onboarding_completed_v2', '1');
       document.cookie = 'perm_gat_onboard_v3=1; path=/; max-age=315360000; SameSite=Lax';

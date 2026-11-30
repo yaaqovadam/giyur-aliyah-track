@@ -737,6 +737,80 @@ span[data-ponr="1"] {
     -webkit-text-fill-color: #ffffff !important;
   }
 </style>
+<style id='gat-table-th-white-contrast-fix'>thead th, thead td, tr[style*='#082548'] th, tr[style*='#082548'] td, details:not(footer details) thead th, details:not(footer details) tr[style*='#082548'] th {color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;background:#082548 !important;}details.gat-surv-acc-item > summary::-webkit-details-marker, details.gat-2026-dossier-accordion > summary::-webkit-details-marker {display:none !important;}</style>
+<style id="gat-mobile-spoke-compact-v2">
+  /* 1. Permanently hide the duplicate dark-navy bottom Pillar Guides box */
+  nav.gat-hub-pillar-links, .gat-hub-pillar-links {
+    display: none !important;
+    max-height: 0 !important;
+    overflow: hidden !important;
+    visibility: hidden !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+  }
+  /* 2. Stack any 4-column comparison table into clean full-width cards on mobile (fixes 00:11-00:13 squish) */
+  @media (max-width: 640px) {
+    .seo-spoke-article table:not(.gat-comp-table),
+    details.gat-2026-dossier-accordion table {
+      display: block !important;
+      width: 100% !important;
+      border: none !important;
+    }
+    .seo-spoke-article table:not(.gat-comp-table) thead,
+    details.gat-2026-dossier-accordion table thead {
+      display: none !important;
+    }
+    .seo-spoke-article table:not(.gat-comp-table) tbody,
+    details.gat-2026-dossier-accordion table tbody {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 12px !important;
+      width: 100% !important;
+    }
+    .seo-spoke-article table:not(.gat-comp-table) tbody tr,
+    details.gat-2026-dossier-accordion table tbody tr {
+      display: flex !important;
+      flex-direction: column !important;
+      border: 1.5px solid #cbd5e1 !important;
+      border-radius: 12px !important;
+      overflow: hidden !important;
+      background: #ffffff !important;
+      box-shadow: 0 3px 10px rgba(8,37,72,0.05) !important;
+    }
+    .seo-spoke-article table:not(.gat-comp-table) tbody td,
+    details.gat-2026-dossier-accordion table tbody td {
+      display: block !important;
+      width: 100% !important;
+      padding: 10px 12px !important;
+      border: none !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+      font-size: 0.84rem !important;
+      line-height: 1.5 !important;
+    }
+    .seo-spoke-article table:not(.gat-comp-table) tbody td:first-child,
+    details.gat-2026-dossier-accordion table tbody td:first-child {
+      background: #082548 !important;
+      color: #ffffff !important;
+      -webkit-text-fill-color: #ffffff !important;
+      font-weight: 900 !important;
+      font-size: 0.88rem !important;
+    }
+    .seo-spoke-article table:not(.gat-comp-table) tbody td:first-child *,
+    details.gat-2026-dossier-accordion table tbody td:first-child * {
+      color: #ffffff !important;
+      -webkit-text-fill-color: #ffffff !important;
+    }
+    .seo-spoke-article table:not(.gat-comp-table) tbody td:last-child,
+    details.gat-2026-dossier-accordion table tbody td:last-child {
+      border-bottom: none !important;
+      background: #f0f9ff !important;
+    }
+  }
+  details.gat-compact-seo-drawer > summary::-webkit-details-marker {
+    display: none !important;
+  }
+</style>
 </head>
 <body>
   <header class="topbar">
@@ -1049,8 +1123,8 @@ span[data-ponr="1"] {
     <a href="/pricing/" class="gat-ld-item" style="color:#0288D1;">🔓 View Passes &amp; Pricing</a>
   </nav>
 </div>
-  <script src="/i18n/onboarding_trajectory.js?v=1796034503"></script>
-  <script src="/i18n/tracking_partner.js?v=1796034503"></script>
+  <script src="/i18n/onboarding_trajectory.js?v=1796037177"></script>
+  <script src="/i18n/tracking_partner.js?v=1796037177"></script>
   <img src="/api/auditDoc?mode=pixel&amp;lang=en&amp;path=/app/" alt="" width="1" height="1" loading="eager" decoding="async" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0;" />
 <!-- === GAT 6-LANG APPBAR ROUTER & WHITE FAQ CONTROLLER === -->
 <script id="gat-spok-and-lang-controller">

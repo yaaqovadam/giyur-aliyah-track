@@ -17,6 +17,7 @@
   var arrowChar = "→";
   function PurgeTrackKeysNow() {
     try {
+      var rawRm = Storage.prototype.removeItem;
       [
         "gat_track_blueprint_v1",
         "gat_onboarding_completed_v3",
@@ -27,7 +28,17 @@
         "gat_active_track_title_v2",
         "gat_last_track_id",
         "gat_selected_track"
-      ].forEach(function(k) { localStorage.removeItem(k); });
+      ].forEach(function(k) {
+        try { rawRm.call(window.localStorage, k); } catch (e) {}
+        try { window.localStorage.removeItem(k); } catch (e) {}
+      });
+      // Wipe all sessionStorage navigation & deep-state snapshots so bootDeepStateRestore cannot resurrect the track on refresh!
+      for (var s = window.sessionStorage.length - 1; s >= 0; s--) {
+        var sk = window.sessionStorage.key(s) || "";
+        if (sk.indexOf("gat_") === 0 && sk !== "gat_entered_site_v1" && sk !== "gat_skip_intro_once") {
+          try { rawRm.call(window.sessionStorage, sk); } catch (e) {}
+        }
+      }
       var cNames = ["perm_gat_onboard_v3", "perm_gat_onboard_v2", "perm_gat_onboarding_done"];
       var host = window.location.hostname || "giyuraliyahtrack.com";
       var doms = ["", "; domain=" + host, "; domain=." + host, "; domain=giyuraliyahtrack.com", "; domain=.giyuraliyahtrack.com"];
@@ -3207,11 +3218,17 @@
 
   
   window.gatClearActiveTrackAndResetToIntro = function() {
-    try { localStorage.setItem("gat_track_undone_v1", "1"); } catch (e) {}
+    try {
+      Storage.prototype.setItem.call(window.localStorage, "gat_track_undone_v1", "1");
+      window.localStorage.setItem("gat_track_undone_v1", "1");
+    } catch (e) {}
     window.__gatActiveBlueprint = null;
+    window.__gatCancelableOldBlueprint = null;
     window.__gatInChangeTrackMode = false;
     window.__gatShowRawHeroCover = true;
     window._gatUserClickedStartTrack = false;
+    window.gatActiveTab = 0;
+    window.gatActiveTrack = 0;
     if (window.__gatWizardState) {
       window.__gatWizardState.mode = "hero_landing";
       window.__gatWizardState.forceRetake = false;
@@ -3221,6 +3238,16 @@
       };
     }
     PurgeTrackKeysNow();
+    // Clean URL bar & history.state so refreshing NEVER reloads ?tab=4 or a saved history.state blueprint
+    try {
+      var seg = ((window.location.pathname || "/").split("/")[1] || "").toLowerCase();
+      var cleanRoot = (["he", "fr", "es", "de", "ru"].indexOf(seg) !== -1) ? ("/" + seg + "/") : "/";
+      if (window.__GAT_INITIAL_URL_STATE) {
+        window.__GAT_INITIAL_URL_STATE.search = "";
+        window.__GAT_INITIAL_URL_STATE.hash = "";
+      }
+      window.history.replaceState(null, "", cleanRoot);
+    } catch (e) {}
     if (typeof window.syncGatTrackBlueprintToFirestore === "function") {
       try { window.syncGatTrackBlueprintToFirestore("reset"); } catch (e) {}
     }
@@ -3229,12 +3256,38 @@
       document.body.removeAttribute("data-gat-in-quiz");
       document.body.setAttribute("data-gat-human-new", "1");
     }
+    for (var vi = 0; vi <= 4; vi++) {
+      var vEl = document.getElementById("view-" + vi);
+      if (!vEl) continue;
+      if (vi === 0) {
+        vEl.classList.add("active");
+        vEl.style.setProperty("display", "block", "important");
+      } else {
+        vEl.classList.remove("active");
+        vEl.style.setProperty("display", "none", "important");
+      }
+    }
+    document.querySelectorAll(".bottom-nav .nav-tab").forEach(function(t, idx) {
+      t.classList.toggle("active", idx === 0);
+    });
     var hub = document.getElementById("gat-onboarded-active-hub");
     if (hub) hub.style.display = "none";
+    var cancelBar = document.getElementById("gat-onboard-cancel-bar");
+    if (cancelBar) cancelBar.style.display = "none";
+    if (typeof window.renderGatOnboardingStage === "function") {
+      try { window.renderGatOnboardingStage(); } catch (e) {}
+    }
     if (typeof window.enforceCleanOnboardingOnlyOnView0 === "function") {
       window.enforceCleanOnboardingOnlyOnView0();
     }
+    if (typeof window.updateBackBarUI === "function") {
+      window.updateBackBarUI();
+    }
+    var vp = document.getElementById("viewport");
+    if (vp) vp.scrollTop = 0;
+    window.scrollTo(0, 0);
   };
+  window.gatHardDropTrackToHomepage = window.gatClearActiveTrackAndResetToIntro;
 
   window.gatWizBack = function() {
     const st = window.__gatWizardState;
@@ -3776,7 +3829,7 @@
     host.innerHTML =
       introHtml +
       '<div id="gat-wiz-step-' + escHtml(st.mode) + '" class="gat-wiz-card">' +
-      ((window.__gatInChangeTrackMode || st.forceRetake) && window.__gatActiveBlueprint ? '<div style="display:flex;justify-content:flex-end;margin-bottom:8px;padding-bottom:6px;border-bottom:1px dashed #cbd5e1;"><button type="button" onclick="window.gatCancelChangeTrack(event)" style="background:#fee2e2;color:#b91c1c;border:1.5px solid #fca5a5;border-radius:999px;padding:5px 13px;font-size:0.76rem;font-weight:900;cursor:pointer;">✕ Cancel</button></div>' : '') +
+      ((window.__gatInChangeTrackMode || st.forceRetake) && (window.__gatActiveBlueprint || window.__gatCancelableOldBlueprint) ? '<div style="display:flex;justify-content:flex-end;margin-bottom:8px;padding-bottom:6px;border-bottom:1px dashed #cbd5e1;"><button type="button" onclick="window.gatCancelChangeTrack(event)" style="background:#fee2e2;color:#b91c1c;border:1.5px solid #fca5a5;border-radius:999px;padding:5px 13px;font-size:0.76rem;font-weight:900;cursor:pointer;">✕ Cancel</button></div>' : '') +
         '<div class="gat-wiz-topbar">' +
           ((st.mode !== "hero_landing")
             ? '<button type="button" class="gat-wiz-back" onclick="window.gatWizBack()">' + escHtml(t.backBtn) + '</button>'
@@ -4350,14 +4403,13 @@
 
     let bp = enrichBlueprintStepIds(window.__gatActiveBlueprint || readLocalBlueprint());
     let isDefaultPreview = false;
-    if (!bp || !Array.isArray(bp.stepIds) || bp.stepIds.length === 0) {
-      isDefaultPreview = true;
-      bp = buildBlueprintFromAnswers({
-        q1_goal: "aliyah_or_spouse",
-        q2_household: "solo",
-        q3_location: "abroad",
-        q4_detail: "lor_maternal_west"
-      }, false, null);
+    if (!bp || !Array.isArray(bp.stepIds) || bp.stepIds.length === 0 || isTrackExplicitlyUndone()) {
+      mount.innerHTML =
+        '<div style="background:#f0f9ff;border:2px solid #03A9F4;border-radius:18px;padding:16px;margin-bottom:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">' +
+          '<div style="font-size:0.86rem;font-weight:800;color:#103856;flex:1;min-width:200px;">' + escHtml(t.trkNoPlanBanner) + '</div>' +
+          '<button type="button" onclick="window.gatHardDropTrackToHomepage()" style="background:linear-gradient(135deg,#103856 0%,#03A9F4 100%);color:#ffffff;border:none;border-radius:12px;padding:10px 16px;font-size:0.82rem;font-weight:900;cursor:pointer;">' + escHtml(t.trkStartSetupBtn) + '</button>' +
+        '</div>';
+      return;
     } else if (bp.trackTitleMap) {
       bp.trackTitle = bp.trackTitleMap[l] || bp.trackTitleMap.en;
     }
@@ -5519,6 +5571,25 @@
     if (window.__gatStepModalIsOpen) {
       window.gatForceCloseStepBlueprintModalNow(ev, true);
     }
+    // Save current blueprint in RAM ONLY in case user clicks '✕ Cancel' right now,
+    // and IMMEDIATELY drop the track from localStorage/sessionStorage/cookies/URL so refreshing or backing out stays dropped!
+    window.__gatCancelableOldBlueprint = window.__gatActiveBlueprint || readLocalBlueprint() || null;
+    window.__gatActiveBlueprint = null;
+    try {
+      Storage.prototype.setItem.call(window.localStorage, "gat_track_undone_v1", "1");
+      window.localStorage.setItem("gat_track_undone_v1", "1");
+    } catch (e) {}
+    PurgeTrackKeysNow();
+    try {
+      var seg = ((window.location.pathname || "/").split("/")[1] || "").toLowerCase();
+      var cleanRoot = (["he", "fr", "es", "de", "ru"].indexOf(seg) !== -1) ? ("/" + seg + "/") : "/";
+      if (window.__GAT_INITIAL_URL_STATE) {
+        window.__GAT_INITIAL_URL_STATE.search = "";
+        window.__GAT_INITIAL_URL_STATE.hash = "";
+      }
+      window.history.replaceState(null, "", cleanRoot);
+    } catch (e) {}
+
     for (var i = 0; i <= 4; i++) {
       var v = document.getElementById("view-" + i);
       if (!v) continue;
@@ -5532,7 +5603,7 @@
     }
     window.gatActiveTab = 0;
 
-    var navBtns = document.querySelectorAll('nav button, nav a, .bottom-nav button, .bottom-nav a, [onclick*="switchTab("], [onclick*="switchView("], .nav-item, .nav-btn, .tab-item');
+    var navBtns = document.querySelectorAll('nav button, nav a, .bottom-nav button, .bottom-nav a, [onclick*="switchTab("], [onclick*="switchView("]');
     for (var j = 0; j < navBtns.length; j++) {
       var nb = navBtns[j];
       var oc = (nb.getAttribute && nb.getAttribute("onclick")) || "";
@@ -5550,8 +5621,13 @@
     if (window.__gatWizardState) {
       window.__gatWizardState.forceRetake = true;
       window.__gatWizardState.mode = "intro_q1";
+      window.__gatWizardState.answers = {
+        q1_goal: "", q2_household: "", q2b_partner_status: "", q2b_relationship: "",
+        q3_location: "", q4_detail: "", em_q1_loc: "", em_q2_elig: ""
+      };
     }
     if (document.body) {
+      document.body.removeAttribute("data-gat-onboarded");
       document.body.setAttribute("data-gat-in-quiz", "1");
     }
 
@@ -5561,6 +5637,11 @@
     if (typeof window.enforceCleanOnboardingOnlyOnView0 === "function") {
       window.enforceCleanOnboardingOnlyOnView0();
     }
+    if (typeof window.updateBackBarUI === "function") {
+      window.updateBackBarUI();
+    }
+    var vp = document.getElementById("viewport");
+    if (vp) vp.scrollTop = 0;
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -5569,20 +5650,32 @@
       if (ev.preventDefault) ev.preventDefault();
       if (ev.stopPropagation) ev.stopPropagation();
     }
+    if (!window.__gatCancelableOldBlueprint) {
+      window.gatClearActiveTrackAndResetToIntro();
+      return;
+    }
+    try { window.localStorage.removeItem("gat_track_undone_v1"); } catch (e) {}
+    window.__gatActiveBlueprint = window.__gatCancelableOldBlueprint;
+    window.__gatCancelableOldBlueprint = null;
     window.__gatInChangeTrackMode = false;
     window.__gatShowRawHeroCover = false;
+    persistActiveBlueprintToLocal(window.__gatActiveBlueprint);
     if (window.__gatWizardState) {
       window.__gatWizardState.forceRetake = false;
       window.__gatWizardState.mode = "timeline";
     }
     if (document.body) {
       document.body.removeAttribute("data-gat-in-quiz");
+      document.body.setAttribute("data-gat-onboarded", "1");
     }
     if (typeof window.renderGatOnboardingStage === "function") {
       window.renderGatOnboardingStage();
     }
     if (typeof window.enforceCleanOnboardingOnlyOnView0 === "function") {
       window.enforceCleanOnboardingOnlyOnView0();
+    }
+    if (typeof window.updateBackBarUI === "function") {
+      window.updateBackBarUI();
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
