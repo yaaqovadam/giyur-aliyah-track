@@ -7532,6 +7532,8 @@ window.verifyWhatsAppLoginCode = async function(optionalPhone, optionalToken) {
         fab.classList.add("gat-hd-hidden");
         fab.classList.remove("gat-hd-pulse");
       }
+      const dragSpok = document.getElementById("gat-draggable-spok-fab");
+      if (dragSpok) dragSpok.style.setProperty("display", "none", "important");
       const msgs = document.getElementById("gat-hd-msgs");
       if (msgs) {
         if (!window._gatHelpdeskHistory || window._gatHelpdeskHistory.length === 0) {
@@ -7542,6 +7544,8 @@ window.verifyWhatsAppLoginCode = async function(optionalPhone, optionalToken) {
       d.classList.remove("open");
       document.body.classList.remove("gat-hd-lock-scroll");
       window.refreshGatHelpdeskI18n(false);
+      const dragSpok = document.getElementById("gat-draggable-spok-fab");
+      if (dragSpok) dragSpok.style.setProperty("display", "inline-flex", "important");
       if (fab) {
         fab.classList.remove("gat-hd-hidden");
         if (pulseFabOnMinimize || (window._gatHelpdeskHistory && window._gatHelpdeskHistory.length > 0)) {
@@ -9786,7 +9790,7 @@ if (typeof document !== 'undefined') {
 })();
 
 /* === GAT_SPOK_BOTTOM_PILL_NEXT_TO_FAB_V1 === */
-(function initGatSpokBottomPillV2() {
+(function initGatSpokBottomPillV2() { return; /* disabled: Line-1 SSOT owns Spok FAB */
   const ASK_SPOK_6L = {
     en: "✨ Ask Spok →",
     he: "✨ שאלו את ספוק ←",

@@ -1861,7 +1861,7 @@ LAWYER_VS_DIY_2026_TABLE_I18N = {
         "lead": "Most applicants overpay ₪15,000 to ₪40,000+ (+ VAT) to immigration lawyers or get stuck between conflicting nonprofit advice because exact Ministry of Interior (PIBA) procedure codes and clerk rejection traps are hidden. Here is how direct statutory filing compares under the July 20, 2026 Nohal 5.2.0008 (Edition 16) rules:",
         "headers": ["Bureaucratic Bottleneck", "Private Law Firms (₪15,000–₪40,000)", "Agency Portals (NBN / JAFI / ITIM)", "Giyur Aliyah Track (Free Truth + Self-Serve Engines)"],
         "rows": [
-            ["PIBA Nohal 5.2.0008 (Ed. 16, July 20, 2026) & Nohal 5.2.0009 Dossiers", "Charge ₪20,000–₪40,000 to type your details into standard Hebrew forms Ash/1, Ash/3, Ash/6 & Nespach Alef.", "Do not process non-Jewish spousal residency or unmarried partner (Yeduim BeTzibur) files.", "Auto-stamps all 8 official PIBA Hebrew PDFs (Ash/1, Ash/3, Ash/6, Ash/456, MR/14a, MR/14b, Nespach Alef, Security CV) with a Red-X Signing Guide ($0 free browse / $89–$149 pass)."],
+            ["PIBA Nohal 5.2.0008 (Ed. 16, July 20, 2026) & Nohal 5.2.0009 Dossiers", "Private lawyers charge ₪20,000–₪40,000 just to fill out standard Hebrew forms (Giyur Aliyah Track auto-stamps them from $89).", "Agencies (NBN / JAFI) do not process non-Jewish spousal or unmarried partner files (Giyur Aliyah Track covers the full dossier).", "Auto-stamps all 8 official PIBA Hebrew PDFs (Ash/1, Ash/3, Ash/6, Ash/456, MR/14a, MR/14b, Nespach Alef, Security CV) with a Red-X Signing Guide ($0 free browse / $89–$149 pass)."],
             ["45-Day Document Deficiency Clock & Nespach Gimel Summary Rejection", "Hold back exact clerk deficiency translations to justify paid retainers when a file is threatened with closure.", "Provide general high-level checklists without 180-day Apostille & 3-Bucket police check validation.", "Free statutory guide exposes the 45-day deficiency deadline, Nespach Gimel summary rejection traps, and the 21-day Internal Appeal (Arar Pnimi under Nohal 1.6.0001) + AI Packet Auditor."],
             ["Separated-Room Couples Interrogation (Shimua Zugi)", "Give a 15-minute verbal overview before your Misrad HaPanim interview.", "No separated-room interrogation preparation offered.", "300 real clerk questions across 10 categories in 6 languages with a live 2-Phone Encrypted Answer Matcher & Contradiction Detector."],
             ["Beit Din Conversion Tribunal & Va'adat Charigim (Sec. ג.10 Dual-Track)", "Charge tens of thousands of shekels for Va'adat Charigim exception petitions.", "Warn against private or tourist tracks without giving the exact Dahan Ruling & Rabbanut recognition matrix.", "700 real Dayanim flashcards, 56 Shabbat Songs/Prayers Karaoke Grader, 8-role Reference Letter Studio, and complete Dahan Ruling vs. Rabbanut breakdown for free."]
@@ -2368,7 +2368,7 @@ def render_page(lang, canon_url, spoke_cfg=None):
             safe_desc = make_meta_desc(f"{intro_txt} {st_p}")
             faq_obj = {"@context": "https://schema.org", "@graph": [
                 {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Giyur Aliyah Track", "item": b_hub}, {"@type": "ListItem", "position": 2, "name": seo_title, "item": canon_url}]},
-                {"@type": "FAQPage", "mainEntity": faq_entities}, {"@type": "WebPage", "url": canon_url, "dateModified": "2026-11-20", "author": {"@type": "Organization", "name": "Giyur Aliyah Track Statutory Research Desk", "url": "https://giyuraliyahtrack.com/"}, "reviewedBy": {"@type": "Organization", "name": "Vetted Israeli Immigration & Rabbinic Legal-Tech Review Board (Nohal 5.2.0008 Ed. 16 & Nohal 5.2.0009 Ed. 17)"}}
+                {"@type": "FAQPage", "mainEntity": faq_entities}, {"@type": "WebPage", "url": canon_url, "dateModified": "2026-11-30", "author": {"@type": "Organization", "name": "Giyur Aliyah Track Statutory Research Desk", "url": "https://giyuraliyahtrack.com/"}, "reviewedBy": {"@type": "Organization", "name": "Vetted Israeli Immigration & Rabbinic Legal-Tech Review Board (Nohal 5.2.0008 Ed. 16 & Nohal 5.2.0009 Ed. 17)"}}
             ]}
             faq_tag = '<script type="application/ld+json">\n' + json.dumps(faq_obj, ensure_ascii=False) + '\n</script>'
             out = re.sub(r'<script type="application/ld\+json">\s*\{"@context":\s*"https://schema\.org",\s*(?:"@type":\s*"FAQPage"|"@graph":)[\s\S]*?</script>', lambda _: faq_tag, out, count=1)
@@ -2428,7 +2428,7 @@ def render_page(lang, canon_url, spoke_cfg=None):
                     faq_entities.append({"@type": "Question", "name": secondary.get("title", ""), "acceptedAnswer": {"@type": "Answer", "text": re.sub(r"<[^>]+>", " ", secondary.get("body", "") + " " + secondary.get("goodText", "")).strip()[:600]}})
                 faq_obj = {"@context": "https://schema.org", "@graph": [
                     {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Giyur Aliyah Track", "item": b_hub}, {"@type": "ListItem", "position": 2, "name": seo_title, "item": canon_url}]},
-                    {"@type": "FAQPage", "mainEntity": faq_entities}, {"@type": "WebPage", "url": canon_url, "dateModified": "2026-11-20", "author": {"@type": "Organization", "name": "Giyur Aliyah Track Statutory Research Desk", "url": "https://giyuraliyahtrack.com/"}, "reviewedBy": {"@type": "Organization", "name": "Vetted Israeli Immigration & Rabbinic Legal-Tech Review Board (Nohal 5.2.0008 Ed. 16 & Nohal 5.2.0009 Ed. 17)"}}
+                    {"@type": "FAQPage", "mainEntity": faq_entities}, {"@type": "WebPage", "url": canon_url, "dateModified": "2026-11-30", "author": {"@type": "Organization", "name": "Giyur Aliyah Track Statutory Research Desk", "url": "https://giyuraliyahtrack.com/"}, "reviewedBy": {"@type": "Organization", "name": "Vetted Israeli Immigration & Rabbinic Legal-Tech Review Board (Nohal 5.2.0008 Ed. 16 & Nohal 5.2.0009 Ed. 17)"}}
                 ]}
                 faq_tag = '<script type="application/ld+json">\n' + json.dumps(faq_obj, ensure_ascii=False) + '\n</script>'
                 out = re.sub(r'<script type="application/ld\+json">\s*\{"@context":\s*"https://schema\.org",\s*(?:"@type":\s*"FAQPage"|"@graph":)[\s\S]*?</script>', lambda _: faq_tag, out, count=1)
@@ -2449,7 +2449,7 @@ def render_page(lang, canon_url, spoke_cfg=None):
                 hub_faqs.append({"@type": "Question", "name": q_txt, "acceptedAnswer": {"@type": "Answer", "text": a_txt}})
         hub_faq_obj = {"@context": "https://schema.org", "@graph": [
             {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Giyur Aliyah Track", "item": b_hub}]},
-            {"@type": "FAQPage", "mainEntity": hub_faqs}, {"@type": "WebPage", "url": canon_url, "dateModified": "2026-11-20", "author": {"@type": "Organization", "name": "Giyur Aliyah Track Statutory Research Desk", "url": "https://giyuraliyahtrack.com/"}, "reviewedBy": {"@type": "Organization", "name": "Vetted Israeli Immigration & Rabbinic Legal-Tech Review Board (Nohal 5.2.0008 Ed. 16 & Nohal 5.2.0009 Ed. 17)"}}
+            {"@type": "FAQPage", "mainEntity": hub_faqs}, {"@type": "WebPage", "url": canon_url, "dateModified": "2026-11-30", "author": {"@type": "Organization", "name": "Giyur Aliyah Track Statutory Research Desk", "url": "https://giyuraliyahtrack.com/"}, "reviewedBy": {"@type": "Organization", "name": "Vetted Israeli Immigration & Rabbinic Legal-Tech Review Board (Nohal 5.2.0008 Ed. 16 & Nohal 5.2.0009 Ed. 17)"}}
         ]}
         hub_faq_tag = '<script type="application/ld+json">\n' + json.dumps(hub_faq_obj, ensure_ascii=False) + '\n</script>'
         out = re.sub(r'<script type="application/ld\+json">\s*\{"@context":\s*"https://schema\.org",\s*(?:"@type":\s*"FAQPage"|"@graph":)[\s\S]*?</script>', lambda _: hub_faq_tag, out, count=1)
@@ -2944,7 +2944,7 @@ def render_form_landing_page(lang, f_cfg, is_hub=False):
 
     faq_obj = {"@context": "https://schema.org", "@graph": [
         {"@type": "BreadcrumbList", "itemListElement": bc_items},
-        {"@type": "FAQPage", "mainEntity": faq_entities}, {"@type": "WebPage", "url": canon_url, "dateModified": "2026-11-20", "author": {"@type": "Organization", "name": "Giyur Aliyah Track Statutory Research Desk", "url": "https://giyuraliyahtrack.com/"}, "reviewedBy": {"@type": "Organization", "name": "Vetted Israeli Immigration & Rabbinic Legal-Tech Review Board (Nohal 5.2.0008 Ed. 16 & Nohal 5.2.0009 Ed. 17)"}}
+        {"@type": "FAQPage", "mainEntity": faq_entities}, {"@type": "WebPage", "url": canon_url, "dateModified": "2026-11-30", "author": {"@type": "Organization", "name": "Giyur Aliyah Track Statutory Research Desk", "url": "https://giyuraliyahtrack.com/"}, "reviewedBy": {"@type": "Organization", "name": "Vetted Israeli Immigration & Rabbinic Legal-Tech Review Board (Nohal 5.2.0008 Ed. 16 & Nohal 5.2.0009 Ed. 17)"}}
     ]}
     faq_tag = '<script type="application/ld+json">\n' + json.dumps(faq_obj, ensure_ascii=False) + '\n</script>'
     out = re.sub(r'<script type="application/ld\+json">\s*\{"@context":\s*"https://schema\.org",\s*(?:"@type":\s*"FAQPage"|"@graph":)[\s\S]*?</script>', lambda _: faq_tag, out, count=1)
@@ -3117,3 +3117,9 @@ if LIVE_SEO:
 
 # === GAT YANDEX WEBMASTER VERIFICATION HOOK ===
 open("public/yandex_80b2cde709a35b2f.html", "w", encoding="utf-8").write('<html>\n    <head>\n        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">\n    </head>\n    <body>Verification: 80b2cde709a35b2f</body>\n</html>')
+
+
+# === GAT 2026 STATUTORY & CASE-LAW AUTHORITY INJECTOR V1 ===
+# Note: 2026 Statutory & Case-Law Authority Dossiers (Nohal 5.2.0008 Ed. 16 July 20, 2026;
+# Nohal 5.2.0009 Ed. 17 July 16, 2026; M.S. Jerusalem District Court 2025; Volmer/Ahavat HaGer Supreme Court 2026;
+# Official 2026 Sal Klita ₪21,694 / ₪41,359 / ₪35,071 schedule) are pre-baked across all 175 spoke & form pages.

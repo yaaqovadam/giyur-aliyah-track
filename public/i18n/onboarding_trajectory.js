@@ -4667,7 +4667,7 @@
 // === GAT MEET SPOK EARLY ONBOARDING HOOK V1 END ===
 
 /* === GAT_SPOK_BOTTOM_PILL_NEXT_TO_FAB_V1 === */
-(function initGatSpokBottomPillV2() {
+(function initGatSpokBottomPillV2() { return; /* disabled: Line-1 SSOT owns Spok FAB */
   const ASK_SPOK_6L = {
     en: "✨ Ask Spok →",
     he: "✨ שאלו את ספוק ←",

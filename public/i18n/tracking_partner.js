@@ -42,6 +42,10 @@
       "#loc-checkout-modal input, #loc-checkout-modal textarea, #gat-step3-popup-card input, #chk-payer-name-inp, #chk-card-last4-inp, #chk-wa-phone-inp, #chk-wa-code-inp, #gat-step3-name-inp, #gat-step3-c4-inp, #gat-prof-wa-inp, #gat-prof-otp-inp, #gat-prof-passcode-inp, #gat-hd-input, input[style*='background:#fff'], input[style*='background: #fff'], input[style*='background:#ffffff'], input[style*='background: #ffffff'] { color:#0f172a !important; -webkit-text-fill-color:#0f172a !important; background-color:#ffffff !important; caret-color:#0284c7 !important; }",
       "#loc-checkout-modal input::placeholder, #gat-step3-popup-card input::placeholder { color:#64748b !important; -webkit-text-fill-color:#64748b !important; opacity:1 !important; }",
       "#gat-topright-real-close { color:#0f172a !important; -webkit-text-fill-color:#0f172a !important; }",
+      "details:not(footer details), .faq-item:not(footer .faq-item), .gat-2026-visible-20qa-bank details, [id^='gat-tab-faq'] details { background:#ffffff !important; background-color:#ffffff !important; border:1.5px solid #cbd5e1 !important; color:#082548 !important; -webkit-text-fill-color:#082548 !important; opacity:1 !important; }",
+      "details:not(footer details) > summary, details:not(footer details) > summary *, .faq-item:not(footer .faq-item) > summary, .faq-item:not(footer .faq-item) > summary *, summary.gat-faq-q, summary.gat-faq-q *, summary.faq-q, summary.faq-q *, [id^='gat-tab-faq'] details > summary, [id^='gat-tab-faq'] details > summary * { color:#082548 !important; -webkit-text-fill-color:#082548 !important; font-weight:800 !important; opacity:1 !important; visibility:visible !important; }",
+      "details:not(footer details), .faq-item:not(footer .faq-item), .gat-2026-visible-20qa-bank details, [id^='gat-tab-faq'] details { background:#ffffff !important; background-color:#ffffff !important; border:1.5px solid #cbd5e1 !important; color:#082548 !important; -webkit-text-fill-color:#082548 !important; opacity:1 !important; }",
+      "details:not(footer details) > summary, details:not(footer details) > summary *, .faq-item:not(footer .faq-item) > summary, .faq-item:not(footer .faq-item) > summary *, summary.gat-faq-q, summary.gat-faq-q *, summary.faq-q, summary.faq-q *, [id^='gat-tab-faq'] details > summary, [id^='gat-tab-faq'] details > summary * { color:#082548 !important; -webkit-text-fill-color:#082548 !important; font-weight:800 !important; opacity:1 !important; visibility:visible !important; }",
       "/* 4. 100% SEO-Safe Pre-Onboarding & Change-Track Clean View-0 Lock (Human-only; Googlebot sees all SEO text) */",
       "body:not([data-gat-seo-bot='1'])[data-gat-hide-v0-extras='1'] #view-0 > *:not(#gat-onboarding-stage),",
       "body:not([data-gat-seo-bot='1'])[data-gat-hide-v0-extras='1'] #view-0 .exodus-alert,",
@@ -283,11 +287,53 @@
     openSpokChatNow();
   }, { capture: true, passive: false });
 
-  function ensureSingleDraggableVulcanSpok() {
-    if (!document.body) return;
-    var hdFab = document.getElementById("gat-hd-fab");
-    if (hdFab) hdFab.style.setProperty("display", "none", "important");
+  function isAnySpokChatOpen() {
+    var ids = ["gat-hd-drawer", "gat-spok-drawer", "gat-hd-panel"];
+    for (var i = 0; i < ids.length; i++) {
+      var d = document.getElementById(ids[i]);
+      if (!d) continue;
+      var cs = window.getComputedStyle(d);
+      if ((d.classList.contains("open") || d.getAttribute("data-v16-open") === "1") && cs.display !== "none" && cs.visibility !== "hidden" && d.offsetHeight > 60) {
+        return true;
+      }
+    }
+    return false;
+  }
 
+  function applyInitialOrClampedPos(fab) {
+    var vw = window.innerWidth || document.documentElement.clientWidth || 390;
+    var vh = window.innerHeight || document.documentElement.clientHeight || 700;
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(SPOK_POS_KEY) || "null"); } catch (e) {}
+    if (saved && typeof saved.x === "number" && typeof saved.y === "number" && saved.x >= 0 && saved.x <= vw - 40 && saved.y >= 0 && saved.y <= vh - 40) {
+      fab.setAttribute("data-user-dragged", "1");
+      setFabCoords(fab, saved.x, saved.y);
+    } else {
+      fab.removeAttribute("data-user-dragged");
+      fab.style.setProperty("position", "fixed", "important");
+      fab.style.setProperty("bottom", "calc(80px + env(safe-area-inset-bottom, 0px))", "important");
+      fab.style.setProperty("right", "16px", "important");
+      fab.style.setProperty("left", "auto", "important");
+      fab.style.setProperty("top", "auto", "important");
+    }
+    fab.setAttribute("data-pos-init", "1");
+  }
+
+  function ensureSingleDraggableVulcanSpok(forceReposition) {
+    if (!document.body) return;
+
+    // 1. Always hide every legacy/duplicate Spok button or floating pill across the entire DOM
+    var legacyIds = ["gat-hd-fab", "gat-legacy-noop-fab", "gat-legacy-disabled-spok-fab", "gat-ask-spok-bottom-pill", "gat-spok-fab", "spok-fab-pill", "ask-spok-pill"];
+    for (var k = 0; k < legacyIds.length; k++) {
+      var leg = document.getElementById(legacyIds[k]);
+      if (leg) {
+        leg.style.setProperty("display", "none", "important");
+        leg.style.setProperty("visibility", "hidden", "important");
+        leg.style.setProperty("pointer-events", "none", "important");
+      }
+    }
+
+    // 2. Deduplicate #gat-draggable-spok-fab so strictly ONE exists on document.body
     var allFabs = document.querySelectorAll("#gat-draggable-spok-fab");
     for (var i = 1; i < allFabs.length; i++) {
       if (allFabs[i] && allFabs[i].parentNode) allFabs[i].parentNode.removeChild(allFabs[i]);
@@ -308,34 +354,23 @@
       fab.innerHTML = '<span class="gat-vulcan-hand">\ud83d\udd96</span>';
     }
 
-    var d = document.getElementById("gat-hd-drawer") || document.getElementById("gat-spok-drawer");
-    var isOpen = d && d.classList.contains("open") && window.getComputedStyle(d).display !== "none" && d.offsetHeight > 80;
-    if (isOpen) {
+    // 3. When the chat window is open, hide #gat-draggable-spok-fab completely
+    if (isAnySpokChatOpen()) {
       fab.style.setProperty("display", "none", "important");
+      fab.style.setProperty("visibility", "hidden", "important");
+      fab.style.setProperty("pointer-events", "none", "important");
       return;
     }
 
+    // 4. When the chat window is closed, show #gat-draggable-spok-fab
     fab.style.setProperty("display", "inline-flex", "important");
     fab.style.setProperty("visibility", "visible", "important");
     fab.style.setProperty("opacity", "1", "important");
     fab.style.setProperty("pointer-events", "auto", "important");
 
-    if (!activeFab) {
-      var vw = window.innerWidth || document.documentElement.clientWidth || 390;
-      var vh = window.innerHeight || document.documentElement.clientHeight || 700;
-      var saved = null;
-      try { saved = JSON.parse(localStorage.getItem(SPOK_POS_KEY) || "null"); } catch (e) {}
-      if (saved && typeof saved.x === "number" && typeof saved.y === "number" && saved.x >= 0 && saved.x <= vw - 40 && saved.y >= 0 && saved.y <= vh - 40) {
-        fab.setAttribute("data-user-dragged", "1");
-        setFabCoords(fab, saved.x, saved.y);
-      } else {
-        fab.removeAttribute("data-user-dragged");
-        fab.style.setProperty("position", "fixed", "important");
-        fab.style.setProperty("bottom", "calc(80px + env(safe-area-inset-bottom, 0px))", "important");
-        fab.style.setProperty("right", "16px", "important");
-        fab.style.setProperty("left", "auto", "important");
-        fab.style.setProperty("top", "auto", "important");
-      }
+    // 5. ONLY set coordinates once on initial mount (or on window resize), NEVER on a 250ms timer!
+    if (!activeFab && (forceReposition === true || fab.getAttribute("data-pos-init") !== "1")) {
+      applyInitialOrClampedPos(fab);
     }
   }
 
@@ -370,7 +405,7 @@
   tickLine1Ssot();
   document.addEventListener("DOMContentLoaded", tickLine1Ssot);
   window.addEventListener("load", tickLine1Ssot);
-  window.addEventListener("resize", ensureSingleDraggableVulcanSpok);
+  window.addEventListener("resize", function() { ensureSingleDraggableVulcanSpok(true); });
   setInterval(tickLine1Ssot, 250);
 })();
 // === [LINE-1 SSOT END] ===
@@ -17658,7 +17693,7 @@ if (typeof document !== 'undefined') {
 // === GAT SPOK DRAG/OPEN FIX + INDEXEDDB LOGOUT WIPER ===
 (function() {
   // 1. Ensure Spok FAB & '✨ ASK SPOK ➔' pill open the Helpdesk panel reliably and dragging NEVER snaps back!
-  function bindSpokOpenAndSmoothDrag() {
+  function bindSpokOpenAndSmoothDrag() { return; /* disabled legacy controller */
     var fab = document.getElementById('gat-legacy-noop-fab');
     var pill = document.getElementById('gat-hero-inline-spok-pill');
     var panel = document.getElementById('gat-hd-panel') || document.querySelector('.gat-hd-panel');
@@ -18359,7 +18394,7 @@ if (typeof document !== 'undefined') {
   ].join("\n");
   (document.head || document.documentElement).appendChild(fabCss);
 
-  var POS_KEY = "gat_spok_clean_pos_v3";
+  return; /* disabled legacy gat_spok_clean_pos_v3 controller */ var POS_KEY = "gat_spok_clean_pos_v3";
 
   function getSavedCoords() {
     try {
