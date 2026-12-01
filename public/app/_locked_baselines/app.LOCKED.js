@@ -1025,7 +1025,7 @@ function renderAll() {
     }
 }
 
-window.FREE_CP_LIMIT = window.FREE_CP_LIMIT || window.FREE_CARD_LIMIT || 4;
+window.FREE_CARD_LIMIT = 3; window.FREE_BD_TOTAL_TOUR = 12; window.FREE_CP_LIMIT = 12;
 window.FREE_SONG_LIMIT = 2; /* PRODUCTION_GATE_LOCKED */
 function openMod(m) {
   window.currentMod = m;
@@ -3480,7 +3480,7 @@ renderAll = function() {
   if (window.applySyncModalI18n) window.applySyncModalI18n();
 };
 
-const FREE_CARD_LIMIT = 4;
+const FREE_CARD_LIMIT = 3; window.FREE_CARD_LIMIT = 3; window.FREE_BD_TOTAL_TOUR = 12; window.FREE_CP_LIMIT = 12;
 
 window.bdPack = 1;
 window.bdCat = 'all';
@@ -3495,23 +3495,122 @@ const BD_UI_L = {
   ru: { p1:"📚 Пакет 1: 200 Базовых", p2:"🔥 Пакет 2: +200 Каверзных", m:"Изучено", r:"Повторить", tip:"🧠 Что ждут даяним:", free:"Бесплатно", unl:"Открыто" }
 };
 
+window._gatBdSeenByPack = window._gatBdSeenByPack || { 1: {}, 2: {}, 3: {}, 4: {} };
+window._gatBdPendingHopBanner = '';
+
+const BD_TOUR_I18N = {
+  en: {
+    p3: "🧔 Pack 3: Men's 150", p4: "👩 Pack 4: Women's 150",
+    freeBadge: "Free",
+    tourTitle: "🎁 Free Tribunal Readiness Tour: Card {tot} of 12",
+    tourSub: "Pack {p}/4 ({pName} — Card {c} of 3 Free) • Auto-advances through all 4 packs",
+    hopMsg: "⚡ Auto-Hopped to Pack {p} of 4: {pName} (3 Free Sample Cards)!",
+    pwAll12: "🕍 You completed all 12 Free Readiness Cards across all 4 Beit Din Packs! Unlock this Pack ($49–$65) or the Full 700-Question Tribunal Suite ($149):",
+    pwPackDone: "🕍 You viewed all 3 free sample cards in {pName}! Try another pack tab above for free, or unlock {pName} ($49–$65) / Full 700-Q Suite ($149):"
+  },
+  he: {
+    p3: "🧔 חבילה 3: 150 לגברים", p4: "👩 חבילה 4: 150 לנשים",
+    freeBadge: "חינם",
+    tourTitle: "🎁 סיור מוכנות לבית הדין (חינם): כרטיסייה {tot} מתוך 12",
+    tourSub: "חבילה {p}/4 ({pName} — {c} מתוך 3 חינם) • מעבר אוטומטי בין 4 החבילות",
+    hopMsg: "⚡ מעבר אוטומטי לחבילה {p} מתוך 4: {pName} (3 כרטיסיות חינם)!",
+    pwAll12: "🕍 השלמתם את כל 12 כרטיסיות הניסיון ב-4 חבילות בית הדין! פתחו את החבילה ($49–$65) או את כל 700 השאלות ($149):",
+    pwPackDone: "🕍 צפיתם ב-3 כרטיסיות הניסיון של {pName}! בחרו חבילה אחרת למעלה בחינם או פתחו גישה מלאה:"
+  },
+  fr: {
+    p3: "🧔 Pack 3 : 150 Hommes", p4: "👩 Pack 4 : 150 Femmes",
+    freeBadge: "Gratuit",
+    tourTitle: "🎁 Tour d'évaluation Beit Din Gratuit : Carte {tot} sur 12",
+    tourSub: "Pack {p}/4 ({pName} — Carte {c}/3 gratuite) • Avance auto sur les 4 packs",
+    hopMsg: "⚡ Passage automatique au Pack {p}/4 : {pName} (3 cartes gratuites) !",
+    pwAll12: "🕍 Vous avez terminé les 12 cartes d'essai gratuites sur les 4 Packs Beit Din ! Débloquez ce Pack ($49–$65) ou les 700 questions ($149) :",
+    pwPackDone: "🕍 Vous avez vu les 3 cartes gratuites de {pName} ! Testez un autre pack ci-dessus ou débloquez l'accès complet :"
+  },
+  es: {
+    p3: "🧔 Pack 3: 150 Hombres", p4: "👩 Pack 4: 150 Mujeres",
+    freeBadge: "Gratis",
+    tourTitle: "🎁 Tour Gratuito Beit Din: Tarjeta {tot} de 12",
+    tourSub: "Pack {p}/4 ({pName} — Tarjeta {c}/3 gratis) • Avance automático por los 4 packs",
+    hopMsg: "⚡ Avance automático al Pack {p}/4: {pName} (¡3 tarjetas gratis!)",
+    pwAll12: "🕍 ¡Completaste las 12 tarjetas gratuitas de los 4 Packs del Beit Din! Desbloquea este Pack ($49–$65) o las 700 preguntas ($149):",
+    pwPackDone: "🕍 ¡Viste las 3 tarjetas gratis de {pName}! Prueba otro pack arriba o desbloquea el acceso completo:"
+  },
+  de: {
+    p3: "🧔 Paket 3: 150 Männer", p4: "👩 Paket 4: 150 Frauen",
+    freeBadge: "Gratis",
+    tourTitle: "🎁 Gratis Beit-Din-Bereitschaftstest: Karte {tot} von 12",
+    tourSub: "Paket {p}/4 ({pName} — Karte {c}/3 gratis) • Auto-Wechsel durch alle 4 Pakete",
+    hopMsg: "⚡ Automatischer Wechsel zu Paket {p}/4: {pName} (3 Gratis-Karten)!",
+    pwAll12: "🕍 Sie haben alle 12 Gratis-Testkarten aus allen 4 Beit-Din-Paketen abgeschlossen! Schalten Sie dieses Paket ($49–$65) oder alle 700 Fragen ($149) frei:",
+    pwPackDone: "🕍 Sie haben alle 3 Gratis-Karten in {pName} gesehen! Testen Sie oben ein anderes Paket oder schalten Sie den Vollzugang frei:"
+  },
+  ru: {
+    p3: "🧔 Пакет 3: 150 Мужские", p4: "👩 Пакет 4: 150 Женские",
+    freeBadge: "Бесплатно",
+    tourTitle: "🎁 Бесплатный тур Бейт-Дина: Карточка {tot} из 12",
+    tourSub: "Пакет {p}/4 ({pName} — Карточка {c}/3 бесплатно) • Авто-переход по 4 пакетам",
+    hopMsg: "⚡ Авто-переход к Пакету {p}/4: {pName} (3 бесплатные карточки)!",
+    pwAll12: "🕍 Вы прошли все 12 бесплатных карточек из 4 пакетов Бейт-Дина! Откройте этот пакет ($49–$65) или все 700 вопросов ($149):",
+    pwPackDone: "🕍 Вы просмотрели 3 бесплатные карточки в {pName}! Выберите другой пакет выше или откройте полный доступ:"
+  }
+};
+
 window.getFilteredBdList = function() {
   const raw = (window.bdPack === 4 ? window.BD_PACK4 : window.bdPack === 3 ? window.BD_PACK3 : window.bdPack === 2 ? window.BD_PACK2 : window.BD_PACK1) || [];
   if (!raw.length) return BD_CARDS;
-  return window.bdCat === 'all' ? raw : raw.filter(x => x.cat === window.bdCat);
-};
-
-window.setBdPack = function(p) {
-  if (p > 1 && !window.canUnlockBdPack(p)) {
-    const pwT = (window.PW_I18N && window.PW_I18N[window.appLang || 'en']) || window.PW_I18N.en;
-    const labels = { 2: pwT.pack2_pw, 3: pwT.pack3_pw, 4: pwT.pack4_pw };
-    window.openProPaywall(labels[p], 'bd_pack' + p);
-    return;
+  const filtered = window.bdCat === 'all' ? raw.slice() : raw.filter(x => x.cat === window.bdCat);
+  const pro = typeof window.canUnlockBdPack === 'function' ? window.canUnlockBdPack(window.bdPack || 1) : window.isProUnlocked();
+  if (!pro && window.bdCat === 'all' && filtered.length > 20) {
+    // Ensure the first 3 free cards in each pack come from 3 DIFFERENT categories so the user feels the variety immediately
+    const seenCats = {};
+    const first3 = [];
+    const step = Math.max(1, Math.floor(filtered.length / 6));
+    for (let i = 0; i < filtered.length && first3.length < 3; i += step) {
+      const it = filtered[i];
+      const ck = (it && it.cat) || ('i_' + i);
+      if (!seenCats[ck]) {
+        seenCats[ck] = true;
+        first3.push(it);
+      }
+    }
+    if (first3.length === 3) {
+      const rest = filtered.filter(x => first3.indexOf(x) === -1);
+      return first3.concat(rest);
+    }
   }
-  window.bdPack = p; bdIdx = 0; updateBdCard();
+  return filtered;
 };
 
-window.setBdCat = function(c) { window.bdCat = c; bdIdx = 0; updateBdCard(); };
+window.setBdPack = function(p, isAutoHop) {
+  const targetP = Number(p || 1);
+  const canThis = typeof window.canUnlockBdPack === 'function' ? window.canUnlockBdPack(targetP) : window.isProUnlocked();
+  window._gatBdSeenByPack = window._gatBdSeenByPack || { 1: {}, 2: {}, 3: {}, 4: {} };
+  window._gatBdSeenByPack[targetP] = window._gatBdSeenByPack[targetP] || {};
+  if (!isAutoHop) window._gatBdPendingHopBanner = '';
+  // Allow any user (logged out or free) to switch to any of the 4 packs to view its 3 free cards!
+  window.bdPack = targetP;
+  window.bdCat = 'all';
+  bdIdx = 0;
+  updateBdCard();
+};
+
+window.setBdCat = function(c) {
+  const curPack = Number(window.bdPack || 1);
+  const canThis = typeof window.canUnlockBdPack === 'function' ? window.canUnlockBdPack(curPack) : window.isProUnlocked();
+  if (!canThis) {
+    // Allow free category sampling if they haven't finished their 12-card tour yet; reset bdIdx to 0 so it shows the first card of that category
+    const totalSeen = [1,2,3,4].reduce((acc, pk) => acc + Math.min(3, Object.keys((window._gatBdSeenByPack && window._gatBdSeenByPack[pk]) || {}).length), 0);
+    if (totalSeen >= 12) {
+      const l = window.appLang || 'en';
+      const t = BD_TOUR_I18N[l] || BD_TOUR_I18N.en;
+      window.openProPaywall(t.pwAll12, 'bd_pack' + curPack);
+      return;
+    }
+  }
+  window.bdCat = c;
+  bdIdx = 0;
+  updateBdCard();
+};
 
 window.markBdScore = function(val) {
   const list = window.getFilteredBdList();
@@ -3541,31 +3640,83 @@ updateBdCard = function() {
   if (!catEl || !qEl || !aEl) return;
   const l = window.appLang || 'en';
   const ui = BD_UI_L[l] || BD_UI_L.en;
+  const tTour = BD_TOUR_I18N[l] || BD_TOUR_I18N.en;
+  const curPack = Number(window.bdPack || 1);
   const list = window.getFilteredBdList();
-  const item = list[bdIdx % list.length];
-  const pro = typeof window.canUnlockBdPack === 'function' ? window.canUnlockBdPack(window.bdPack || 1) : window.isProUnlocked();
+  const pro = typeof window.canUnlockBdPack === 'function' ? window.canUnlockBdPack(curPack) : window.isProUnlocked();
+
+  // Clamp bdIdx to 0..2 for unpaid users
+  const safeIdx = pro ? (bdIdx % list.length) : (bdIdx % FREE_CARD_LIMIT);
+  const item = list[safeIdx] || list[0];
+
+  // Record this card slot as seen in the current pack
+  window._gatBdSeenByPack = window._gatBdSeenByPack || { 1: {}, 2: {}, 3: {}, 4: {} };
+  window._gatBdSeenByPack[curPack] = window._gatBdSeenByPack[curPack] || {};
+  window._gatBdSeenByPack[curPack][safeIdx] = true;
+
+  const packNames = { 1: ui.p1, 2: ui.p2, 3: tTour.p3, 4: tTour.p4 };
+  const packBadge = function(pk) {
+    const pkUnlocked = typeof window.canUnlockBdPack === 'function' ? window.canUnlockBdPack(pk) : window.isProUnlocked();
+    if (pkUnlocked) return ' <span style="font-size:0.68rem;opacity:0.9;">(✓)</span>';
+    const seenCnt = Math.min(3, Object.keys((window._gatBdSeenByPack && window._gatBdSeenByPack[pk]) || {}).length);
+    return ` <span style="display:inline-block;padding:1px 6px;border-radius:999px;font-size:0.67rem;background:rgba(15,23,42,0.12);font-weight:900;">${seenCnt}/3 ${tTour.freeBadge}</span>`;
+  };
 
   const pb = document.getElementById('bd-pack-bar');
-  if (pb) pb.innerHTML = `<button type="button" onclick="setBdPack(1)" style="flex:1;padding:7px 10px;border-radius:8px;border:1.5px solid #0284c7;font-weight:800;font-size:0.78rem;cursor:pointer;background:${window.bdPack===1?'#0284c7':'#fff'};color:${window.bdPack===1?'#fff':'#0284c7'};">${ui.p1}</button><button type="button" onclick="setBdPack(2)" style="flex:1;padding:7px 10px;border-radius:8px;border:1.5px solid #d97706;font-weight:800;font-size:0.78rem;cursor:pointer;background:${window.bdPack===2?'#d97706':'#fffbeb'};color:${window.bdPack===2?'#fff':'#92400e'};">${ui.p2}</button><button type="button" onclick="setBdPack(3)" style="flex:1;padding:7px 10px;border-radius:8px;border:1.5px solid #0f766e;font-weight:800;font-size:0.76rem;cursor:pointer;background:${window.bdPack===3?'#0f766e':'#f0fdfa'};color:${window.bdPack===3?'#fff':'#0f766e'};">🧔 Men's 150</button><button type="button" onclick="setBdPack(4)" style="flex:1;padding:7px 10px;border-radius:8px;border:1.5px solid #be185d;font-weight:800;font-size:0.76rem;cursor:pointer;background:${window.bdPack===4?'#be185d':'#fdf2f8'};color:${window.bdPack===4?'#fff':'#be185d'};">👩 Women's 150</button>`;
+  if (pb) pb.innerHTML =
+    `<button type="button" onclick="setBdPack(1)" style="flex:1;padding:7px 8px;border-radius:8px;border:1.5px solid #0284c7;font-weight:800;font-size:0.76rem;cursor:pointer;background:${curPack===1?'#0284c7':'#fff'};color:${curPack===1?'#fff':'#0284c7'};">${ui.p1}${packBadge(1)}</button>` +
+    `<button type="button" onclick="setBdPack(2)" style="flex:1;padding:7px 8px;border-radius:8px;border:1.5px solid #d97706;font-weight:800;font-size:0.76rem;cursor:pointer;background:${curPack===2?'#d97706':'#fffbeb'};color:${curPack===2?'#fff':'#92400e'};">${ui.p2}${packBadge(2)}</button>` +
+    `<button type="button" onclick="setBdPack(3)" style="flex:1;padding:7px 8px;border-radius:8px;border:1.5px solid #0f766e;font-weight:800;font-size:0.75rem;cursor:pointer;background:${curPack===3?'#0f766e':'#f0fdfa'};color:${curPack===3?'#fff':'#0f766e'};">${tTour.p3}${packBadge(3)}</button>` +
+    `<button type="button" onclick="setBdPack(4)" style="flex:1;padding:7px 8px;border-radius:8px;border:1.5px solid #be185d;font-weight:800;font-size:0.75rem;cursor:pointer;background:${curPack===4?'#be185d':'#fdf2f8'};color:${curPack===4?'#fff':'#be185d'};">${tTour.p4}${packBadge(4)}</button>`;
 
   const cb = document.getElementById('bd-cat-bar');
   if (cb && window.BD_CATS_I18N) {
     cb.innerHTML = Object.keys(window.BD_CATS_I18N).map(k => `<button type="button" onclick="setBdCat('${k}')" style="flex:0 0 auto;padding:5px 10px;border-radius:999px;border:1px solid #cbd5e1;font-size:0.75rem;font-weight:800;cursor:pointer;background:${window.bdCat===k?'#0f172a':'#f8fafc'};color:${window.bdCat===k?'#fff':'#334155'};">${window.BD_CATS_I18N[k][l]||window.BD_CATS_I18N[k].en}</button>`).join('');
   }
 
+  const totalSeenAllPacks = [1,2,3,4].reduce((acc, pk) => acc + Math.min(3, Object.keys((window._gatBdSeenByPack && window._gatBdSeenByPack[pk]) || {}).length), 0);
+  const cardInPackNum = safeIdx + 1;
+
+  // Render visual 12-card Tour Banner + 12-segment progress bar above #bd-score-bar
+  const sb = document.getElementById('bd-score-bar');
+  if (sb) {
+    let tourBox = document.getElementById('gat-bd-12tour-banner');
+    if (pro) {
+      if (tourBox) tourBox.remove();
+    } else {
+      if (!tourBox) {
+        tourBox = document.createElement('div');
+        tourBox.id = 'gat-bd-12tour-banner';
+        sb.insertAdjacentElement('beforebegin', tourBox);
+      }
+      const pNameClean = (packNames[curPack] || '').replace(/^[^A-Za-zЀ-ӿ֐-׿]+/, '');
+      const titleStr = tTour.tourTitle.replace('{tot}', String(totalSeenAllPacks));
+      const subStr = tTour.tourSub.replace('{p}', String(curPack)).replace('{pName}', pNameClean).replace('{c}', String(cardInPackNum));
+      const pct = Math.min(100, Math.round((totalSeenAllPacks / 12) * 100));
+      const hopAlert = window._gatBdPendingHopBanner
+        ? `<div style="margin-bottom:6px;padding:6px 10px;border-radius:7px;background:#fef3c7;border:1.5px solid #f59e0b;color:#92400e;font-weight:900;font-size:0.79rem;">${window._gatBdPendingHopBanner}</div>`
+        : '';
+      tourBox.style.cssText = 'margin:8px 0 10px 0;padding:10px 12px;border-radius:11px;background:linear-gradient(135deg,#eff6ff 0%,#dbeafe 100%);border:1.5px solid #3b82f6;color:#1e3a8a;font-size:0.8rem;';
+      tourBox.innerHTML =
+        hopAlert +
+        `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:900;font-size:0.82rem;"><span>${titleStr}</span><span style="background:#1d4ed8;color:#fff;padding:2px 8px;border-radius:999px;font-size:0.71rem;">${totalSeenAllPacks}/12</span></div>` +
+        `<div style="font-size:0.75rem;color:#1e40af;margin-top:3px;font-weight:700;">${subStr}</div>` +
+        `<div style="margin-top:7px;height:7px;background:#bfdbfe;border-radius:999px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:linear-gradient(90deg,#2563eb,#f59e0b);transition:width 0.3s ease;"></div></div>`;
+    }
+  }
+
   const vals = Object.values(window.bdScores);
   const mCnt = vals.filter(v => v === 1).length, rCnt = vals.filter(v => v === 0).length;
   const BD_BUY_CTA_L = {
-    en: '🔓 Unlock Pack 1: All 200 Core Questions ($65) or Full 700-Q Suite →',
-    he: '🔓 פתיחת חבילה 1: כל 200 שאלות הליבה ($65) או ערכת 700 השאלות המלאה ←',
-    fr: '🔓 Débloquer Pack 1 : Les 200 Questions de Base (65 $) ou Suite 700-Q →',
-    es: '🔓 Desbloquear Pack 1: Las 200 Preguntas Base ($65) o Suite 700-Q →',
-    de: '🔓 Paket 1 freischalten: Alle 200 Kernfragen (65 $) oder 700-Fragen-Suite →',
-    ru: '🔓 Открыть Пакет 1: Все 200 базовых вопросов ($65) или полный курс 700 →'
+    en: '🔓 Unlock All 700 Beit Din Questions ($149 Suite) or Active Pack ($49–$65) →',
+    he: '🔓 פתיחת כל 700 שאלות בית הדין ($149) או החבילה הנוכחית ($49–$65) ←',
+    fr: '🔓 Débloquer les 700 Questions Beit Din (149 $) ou ce Pack (49–65 $) →',
+    es: '🔓 Desbloquear las 700 Preguntas Beit Din ($149) o este Pack ($49–$65) →',
+    de: '🔓 Alle 700 Beit-Din-Fragen (149 $) oder dieses Paket (49–65 $) freischalten →',
+    ru: '🔓 Открыть все 700 вопросов Бейт-Дина ($149) или текущий пакет ($49–$65) →'
   };
-  const sb = document.getElementById('bd-score-bar');
   if (sb) {
-    sb.innerHTML = `<span>✅ ${ui.m}: ${mCnt}</span><span>🔁 ${ui.r}: ${rCnt}</span><span>📊 ${pro ? ((bdIdx % list.length)+1)+'/'+list.length+' ('+ui.unl+')' : ((bdIdx % FREE_CARD_LIMIT)+1)+'/'+FREE_CARD_LIMIT+' ('+ui.free+')'}</span>`;
+    sb.innerHTML = `<span>✅ ${ui.m}: ${mCnt}</span><span>🔁 ${ui.r}: ${rCnt}</span><span>📊 ${pro ? ((bdIdx % list.length)+1)+'/'+list.length+' ('+ui.unl+')' : (cardInPackNum + '/3 • ' + totalSeenAllPacks + '/12 (' + ui.free + ')')}</span>`;
     let buyBar = document.getElementById('bd-pack1-buy-cta-bar');
     if (!pro) {
       if (!buyBar) {
@@ -3575,7 +3726,7 @@ updateBdCard = function() {
         sb.insertAdjacentElement('afterend', buyBar);
       }
       const pwT = (window.PW_I18N && window.PW_I18N[l]) || (window.PW_I18N && window.PW_I18N.en) || {};
-      const rsn = (pwT.pack1_pw || '🕍 Unlock all 200 Core Beit Din Tribunal Questions ($65) or the Full 700-Q Suite:').replace(/'/g, "\\'");
+      const rsn = (pwT.pack1_pw || tTour.pwAll12).replace(/'/g, "\'");
       buyBar.innerHTML = `<button type="button" onclick="window.openProPaywall('${rsn}', 'bd_pack' + (window.bdPack || 1))" style="width:100%;padding:10px 14px;border-radius:10px;border:2px solid #f59e0b;background:linear-gradient(135deg,#fffbeb 0%,#fef3c7 100%);color:#92400e;font-weight:900;font-size:0.82rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 3px 10px rgba(245,158,11,0.18);">${BD_BUY_CTA_L[l] || BD_BUY_CTA_L.en}</button>`;
     } else if (buyBar) {
       buyBar.remove();
@@ -3593,18 +3744,42 @@ updateBdCard = function() {
   const tipTxt = (item.tip && item.tip[l]) ? `<div style="margin-top:8px;padding:8px 10px;background:rgba(245,158,11,0.18);border-left:3px solid #f59e0b;border-radius:6px;font-size:0.8rem;color:#fef3c7;"><strong>${ui.tip}</strong> ${item.tip[l]}</div>` : '';
   aEl.innerHTML = `<div>✅ ${ansTxt}</div>${tipTxt}`;
 };
+window.updateBdCard = updateBdCard;
 
 nextBdCard = function() {
-  const curPack = window.bdPack || 1;
-  const canThisPack = typeof window.canUnlockBdPack === 'function' ? window.canUnlockBdPack(curPack) : false;
+  const curPack = Number(window.bdPack || 1);
+  const canThisPack = typeof window.canUnlockBdPack === 'function' ? window.canUnlockBdPack(curPack) : window.isProUnlocked();
   if (!canThisPack && bdIdx + 1 >= FREE_CARD_LIMIT) {
-    const pwT = (window.PW_I18N && window.PW_I18N[window.appLang || 'en']) || (window.PW_I18N && window.PW_I18N.en) || {};
-    window.openProPaywall(pwT.pack1_pw || '🕍 You finished the 4 free Beit Din sample cards! Unlock Pack 1 ($65) or the Full 700-Q Suite below:', 'bd_pack' + curPack);
+    const l = window.appLang || 'en';
+    const ui = BD_UI_L[l] || BD_UI_L.en;
+    const tTour = BD_TOUR_I18N[l] || BD_TOUR_I18N.en;
+    const packNames = { 1: ui.p1, 2: ui.p2, 3: tTour.p3, 4: tTour.p4 };
+
+    // Mark all 3 slots of current pack as seen
+    window._gatBdSeenByPack = window._gatBdSeenByPack || { 1: {}, 2: {}, 3: {}, 4: {} };
+    window._gatBdSeenByPack[curPack] = { 0: true, 1: true, 2: true };
+
+    // Option 1 Auto-Hop: Find the next pack (1..4) that still has unseen free cards
+    for (let step = 1; step <= 4; step++) {
+      const candidate = ((curPack - 1 + step) % 4) + 1;
+      const seenInCand = Object.keys((window._gatBdSeenByPack && window._gatBdSeenByPack[candidate]) || {}).length;
+      if (seenInCand < 3) {
+        const nextName = packNames[candidate] || ('Pack ' + candidate);
+        window._gatBdPendingHopBanner = tTour.hopMsg.replace('{p}', String(candidate)).replace('{pName}', nextName);
+        window.setBdPack(candidate, true);
+        return;
+      }
+    }
+
+    // All 12 free cards across all 4 packs have been viewed -> trigger Revolut Paywall!
+    window.openProPaywall(tTour.pwAll12, 'bd_pack' + curPack);
     return;
   }
+  window._gatBdPendingHopBanner = '';
   bdIdx++;
   updateBdCard();
 };
+window.nextBdCard = nextBdCard;
 
 // ============================================================================
 // E2E ENCRYPTED (AES-GCM-256) + FIREBASE COUPLES SYNC (NOHAL 5.2.0008)
@@ -3927,7 +4102,30 @@ window.toggleCpRole = function() {
 
 window.getFilteredCpList = function() {
   const raw = window.CP_DECK80 || COUPLE_QS;
-  if (!window.CP_DECK80 || window.cpCat === 'all') return raw;
+  if (!window.CP_DECK80) return raw;
+  if (window.cpCat === 'all') {
+    const pro = window.canUnlockCouples ? window.canUnlockCouples() : window.isProUnlocked();
+    if (!pro && raw.length > 30) {
+      const byCat = {};
+      const catOrder = [];
+      raw.forEach(function(q) {
+        const ck = (q && q.cat) || 'gen';
+        if (!byCat[ck]) { byCat[ck] = []; catOrder.push(ck); }
+        byCat[ck].push(q);
+      });
+      const picked12 = [];
+      let r = 0;
+      while (picked12.length < 12 && r < 4) {
+        for (let i = 0; i < catOrder.length && picked12.length < 12; i++) {
+          if (byCat[catOrder[i]][r]) picked12.push(byCat[catOrder[i]][r]);
+        }
+        r++;
+      }
+      const rest = raw.filter(function(q) { return picked12.indexOf(q) === -1; });
+      return picked12.concat(rest);
+    }
+    return raw;
+  }
   if (window.cpCat === 'exam80') {
     const byCat = {};
     raw.forEach(function(x) {
@@ -4073,7 +4271,7 @@ window.renderCpMatch = function(id) {
         window.cpLastAutoAdvanceId = id;
         window.showCpToast(ct.toast_auto_match, true);
         setTimeout(function() {
-          if (cpIdx + 1 < FREE_CARD_LIMIT || window.canUnlockCouples()) {
+          if (cpIdx + 1 < FREE_CP_LIMIT || window.canUnlockCouples()) {
             cpIdx++;
             if (window.gatDb && window.gatUid) {
               window.gatDb.collection('couples_rooms').doc(window.cpRoom).set({ currentIdx: cpIdx }, { merge: true }).catch(function(){});
@@ -4162,7 +4360,21 @@ updateCpCard = function() {
     cb.innerHTML = Object.keys(window.CP_CATS_I18N).map(k => `<button type="button" onclick="setCpCat('${k}')" style="flex:0 0 auto;padding:5px 10px;border-radius:999px;border:1px solid #cbd5e1;font-size:0.75rem;font-weight:800;cursor:pointer;background:${window.cpCat===k?'#0c4a6e':'#f8fafc'};color:${window.cpCat===k?'#fff':'#334155'};">${window.CP_CATS_I18N[k][l]||window.CP_CATS_I18N[k].en}</button>`).join('');
   }
 
-  const badge = pro ? `${(cpIdx % list.length)+1}/${list.length} (${ct.unlocked_lbl})` : `${ct.free_lbl} ${(cpIdx % FREE_CP_LIMIT)+1}/${FREE_CP_LIMIT}`;
+  const curFreeCpNum = (cpIdx % FREE_CP_LIMIT) + 1;
+  const badge = pro ? `${(cpIdx % list.length)+1}/${list.length} (${ct.unlocked_lbl})` : `${ct.free_lbl} ${curFreeCpNum}/${FREE_CP_LIMIT}`;
+  let cpTourEl = document.getElementById('gat-cp-12tour-banner');
+  if (pro) {
+    if (cpTourEl) cpTourEl.remove();
+  } else if (catEl && catEl.parentNode) {
+    if (!cpTourEl) {
+      cpTourEl = document.createElement('div');
+      cpTourEl.id = 'gat-cp-12tour-banner';
+      catEl.parentNode.insertBefore(cpTourEl, catEl);
+    }
+    const cpPct = Math.min(100, Math.round((curFreeCpNum / FREE_CP_LIMIT) * 100));
+    cpTourEl.style.cssText = 'margin:0 0 10px 0;padding:9px 12px;border-radius:10px;background:linear-gradient(135deg,#fdf2f8 0%,#fce7f3 100%);border:1.5px solid #ec4899;color:#9d174d;font-size:0.79rem;font-weight:800;';
+    cpTourEl.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><span>🎁 ${ct.free_lbl}: ${curFreeCpNum} / ${FREE_CP_LIMIT} (10 Nohal 5.2.0008 Categories)</span><span style="background:#be185d;color:#fff;padding:2px 8px;border-radius:999px;font-size:0.7rem;">${curFreeCpNum}/12</span></div><div style="margin-top:6px;height:6px;background:#fbcfe8;border-radius:999px;overflow:hidden;"><div style="width:${cpPct}%;height:100%;background:linear-gradient(90deg,#db2777,#f59e0b);transition:width 0.3s ease;"></div></div>`;
+  }
   const catLbl = (window.CP_CATS_I18N && window.CP_CATS_I18N[item.cat]) ? (window.CP_CATS_I18N[item.cat][l] || item.cat) : (item.c || '');
   catEl.innerText = `Nohal 5.2.0008 / 5.2.0009 • ${catLbl} • ${badge}`;
   qEl.innerText = (item.q && item.q[l]) ? item.q[l] : (item.q || '');
@@ -4199,7 +4411,7 @@ updateCpCard = function() {
 
 nextCpCard = function() {
   const pro = window.canUnlockCouples ? window.canUnlockCouples() : window.isProUnlocked();
-  if (!pro && cpIdx + 1 >= FREE_CARD_LIMIT) {
+  if (!pro && cpIdx + 1 >= FREE_CP_LIMIT) {
     const pwT = (window.PW_I18N && window.PW_I18N[window.appLang || 'en']) || window.PW_I18N.en;
     window.openProPaywall(pwT.cp_limit_pw, 'couples');
     return;
