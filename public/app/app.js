@@ -10089,3 +10089,167 @@ if (typeof document !== 'undefined') {
     } catch (e) {}
   }
 })();
+
+/* === GAT HEBREW ENGINE SINGLE-OWNER WATCHDOG === */
+(function enforceHebrewEngineMount() {
+  function checkAndMount() {
+    try {
+      var urlParams = new URLSearchParams(window.location.search);
+      var rawF = (urlParams.get('form') || '').toLowerCase().trim();
+      if (rawF) {
+        var ALIASES = {
+          "ash1": "ash1", "tofes-ash1": "ash1", "form-ash1": "ash1",
+          "ash3": "ash3", "tofes-ash3": "ash3", "form-ash3": "ash3",
+          "ash6": "ash6", "tofes-ash6": "ash6", "form-ash6": "ash6",
+          "ash456": "ash456", "tofes-ash456": "ash456", "form-ash456": "ash456",
+          "mr14a": "mr14a", "tofes-mr14a": "mr14a", "form-mr14a": "mr14a",
+          "mr14b": "mr14b", "tofes-mr14b": "mr14b", "form-mr14b": "mr14b",
+          "nespach": "nespach_alef", "nespach_alef": "nespach_alef", "nespach-alef": "nespach_alef",
+          "nativ": "security_cv", "security_cv": "security_cv", "security-cv": "security_cv"
+        };
+        var targetForm = ALIASES[rawF] || rawF;
+        window.__gatUrlRequestedForm = targetForm;
+        window.activePibaFormKey = targetForm;
+        window.gatFormsState = window.gatFormsState || {};
+        window.gatFormsState.activeForm = targetForm;
+        window.gatFormsState.pf_active_form = targetForm;
+        window.gatFormsState.pf_builder_mode = 'forms';
+      }
+      var legacySel = document.getElementById('he-doc-type');
+      var dynBody = document.getElementById('pf-dynamic-body');
+      if ((legacySel || !dynBody) && document.getElementById('mod-hebrew-engine') && typeof window.mountUnifiedPibaFormsEngine === 'function') {
+        window.mountUnifiedPibaFormsEngine();
+      }
+    } catch (err) {
+      console.error('[GAT Hebrew Engine Watchdog Error]', err);
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', checkAndMount);
+  } else {
+    checkAndMount();
+  }
+  window.addEventListener('load', checkAndMount);
+  setInterval(checkAndMount, 350);
+})();
+
+/* === GAT SPOK DOC UPLOAD POPUP: ONCE-ON-LANDING & NEVER-AFTER-UPLOAD GUARD === */
+(function enforceSingleLandingDocPopup() {
+  function hasUserEverUploadedDoc() {
+    try {
+      if (localStorage.getItem('gat_user_has_uploaded_doc') === '1') return true;
+      if (localStorage.getItem('gat_doc_upload_done') === '1') return true;
+      // Check common vault storage keys for any uploaded document
+      var vaultKeys = ['gat_vault_docs', 'gat_uploaded_docs', 'gat_docs_v1', 'gat_user_docs', 'gat_audit_history'];
+      for (var i = 0; i < vaultKeys.length; i++) {
+        var raw = localStorage.getItem(vaultKeys[i]);
+        if (raw && raw !== '[]' && raw !== '{}' && raw.length > 10) {
+          localStorage.setItem('gat_user_has_uploaded_doc', '1');
+          return true;
+        }
+      }
+      // Check if form draft has AI-extracted document markers or multiple filled fields from scan
+      var draftRaw = localStorage.getItem('gat_form_draft_v1');
+      if (draftRaw && (draftRaw.indexOf('"_aiScanned":true') !== -1 || draftRaw.indexOf('"_docUploaded":true') !== -1)) {
+        localStorage.setItem('gat_user_has_uploaded_doc', '1');
+        return true;
+      }
+      if (Array.isArray(window.vaultDocs) && window.vaultDocs.length > 0) {
+        localStorage.setItem('gat_user_has_uploaded_doc', '1');
+        return true;
+      }
+      if (Array.isArray(window.gatUploadedDocs) && window.gatUploadedDocs.length > 0) {
+        localStorage.setItem('gat_user_has_uploaded_doc', '1');
+        return true;
+      }
+      // Also check DOM if an uploaded doc card or thumbnail is already rendered in the vault
+      var uploadedCards = document.querySelectorAll('[data-doc-uploaded="1"], .uploaded-doc-item, .vault-doc-card.has-file');
+      if (uploadedCards && uploadedCards.length > 0) {
+        localStorage.setItem('gat_user_has_uploaded_doc', '1');
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function markDocUploadedPermanently() {
+    try {
+      localStorage.setItem('gat_user_has_uploaded_doc', '1');
+      sessionStorage.setItem('gat_doc_promo_dismissed', '1');
+      window.__gatDocPromoDismissed = true;
+      var m = document.getElementById('gat-new-user-doc-modal');
+      if (m) m.remove();
+    } catch (e) {}
+  }
+  window.markGatDocUploadedPermanently = markDocUploadedPermanently;
+
+  // Listen globally for any file selection (<input type="file">) so uploading any doc permanently retires the popup
+  document.addEventListener('change', function(e) {
+    var t = e && e.target;
+    if (t && t.tagName === 'INPUT' && t.type === 'file' && t.files && t.files.length > 0) {
+      markDocUploadedPermanently();
+    }
+  }, true);
+
+  // Also watch clicks on the close button or backdrop of #gat-new-user-doc-modal
+  document.addEventListener('click', function(e) {
+    var modal = document.getElementById('gat-new-user-doc-modal');
+    if (!modal) return;
+    var t = e && e.target;
+    if (!t) return;
+    // If user clicked any button/close inside the modal or clicked the modal backdrop
+    if (t === modal || modal.contains(t)) {
+      var isCloseOrAction = (t === modal) || t.closest('button, a, [onclick], .close, [data-dismiss]');
+      if (isCloseOrAction) {
+        window.__gatDocPromoDismissed = true;
+        try { sessionStorage.setItem('gat_doc_promo_dismissed', '1'); } catch (err) {}
+      }
+    }
+  }, true);
+
+  // MutationObserver: allow #gat-new-user-doc-modal to appear AT MOST ONCE on initial landing,
+  // and immediately block/remove it if:
+  //   (1) the user has ever uploaded a document, OR
+  //   (2) it was already shown and dismissed once in this session (e.g., when scrolling down to the form).
+  var obs = new MutationObserver(function() {
+    var modal = document.getElementById('gat-new-user-doc-modal');
+    if (!modal) return;
+
+    if (hasUserEverUploadedDoc()) {
+      modal.remove();
+      return;
+    }
+
+    var alreadyDismissed = Boolean(window.__gatDocPromoDismissed);
+    try {
+      if (sessionStorage.getItem('gat_doc_promo_dismissed') === '1') alreadyDismissed = true;
+    } catch (e) {}
+
+    if (alreadyDismissed) {
+      // Blocked! User already saw it on landing and closed it — never pop up again on scroll
+      modal.remove();
+      return;
+    }
+
+    // First time showing on page landing: mark it as shown so the moment it closes or is removed,
+    // any second trigger (scroll listener / intersection observer) is blocked.
+    if (!modal.getAttribute('data-first-landing-shown')) {
+      modal.setAttribute('data-first-landing-shown', '1');
+      window.__gatDocPromoShownOnce = true;
+      // Watch for when this first modal is closed/hidden/removed
+      var closeCheck = setInterval(function() {
+        var cur = document.getElementById('gat-new-user-doc-modal');
+        if (!cur || cur.style.display === 'none' || cur.style.visibility === 'hidden' || cur.style.opacity === '0') {
+          window.__gatDocPromoDismissed = true;
+          try { sessionStorage.setItem('gat_doc_promo_dismissed', '1'); } catch (e) {}
+          clearInterval(closeCheck);
+        }
+      }, 120);
+    }
+  });
+
+  if (document.documentElement) {
+    obs.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
+  }
+})();
+

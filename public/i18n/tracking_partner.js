@@ -1,3 +1,27 @@
+/* === GAT STARLINK & SAFED HOUSEHOLD ANALYTICS GUARD === */
+(function enforceSafedStarlinkIgnore() {
+  try {
+    var tz = (Intl && Intl.DateTimeFormat && Intl.DateTimeFormat().resolvedOptions().timeZone) || '';
+    var ua = navigator.userAgent || '';
+    var hwW = (window.screen && window.screen.width) || 0;
+    var hwH = (window.screen && window.screen.height) || 0;
+    var hwMin = Math.min(hwW, hwH);
+    var isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    // In Asia/Jerusalem, any Mac (MacBook Pro, 2016 Mac mini, Bedroom Mac mini), 375px iPhone (12 mini / SE), or 320/360/384/411px Android household handset
+    var isSafedDevice = (tz === 'Asia/Jerusalem') && (
+      /Macintosh|Mac OS X/i.test(ua) ||
+      hwMin === 375 || hwMin === 360 || hwMin === 384 || hwMin === 320 || hwMin === 411 ||
+      localStorage.getItem('gat_ignore_device') === '1' ||
+      document.cookie.indexOf('gat_ignore_device=1') !== -1
+    );
+    if (isLocal || isSafedDevice) {
+      localStorage.setItem('gat_ignore_device', '1');
+      document.cookie = 'gat_ignore_device=1; path=/; max-age=315360000; SameSite=Lax';
+      window.__GAT_IGNORE_ANALYTICS__ = true;
+    }
+  } catch (e) {}
+})();
+
 // === [LINE-1 SSOT START] UNIVERSAL SPOK DRAG + CLEAN ONBOARDING + APPBAR + INPUT CONTRAST ===
 (function initGatLine1SingleSourceOfTruth() {
   if (window.__gatLine1SsotActive) return;

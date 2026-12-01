@@ -760,6 +760,29 @@ async function verifyAdminRequest(req, db) {
   return { ok: false, error: "Unauthorized: Valid WhatsApp 2FA Admin Session or PassCode required." };
 }
 
+// === SAFED STARLINK & HOUSEHOLD FILTER (AUTO-GENERATED) ===
+const SAFED_STARLINK_IPS = new Set(["216.128.14.58"]);
+const SAFED_STARLINK_PREFIX = "216.128.14.";
+const SAFED_PURGED_VIDS = new Set(["v_mwtbfnhz_tpxxkx", "v_mwtiwam2_ierqpw", "v_mwtjdsij_dyjusd", "v_mwtjx7aw_cz3t3p", "v_mwtkc924_8sy41y", "v_mwtkcyd7_esyj7e", "v_mwtmy98b_hjogni", "v_mwtn6gqv_ake8zl", "v_mwto0hh0_hl0tit", "v_mwto0pfb_ktcl8a", "v_mwtsmpb8_77rx4n", "v_mwttbcca_whfbww", "v_mwu4dkky_7x2b0h", "v_mwu59imh_bjn0fd", "v_mwu5dz26_4ot07g", "v_mwu5nqwa_awyw0k", "v_mwubffwm_rrctux", "v_mwuev87c_rejw5i", "v_mwumg6qe_i9dt89", "v_mwwzgapd_lun739", "v_mwwzggi5_al0f5f", "v_mwx6us9r_y093l0", "v_mwx8lm3w_achwhu", "v_mwxjys10_5yc9ci", "v_mwxs95jk_iut5di", "v_mwy9vohc_4mzz7t", "v_mwy9wqh0_20o4mn", "v_mwycvtjg_vs65et", "v_mwyv8pmd_scfb0e", "v_mwzauy8h_7j88qj", "v_mwzytu28_2cab5o", "v_mx0zhjhk_r2snq6", "v_mx1dxym2_8rgxps", "v_mx1rve0w_xv4twx", "v_mx31k3zp_26tkl7", "v_mx330fgm_89e3jm"]);
+function isSafedOrBotVisitorRecord(v, reqIp, reqUa) {
+  if (!v || typeof v !== 'object') return false;
+  const vid = String(v.vid || v.id || '');
+  if (SAFED_PURGED_VIDS.has(vid)) return true;
+  if (vid === 'v_mwszpvvm_261hb8' || vid === 'v_mwss0nqi_7uke9x') return false; // Never filter Mom (Amsterdam) or Dad (Madrid)
+  if (v.ignoreHousehold) return true;
+  const ip = String(reqIp || v.ip || '');
+  if (ip && (SAFED_STARLINK_IPS.has(ip) || (SAFED_STARLINK_PREFIX && ip.startsWith(SAFED_STARLINK_PREFIX)))) return true;
+  const tz = String(v.tz || v.timezone || '');
+  const scr = String(v.screen || v.scr || '');
+  const ua = String(reqUa || v.ua || v.userAgent || '');
+  const totS = Number(v.totalSeconds || v.dwell || 0);
+  if (tz === 'Asia/Jerusalem' && (/Macintosh|Mac OS/i.test(ua) || /^(375|360|384|320|411|598|601|1366|1912)x/.test(scr))) return true;
+  if ((scr === '400x400' || scr === '1024x1024' || scr === '412x732' || scr === '1600x1200') && totS <= 10) return true;
+  if (tz === 'UTC' && totS <= 10) return true;
+  if (tz === 'Europe/Moscow' && scr === '1440x900' && totS <= 2) return true;
+  return false;
+}
+
 exports.auditDoc = onRequest(
   {
     secrets: [GEMINI_API_KEY],

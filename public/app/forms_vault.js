@@ -4677,6 +4677,20 @@
     bindInputs();
   }
   window.mountUnifiedPibaFormsEngine = function() {
+    if (window.__gatUrlRequestedForm && !window.__gatUrlFormAppliedOnce) {
+      window.__gatUrlFormAppliedOnce = true;
+      window.gatFormsState = window.gatFormsState || {};
+      window.gatFormsState.pf_active_form = window.__gatUrlRequestedForm;
+      window.gatFormsState.activeForm = window.__gatUrlRequestedForm;
+      window.gatFormsState.pf_builder_mode = 'forms';
+      try {
+        var d0 = JSON.parse(localStorage.getItem('gat_form_draft_v1') || '{}');
+        d0.pf_active_form = window.__gatUrlRequestedForm;
+        d0.pf_builder_mode = 'forms';
+        localStorage.setItem('gat_form_draft_v1', JSON.stringify(d0));
+      } catch (e) {}
+    }
+
     hookAuditDocInterceptor();
     var mod = document.getElementById('mod-hebrew-engine');
     if (!mod) return;

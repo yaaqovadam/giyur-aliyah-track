@@ -1,6 +1,53 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+<script id="gat-starlink-purge-filter">
+window.__GAT_PURGED_VIDS__ = new Set(["v_mwtbfnhz_tpxxkx", "v_mwtiwam2_ierqpw", "v_mwtjdsij_dyjusd", "v_mwtjx7aw_cz3t3p", "v_mwtkc924_8sy41y", "v_mwtkcyd7_esyj7e", "v_mwtmy98b_hjogni", "v_mwtn6gqv_ake8zl", "v_mwto0hh0_hl0tit", "v_mwto0pfb_ktcl8a", "v_mwtsmpb8_77rx4n", "v_mwttbcca_whfbww", "v_mwu4dkky_7x2b0h", "v_mwu59imh_bjn0fd", "v_mwu5dz26_4ot07g", "v_mwu5nqwa_awyw0k", "v_mwubffwm_rrctux", "v_mwuev87c_rejw5i", "v_mwumg6qe_i9dt89", "v_mwwzgapd_lun739", "v_mwwzggi5_al0f5f", "v_mwx6us9r_y093l0", "v_mwx8lm3w_achwhu", "v_mwxjys10_5yc9ci", "v_mwxs95jk_iut5di", "v_mwy9vohc_4mzz7t", "v_mwy9wqh0_20o4mn", "v_mwycvtjg_vs65et", "v_mwyv8pmd_scfb0e", "v_mwzauy8h_7j88qj", "v_mwzytu28_2cab5o", "v_mx0zhjhk_r2snq6", "v_mx1dxym2_8rgxps", "v_mx1rve0w_xv4twx", "v_mx31k3zp_26tkl7", "v_mx330fgm_89e3jm"]);
+(function() {
+  var origFetch = window.fetch;
+  if (!origFetch) return;
+  window.fetch = function() {
+    return origFetch.apply(this, arguments).then(function(resp) {
+      try {
+        var url = (arguments[0] && arguments[0].url) || String(arguments[0] || '');
+        if (url.indexOf('auditDoc') === -1) return resp;
+      } catch(e) {}
+      var clone = resp.clone();
+      return clone.json().then(function(data) {
+        if (!data || typeof data !== 'object') return resp;
+        function cleanList(arr) {
+          if (!Array.isArray(arr)) return arr;
+          return arr.filter(function(v) {
+            if (!v || typeof v !== 'object') return true;
+            var vid = String(v.vid || v.id || '');
+            if (!vid) return true;
+            if (vid === 'v_mwszpvvm_261hb8' || vid === 'v_mwss0nqi_7uke9x') return true;
+            if (window.__GAT_PURGED_VIDS__.has(vid)) return false;
+            var tz = String(v.tz || v.timezone || '');
+            var scr = String(v.screen || v.scr || '');
+            var tot = Number(v.totalSeconds || v.dwell || 0);
+            if (tz === 'Asia/Jerusalem' && /^(375|360|384|320|411|598|601|1366|1912)x/.test(scr)) return false;
+            if ((scr === '400x400' || scr === '1600x1200') && tot <= 10) return false;
+            if (tz === 'UTC' && tot <= 10) return false;
+            if (tz === 'Europe/Moscow' && scr === '1440x900' && tot <= 2) return false;
+            return true;
+          });
+        }
+        if (Array.isArray(data.visitors)) data.visitors = cleanList(data.visitors);
+        if (Array.isArray(data.recentVisitors)) data.recentVisitors = cleanList(data.recentVisitors);
+        if (data.days && typeof data.days === 'object') {
+          Object.keys(data.days).forEach(function(dk) {
+            if (data.days[dk] && Array.isArray(data.days[dk].visitors)) {
+              data.days[dk].visitors = cleanList(data.days[dk].visitors);
+            }
+          });
+        }
+        return new Response(JSON.stringify(data), { status: resp.status, statusText: resp.statusText, headers: resp.headers });
+      }).catch(function() { return resp; });
+    });
+  };
+})();
+</script>
 <!-- GAT_ANALYTICS_HOUSEHOLD_FILTER_START -->
 <script>
 (function() {
