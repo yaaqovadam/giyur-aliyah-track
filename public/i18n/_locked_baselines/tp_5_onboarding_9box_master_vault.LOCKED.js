@@ -288,7 +288,7 @@ try {
     return null;
   }
 
-  function syncOuterCards1To9WithModals() {
+  function syncOuterCards1To9WithModals() { if (document.getElementById('gat-master-9boxes-container')) return;
     var obsArr = getObstaclesArrayForCurrentLang();
     if (!obsArr || obsArr.length < 9) return;
     var lg = getCurLang();
@@ -1377,7 +1377,7 @@ try {
     }
 
     // 2. Sync the 9 outer cards 1:1 with the popup array
-    var obsArr = window.__GAT_LIVE_OBSTACLES || (window.OBS_I18N && window.OBS_I18N[lg]) || window.OBSTACLES;
+    if (document.getElementById('gat-master-9boxes-container')) return; var obsArr = window.__GAT_LIVE_OBSTACLES || (window.OBS_I18N && window.OBS_I18N[lg]) || window.OBSTACLES;
     if (Array.isArray(obsArr) && obsArr.length >= 9) {
       for (var idx = 0; idx < 9; idx++) {
         var item = obsArr[idx];
