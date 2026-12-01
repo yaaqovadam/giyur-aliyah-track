@@ -9192,10 +9192,48 @@ window.verifyWhatsAppLoginCode = async function(optionalPhone, optionalToken) {
 };
 
   function getCurLang() {
-    const p = (window.location.pathname.split("/")[1] || "").toLowerCase();
-    if (TAB_FAQS[p]) return p;
-    const l = String(window.gatLang || window.appLang || localStorage.getItem("gat_lang") || document.documentElement.lang || "en").slice(0, 2).toLowerCase();
-    return TAB_FAQS[l] ? l : "en";
+    var VALID = ["en", "he", "fr", "es", "de", "ru"];
+    try {
+      // 1. Check URL path prefix (/he/, /fr/, /es/, /de/, /ru/)
+      var p = (window.location.pathname || "/").toLowerCase();
+      var m = p.match(/^\/(he|fr|es|de|ru)(\/|$)/);
+      if (m && VALID.indexOf(m[1]) !== -1) return m[1];
+
+      // 2. Check URL ?lang= query parameter
+      var qL = (new URLSearchParams(window.location.search).get("lang") || "").toLowerCase().slice(0, 2);
+      if (VALID.indexOf(qL) !== -1) return qL;
+
+      // 3. Check active window globals set by language switchers
+      var globals = [window.appLang, window.curLang, window.gatLang, window.pLang];
+      for (var gi = 0; gi < globals.length; gi++) {
+        var gv = String(globals[gi] || "").toLowerCase().slice(0, 2);
+        if (gv === "iw") gv = "he";
+        if (VALID.indexOf(gv) !== -1) return gv;
+      }
+
+      // 4. Check all localStorage language keys
+      var lsKeys = ["gat_lang", "zehut_lang", "giyur_lang", "lang", "selectedLang", "app_lang", "i18n_lang"];
+      for (var li = 0; li < lsKeys.length; li++) {
+        var lv = String(localStorage.getItem(lsKeys[li]) || "").toLowerCase().slice(0, 2);
+        if (lv === "iw") lv = "he";
+        if (VALID.indexOf(lv) !== -1) return lv;
+      }
+
+      // 5. Check top-bar Globe badge / active lang pill (#globe-lang-lbl, #lang-btn, .lang-pill.active)
+      var gl = document.getElementById("globe-lang-lbl") || document.querySelector(".lang-pill.active");
+      if (gl) {
+        var gt = (gl.textContent || "").trim().toLowerCase();
+        if (gt === "עב" || gt === "he" || gt.indexOf("עברית") !== -1) return "he";
+        if (VALID.indexOf(gt) !== -1) return gt;
+      }
+
+      // 6. Check <html lang="..."> and dir="rtl"
+      var hLang = String(document.documentElement.getAttribute("lang") || "").toLowerCase().slice(0, 2);
+      if (hLang === "iw") hLang = "he";
+      if (VALID.indexOf(hLang) !== -1 && hLang !== "en") return hLang;
+      if (document.documentElement.dir === "rtl" || document.body.dir === "rtl") return "he";
+    } catch (e) {}
+    return "en";
   }
 
   function buildFaqSectionHtml(d, tf, includeLegalFooter) {
@@ -9254,7 +9292,7 @@ window.verifyWhatsAppLoginCode = async function(optionalPhone, optionalToken) {
     }
       const effectiveKey = (tabIdx === 0 && !isMainHub) ? getSpokeTopicTab() : String(tabIdx);
       const tf = d.tabs[effectiveKey] || d.tabs["0"];
-      sec.innerHTML = buildFaqSectionHtml(d, tf, tabIdx === 0);
+      sec.setAttribute("data-faq-lang", l); sec.dir = (l === "he" ? "rtl" : "ltr"); sec.style.textAlign = (l === "he" ? "right" : "left"); sec.innerHTML = buildFaqSectionHtml(d, tf, tabIdx === 0);
     });
 
     // 2. /app/ Module-Specific FAQ (#gat-faq-pricing-legal)
@@ -9271,7 +9309,7 @@ window.verifyWhatsAppLoginCode = async function(optionalPhone, optionalToken) {
       }
       const mappedTabKey = (d.mods && d.mods[activeMod]) || "4";
       const tfApp = d.tabs[mappedTabKey] || d.tabs["0"];
-      appFaqSec.innerHTML = buildFaqSectionHtml(d, tfApp, true);
+      appFaqSec.setAttribute("data-faq-lang", l); appFaqSec.dir = (l === "he" ? "rtl" : "ltr"); appFaqSec.style.textAlign = (l === "he" ? "right" : "left"); appFaqSec.innerHTML = buildFaqSectionHtml(d, tfApp, true);
     }
   };
 
@@ -9292,10 +9330,34 @@ window.verifyWhatsAppLoginCode = async function(optionalPhone, optionalToken) {
     window.renderTabSpecificFaqs();
   }
   setTimeout(window.renderTabSpecificFaqs, 250);
-})();
 
+  window.GAT_TAB_FAQS_6L = TAB_FAQS;
+  if (!window._gatFaqLangObserverInstalled) {
+    window._gatFaqLangObserverInstalled = true;
+    var _lastRenderedFaqLang = "";
+    var _checkAndRerenderFaq = function() {
+      try {
+        var curL = getCurLang();
+        var sec0 = document.getElementById("gat-tab-faq-0") || document.getElementById("gat-tab-faq-4") || document.getElementById("gat-faq-pricing-legal");
+        var needsRender = (curL !== _lastRenderedFaqLang) || (sec0 && sec0.getAttribute("data-faq-lang") !== curL);
+        if (needsRender && typeof window.renderTabSpecificFaqs === "function") {
+          _lastRenderedFaqLang = curL;
+          window.renderTabSpecificFaqs();
+        }
+      } catch (e) {}
+    };
+    try {
+      var htmlObs = new MutationObserver(_checkAndRerenderFaq);
+      htmlObs.observe(document.documentElement, { attributes: true, attributeFilter: ["lang", "dir"] });
+    } catch (e) {}
+    document.addEventListener("click", function() {
+      setTimeout(_checkAndRerenderFaq, 40);
+      setTimeout(_checkAndRerenderFaq, 180);
+    }, true);
+    setInterval(_checkAndRerenderFaq, 600);
+  }
 
-/* === GAT_VIRAL_SHARE_ENGINE_START === */
+})();/* === GAT_VIRAL_SHARE_ENGINE_START === */
 window.GAT_SHARE_I18N = {
   en: {
     btn_playbook: "📤 Share This Case Playbook with Partner / Friend",
@@ -10388,7 +10450,7 @@ if (typeof document !== 'undefined') {
     try {
       localStorage.setItem('gat_user_has_uploaded_doc', '1');
       sessionStorage.setItem('gat_doc_promo_dismissed', '1');
-      window.__gatDocPromoDismissed = true;
+      window.__gatDocPromoDismissed = true; window.__gatExplicitUserOpenedDocModal = false;
       var m = document.getElementById('gat-new-user-doc-modal');
       if (m) m.remove();
     } catch (e) {}
@@ -10407,13 +10469,14 @@ if (typeof document !== 'undefined') {
   document.addEventListener('click', function(e) {
     var modal = document.getElementById('gat-new-user-doc-modal');
     if (!modal) return;
+    if (window.__gatExplicitUserOpenedDocModal || (typeof window.hasFormsEngineAccess === 'function' && window.hasFormsEngineAccess())) return;
     var t = e && e.target;
     if (!t) return;
     // If user clicked any button/close inside the modal or clicked the modal backdrop
     if (t === modal || modal.contains(t)) {
       var isCloseOrAction = (t === modal) || t.closest('button, a, [onclick], .close, [data-dismiss]');
       if (isCloseOrAction) {
-        window.__gatDocPromoDismissed = true;
+        window.__gatDocPromoDismissed = true; window.__gatExplicitUserOpenedDocModal = false;
         try { sessionStorage.setItem('gat_doc_promo_dismissed', '1'); } catch (err) {}
       }
     }
@@ -10426,6 +10489,7 @@ if (typeof document !== 'undefined') {
   var obs = new MutationObserver(function() {
     var modal = document.getElementById('gat-new-user-doc-modal');
     if (!modal) return;
+    if (window.__gatExplicitUserOpenedDocModal || (typeof window.hasFormsEngineAccess === 'function' && window.hasFormsEngineAccess())) return;
 
     if (hasUserEverUploadedDoc()) {
       modal.remove();
@@ -10452,7 +10516,7 @@ if (typeof document !== 'undefined') {
       var closeCheck = setInterval(function() {
         var cur = document.getElementById('gat-new-user-doc-modal');
         if (!cur || cur.style.display === 'none' || cur.style.visibility === 'hidden' || cur.style.opacity === '0') {
-          window.__gatDocPromoDismissed = true;
+          window.__gatDocPromoDismissed = true; window.__gatExplicitUserOpenedDocModal = false;
           try { sessionStorage.setItem('gat_doc_promo_dismissed', '1'); } catch (e) {}
           clearInterval(closeCheck);
         }
@@ -10463,5 +10527,42 @@ if (typeof document !== 'undefined') {
   if (document.documentElement) {
     obs.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
   }
+})();
+
+/* === GAT 6-LANGUAGE FAQ & LEGAL FOOTER LIVE SYNC HOOK === */
+(function syncFaqAndFooterOnEveryLangChange() {
+  function runFaqSync() {
+    try {
+      if (typeof window.renderTabSpecificFaqs === 'function') {
+        window.renderTabSpecificFaqs(window.currentMod);
+      }
+      if (typeof window.applyGatFullAppStaticDomI18n === 'function') {
+        window.applyGatFullAppStaticDomI18n();
+      }
+    } catch (e) {}
+  }
+  var _origSetAppLang = window.setAppLang;
+  if (typeof _origSetAppLang === 'function' && !_origSetAppLang.__faqHooked) {
+    window.setAppLang = function(lang, btn) {
+      var r = _origSetAppLang.apply(this, arguments);
+      runFaqSync();
+      setTimeout(runFaqSync, 50);
+      return r;
+    };
+    window.setAppLang.__faqHooked = true;
+  }
+  var _origOpenMod = window.openMod;
+  if (typeof _origOpenMod === 'function' && !_origOpenMod.__faqHooked) {
+    window.openMod = function(m) {
+      var r = _origOpenMod.apply(this, arguments);
+      runFaqSync();
+      setTimeout(runFaqSync, 50);
+      return r;
+    };
+    window.openMod.__faqHooked = true;
+  }
+  window.addEventListener('DOMContentLoaded', runFaqSync);
+  setTimeout(runFaqSync, 120);
+  setTimeout(runFaqSync, 400);
 })();
 

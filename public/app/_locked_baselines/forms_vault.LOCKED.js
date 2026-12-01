@@ -3391,8 +3391,8 @@
     var scans = loadScans() || [];
 
     var scanPillHtml = scans.length === 0
-      ? '<button type="button" onclick="window.showNewUserDocUploadModal(\'' + esc(curF) + '\', null, true)" style="cursor:pointer;background:linear-gradient(135deg,#0284c7,#0369a1);border:none;color:#fff;padding:6px 13px;border-radius:999px;font-size:0.77rem;font-weight:900;box-shadow:0 3px 10px rgba(2,132,199,0.28);">' + esc(dClean.scanBtn) + '</button>'
-      : '<button type="button" onclick="window.showNewUserDocUploadModal(\'' + esc(curF) + '\', null, true)" style="cursor:pointer;background:#dcfce7;border:1.5px solid #16a34a;color:#166534;padding:5px 12px;border-radius:999px;font-size:0.76rem;font-weight:900;">' + esc(dClean.scansDone.replace('{n}', String(scans.length))) + ' (➕)</button>';
+      ? '<button type="button" onclick="window.handleScanDocAutoFillClick(\'' + esc(curF) + '\')" style="cursor:pointer;background:linear-gradient(135deg,#0284c7,#0369a1);border:none;color:#fff;padding:6px 13px;border-radius:999px;font-size:0.77rem;font-weight:900;box-shadow:0 3px 10px rgba(2,132,199,0.28);">' + esc(dClean.scanBtn) + '</button>'
+      : '<button type="button" onclick="window.handleScanDocAutoFillClick(\'' + esc(curF) + '\')" style="cursor:pointer;background:#dcfce7;border:1.5px solid #16a34a;color:#166534;padding:5px 12px;border-radius:999px;font-size:0.76rem;font-weight:900;">' + esc(dClean.scansDone.replace('{n}', String(scans.length))) + ' (➕)</button>';
 
     var pills = [scanPillHtml];
     var otherOptions = ['<option value="">' + esc(dClean.switchOther) + '</option>'];
@@ -3734,7 +3734,14 @@
     }
   };
 
-  window.printBlankNativeWorksheet = function() {
+  window.printBlankNativeWorksheet = async function() {
+    if (typeof window.ensurePaidFormsAccessOrPaywall === 'function') {
+      var okPrintWs = await window.ensurePaidFormsAccessOrPaywall('worksheet');
+      if (!okPrintWs) return;
+    } else if (typeof window.hasFormsEngineAccess === 'function' && !window.hasFormsEngineAccess()) {
+      window.redirectToFormsPayment();
+      return;
+    }
     var c = ui();
     var l = lang();
     var curForm = val('pf_active_form', 'ash3');
@@ -3832,6 +3839,36 @@
       }
     } finally {
       inputEl.value = '';
+    }
+  };
+
+  
+  window.triggerHandwrittenWorksheetScan = async function() {
+    if (typeof window.ensurePaidFormsAccessOrPaywall === 'function') {
+      var okWsBtn = await window.ensurePaidFormsAccessOrPaywall('worksheet');
+      if (!okWsBtn) return;
+    } else if (typeof window.hasFormsEngineAccess === 'function' && !window.hasFormsEngineAccess()) {
+      window.redirectToFormsPayment();
+      return;
+    }
+    var inp = document.getElementById('pf-ws-scan-inp');
+    if (inp) {
+      inp.value = '';
+      inp.click();
+    }
+  };
+
+  window.handleScanDocAutoFillClick = async function(formKey) {
+    if (typeof window.ensurePaidFormsAccessOrPaywall === 'function') {
+      var okScanBtn = await window.ensurePaidFormsAccessOrPaywall('autofill');
+      if (!okScanBtn) return;
+    } else if (typeof window.hasFormsEngineAccess === 'function' && !window.hasFormsEngineAccess()) {
+      window.redirectToFormsPayment();
+      return;
+    }
+    window.__gatExplicitUserOpenedDocModal = true;
+    if (typeof window.showNewUserDocUploadModal === 'function') {
+      window.showNewUserDocUploadModal(formKey || val('pf_active_form', 'ash3'), null, true);
     }
   };
 
@@ -4659,11 +4696,11 @@
           '<div><label style="margin:0 0 4px;font-weight:800;">' + esc(c.selBranch) + '</label><select id="pf_target_branch" class="pf-bound-input" style="margin:0;">' + brOpts + '</select></div></div>' +
         '<div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px;">' +
           '<input type="file" id="pf-cert-autofill-inp" accept="image/*,application/pdf" capture="environment" style="display:none;" onchange="window.scanCertIntoFormsEngine(this)" />' +
-          '<button type="button" class="btn" style="margin:0;padding:9px 13px;font-size:0.79rem;width:auto;background:linear-gradient(135deg,#0284c7,#0369a1);color:#fff;font-weight:900;" onclick="window.showNewUserDocUploadModal(\'' + esc(curF) + '\', null, true)">' + esc(c.afBtn || '📸 Scan Document → Auto-Fill') + '</button>' +
+          '<button type="button" class="btn" style="margin:0;padding:9px 13px;font-size:0.79rem;width:auto;background:linear-gradient(135deg,#0284c7,#0369a1);color:#fff;font-weight:900;" onclick="window.handleScanDocAutoFillClick(\'' + esc(curF) + '\')">' + esc(c.afBtn || '📸 Scan Document → Auto-Fill') + '</button>' +
           '<button type="button" id="pf-btn-ai-heb" class="btn" style="margin:0;padding:9px 13px;font-size:0.79rem;width:auto;background:#0369a1;font-weight:900;" onclick="convertFormAnswersToClerkHebrew(false)">' + esc(c.btnAiHeb) + '</button>' + (window.hasPreHebrewBackup && window.hasPreHebrewBackup() ? '<button type="button" id="pf-btn-undo-heb" class="btn" style="margin:0;padding:9px 12px;font-size:0.78rem;width:auto;background:#dc2626;color:#fff;display:inline-flex;align-items:center;gap:5px;font-weight:900;box-shadow:0 3px 10px rgba(220,38,38,0.3);" onclick="window.undoClerkHebrewConversion()" title="Restore original pre-Hebrew text"><span style="font-size:1.05rem;line-height:1;">↺</span> ' + esc((FORM_GUIDE_I18N[lang()] || FORM_GUIDE_I18N.en).undoBtn.replace(/^↺\s*/, '')) + '</button>' : '') +
           '<button type="button" class="btn" style="margin:0;padding:9px 12px;font-size:0.76rem;width:auto;background:#334155;" onclick="printBlankNativeWorksheet()">' + esc(c.btnPrintBlank) + '</button>' +
           '<input type="file" id="pf-ws-scan-inp" accept="image/*,application/pdf" capture="environment" style="display:none;" onchange="scanHandwrittenWorksheet(this)" />' +
-          '<button type="button" class="btn" style="margin:0;padding:9px 12px;font-size:0.76rem;width:auto;background:#0f172a;border:1.5px dashed #38bdf8;color:#38bdf8;" onclick="document.getElementById(\'pf-ws-scan-inp\').click()">' + esc(c.btnScanWs) + '</button>' +
+          '<button type="button" class="btn" style="margin:0;padding:9px 12px;font-size:0.76rem;width:auto;background:#0f172a;border:1.5px dashed #38bdf8;color:#38bdf8;" onclick="window.triggerHandwrittenWorksheetScan()">' + esc(c.btnScanWs) + '</button>' +
         '</div>' +
         '<div style="display:block;">' + accordionCardsHtml + '</div>' +
         '<div id="pf-forensic-out" style="display:none;margin-top:14px;padding:12px 14px;border-radius:11px;font-size:0.84rem;line-height:1.5;"></div>' +
