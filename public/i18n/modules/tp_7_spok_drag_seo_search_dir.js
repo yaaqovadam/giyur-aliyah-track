@@ -908,10 +908,10 @@ try {
   var GIYUR_PRIVATE_PATH = {
     en: "/gush-etzion-private-conversion-aliyah/",
     he: "/he/giyur-prati-gush-etzion-bnei-brak-rabbanut-aliyah/",
-    fr: "/fr/comment-faire-aliyah-conversion-giyur-israel-sans-avocat/",
-    es: "/es/como-convertirse-al-judaismo-en-israel-guiur-guia/",
-    de: "/de/auslands-giur-ord-ikg-alija-ishur-giyur-oberrabbinat/",
-    ru: "/ru/kak-projti-giyur-v-izraile-gosudarstvennyj-chastnyj-gid/"
+    fr: "/fr/conversion-privee-gush-etzion-bnei-brak-aliyah-rabbinat/",
+    es: "/es/conversion-privada-gush-etzion-bnei-brak-aliya-rabinato/",
+    de: "/de/privater-giur-gush-etzion-bnei-brak-alija-rabbinat/",
+    ru: "/ru/chastnyj-giyur-gush-ecion-bnej-brak-repatriaciya-ravvinat/"
   };
 
   var SPOUSAL_PATH = {
@@ -1149,4 +1149,68 @@ try {
 } catch (_gatBlkErr_64) {
   console.error('[GAT Block 64 Runtime Boundary Caught Error]:', _gatBlkErr_64);
 }
+
+/* === GAT_ROYAL_AZURE_GRADIENT_INJECTOR_V2 START === */
+(function applyRoyalAzureGradientBars(){
+  var st = document.getElementById("gat-royal-azure-grad-style");
+  if (!st) {
+    st = document.createElement("style");
+    st.id = "gat-royal-azure-grad-style";
+    (document.head || document.documentElement).appendChild(st);
+  }
+  st.textContent = "\n/* === GAT_ROYAL_AZURE_GRADIENT_FAQS_V6 START === */\ndetails > summary,\n#gat-tab-faq-0 summary, #gat-tab-faq-1 summary, #gat-tab-faq-2 summary,\n#gat-tab-faq-3 summary, #gat-tab-faq-4 summary, #gat-app-faq-section summary,\n#gat-faq-pricing-legal summary, .gat-faq-details > summary,\na.gat-royal-grad-btn, details a.gat-royal-grad-btn,\na[style*=\"linear-gradient(90deg,#052044\"], details a[style*=\"linear-gradient(90deg,#052044\"] {\n  background: linear-gradient(90deg, #052044 0%, #0369a1 52%, #0ea5e9 100%) !important;\n  color: #ffffff !important;\n  -webkit-text-fill-color: #ffffff !important;\n  border: 1.5px solid #38bdf8 !important;\n  border-radius: 12px !important;\n  font-weight: 800 !important;\n  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.22) !important;\n}\ndetails > summary *,\na.gat-royal-grad-btn *, details a.gat-royal-grad-btn *,\na[style*=\"linear-gradient(90deg,#052044\"] *, details a[style*=\"linear-gradient(90deg,#052044\"] * {\n  color: #ffffff !important;\n  -webkit-text-fill-color: #ffffff !important;\n}\n#gat-faq-pricing-legal {\n  background: linear-gradient(135deg, #06224a 0%, #026aa7 58%, #0284c7 100%) !important;\n  border: 1.5px solid #38bdf8 !important;\n}\n#gat-faq-pricing-legal details {\n  background: rgba(255, 255, 255, 0.96) !important;\n  border: 1.5px solid #bae6fd !important;\n  border-radius: 14px !important;\n}\n#gat-faq-pricing-legal details > div {\n  color: #0f172a !important;\n  -webkit-text-fill-color: #0f172a !important;\n}\n\n/* Fix Image 1: Force every statutory table & card inside <details> to 100% width with ZERO right-side cutoff,\n   and color the card headers with the exact Appbar Royal Navy (#0b3162) */\ndetails, details > div, details div[style*=\"overflow-x\"] {\n  width: 100% !important;\n  min-width: 0 !important;\n  max-width: 100% !important;\n  box-sizing: border-box !important;\n  overflow-x: hidden !important;\n}\n@media (max-width: 780px) {\n  details table, details thead, details tbody, details tr, details th, details td {\n    display: block !important;\n    width: 100% !important;\n    min-width: 0 !important;\n    max-width: 100% !important;\n    box-sizing: border-box !important;\n    white-space: normal !important;\n    overflow-wrap: break-word !important;\n    word-break: break-word !important;\n  }\n  details thead {\n    display: none !important;\n  }\n  details tr {\n    background: #ffffff !important;\n    border: 1.5px solid #cbd5e1 !important;\n    border-radius: 14px !important;\n    margin-bottom: 12px !important;\n    overflow: hidden !important;\n    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06) !important;\n  }\n  details td {\n    padding: 10px 12px !important;\n    border-bottom: 1px solid #e2e8f0 !important;\n    font-size: 13.2px !important;\n    line-height: 1.48 !important;\n  }\n  details td:first-child {\n    background: #0b3162 !important;\n    color: #ffffff !important;\n    -webkit-text-fill-color: #ffffff !important;\n    font-weight: 900 !important;\n    font-size: 14.2px !important;\n    padding: 11px 14px !important;\n  }\n  details td:first-child * {\n    color: #ffffff !important;\n    -webkit-text-fill-color: #ffffff !important;\n  }\n}\n/* === GAT_ROYAL_AZURE_GRADIENT_FAQS_V6 END === */\n\n/* === GAT_RACHEL_UI_FIXES_V7 START === */\n/* Image 1: Crisp white text on 3-Track Funnel buttons & Category 1/2/3 banners */\n#gat-3track-funnel-card button,\n#gat-3track-funnel-card button *,\n#gat-3track-funnel-card a[style*=\"linear-gradient\"],\n#gat-3track-funnel-card a[style*=\"linear-gradient\"] *,\n.gat-cat-banner,\n.gat-cat-banner span:first-child,\n.gat-cat-banner strong {\n  color: #ffffff !important;\n  -webkit-text-fill-color: #ffffff !important;\n}\n.gat-cat-banner span:last-child {\n  color: #7dd3fc !important;\n  -webkit-text-fill-color: #7dd3fc !important;\n}\n\n/* Image 6: Crisp dark-navy answer body text inside all opened FAQ <details> cards */\n[id^=\"gat-tab-faq\"] details > div,\n[id^=\"gat-tab-faq\"] details > p,\n.gat-faq-section details > div,\n.gat-faq-section details > p,\n#gat-faq-pricing-legal details > div,\ndetails[open] > div:not(.gat-cat-banner) {\n  color: #0f172a !important;\n  -webkit-text-fill-color: #0f172a !important;\n}\n\n/* Image 2: Ensure the 4 Interactive Power Tools Grid (.two-way-bar) under 'Tap to Launch' is ALWAYS visible */\n#view-4 .two-way-bar,\nsection.view .two-way-bar {\n  display: grid !important;\n  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)) !important;\n  gap: 12px !important;\n  visibility: visible !important;\n  opacity: 1 !important;\n  max-height: none !important;\n  overflow: visible !important;\n  pointer-events: auto !important;\n  margin-top: 10px !important;\n}\n.two-way-bar .btn-action-tile {\n  display: flex !important;\n  visibility: visible !important;\n  opacity: 1 !important;\n}\nspan[data-i18n=\"t5_kicker_span\"] {\n  cursor: pointer !important;\n  text-decoration: underline !important;\n}\n/* === GAT_RACHEL_UI_FIXES_V7 END === */\n\n/* === GAT_RACHEL_SIZING_AND_PADDING_V8 START === */\n/* Images 1, 2 & 3: Breathing room below the sticky top appbar on all 5 tabs + proportional h1/h2 sizing */\nsection.view,\n#view-0, #view-1, #view-2, #view-3, #view-4 {\n  padding-top: 18px !important;\n}\nsection.view > .hero:first-child,\nsection.view > .card:first-child,\nsection.view > h1:first-child,\nsection.view > h2:first-child,\n#view-1 .hero, #view-2 .hero, #view-3 .hero, #view-4 .hero {\n  margin-top: 8px !important;\n  padding-top: 10px !important;\n}\n@media (max-width: 760px) {\n  section.view .hero h1,\n  section.view .hero h2,\n  #view-1 h1, #view-1 h2,\n  #view-2 h1, #view-2 h2,\n  #view-3 h1, #view-3 h2 {\n    font-size: clamp(1.32rem, 5.3vw, 1.68rem) !important;\n    line-height: 1.28 !important;\n    margin-top: 6px !important;\n    margin-bottom: 10px !important;\n  }\n}\n\n/* Image 1: FX Savings Card \u2014 Appbar Royal Navy (#0b3162) background + Light Blue (#7dd3fc) proportional numbers */\n#fx-result-box,\n.fx-result-box,\n#view-2 div[style*=\"background:#0f172a\"],\n#view-2 div[style*=\"background: #0f172a\"],\n#view-2 div[style*=\"background:#0b1120\"],\n#view-2 div[style*=\"background:linear-gradient\"] {\n  background: #0b3162 !important;\n  border: 1.5px solid #38bdf8 !important;\n  border-radius: 16px !important;\n  padding: 16px 14px !important;\n  box-shadow: 0 8px 22px rgba(11, 49, 98, 0.24) !important;\n}\n#fx-saved, #fx-saved-nis,\n#view-2 [id*=\"fx-sav\"],\n#view-2 div[style*=\"#10b981\"],\n#view-2 div[style*=\"#22c55e\"],\n#view-2 span[style*=\"#10b981\"],\n#view-2 span[style*=\"#22c55e\"],\n#view-2 div[style*=\"#4ade80\"],\n#view-2 span[style*=\"#4ade80\"] {\n  color: #7dd3fc !important;\n  -webkit-text-fill-color: #7dd3fc !important;\n  font-size: clamp(1.35rem, 5.2vw, 1.85rem) !important;\n  line-height: 1.25 !important;\n  white-space: normal !important;\n  overflow-wrap: break-word !important;\n}\n\n/* Images 4 & 5: Generous internal padding on all blue gradient <summary> & CTA buttons (including drawer & reference library) */\ndetails > summary,\n#gat-seo-hub-details > summary,\n.gat-drawer-cat > summary,\n#left-drawer details > summary,\n#app-drawer details > summary,\na.gat-royal-grad-btn,\n.gat-royal-grad-btn {\n  padding: 13px 18px !important;\n  line-height: 1.42 !important;\n  border-radius: 12px !important;\n  box-sizing: border-box !important;\n  display: flex !important;\n  align-items: center !important;\n  justify-content: space-between !important;\n  gap: 10px !important;\n}\n/* === GAT_RACHEL_SIZING_AND_PADDING_V8 END === */\n";
+  function forceWhiteSummariesAndTableWidths() {
+    var sums = document.querySelectorAll('details > summary, a.gat-royal-grad-btn, a[style*="linear-gradient(90deg,#052044"], #gat-3track-funnel-card button, .gat-cat-banner');
+    for (var i = 0; i < sums.length; i++) {
+      var s = sums[i];
+      s.style.setProperty("background", "linear-gradient(90deg, #052044 0%, #0369a1 52%, #0ea5e9 100%)", "important");
+      s.style.setProperty("color", "#ffffff", "important");
+      s.style.setProperty("-webkit-text-fill-color", "#ffffff", "important");
+      s.style.setProperty("border", "1.5px solid #38bdf8", "important");
+      s.style.setProperty("border-radius", "12px", "important");
+      if (s.tagName === "SUMMARY") {
+        s.style.setProperty("padding", "13px 18px", "important");
+        s.style.setProperty("line-height", "1.42", "important");
+      }
+      var kids = s.querySelectorAll("*");
+      for (var j = 0; j < kids.length; j++) {
+        kids[j].style.setProperty("color", "#ffffff", "important");
+        kids[j].style.setProperty("-webkit-text-fill-color", "#ffffff", "important");
+      }
+    }
+    // Image 1: Ensure FX Savings Box uses Appbar #0b3162 & Light Blue #7dd3fc numbers
+    var fxSaved = document.getElementById("fx-saved");
+    if (fxSaved) {
+      fxSaved.style.setProperty("color", "#7dd3fc", "important");
+      fxSaved.style.setProperty("-webkit-text-fill-color", "#7dd3fc", "important");
+      fxSaved.style.setProperty("font-size", "clamp(1.35rem, 5.2vw, 1.85rem)", "important");
+      var fxBox = fxSaved.parentElement;
+      if (fxBox) {
+        fxBox.style.setProperty("background", "#0b3162", "important");
+        fxBox.style.setProperty("border", "1.5px solid #38bdf8", "important");
+      }
+    }
+    var tbls = document.querySelectorAll("details table, details tr, details td, details th, details div[style*='overflow']");
+    for (var k = 0; k < tbls.length; k++) {
+      tbls[k].style.setProperty("min-width", "0px", "important");
+      tbls[k].style.setProperty("max-width", "100%", "important");
+      tbls[k].style.setProperty("box-sizing", "border-box", "important");
+    }
+    if (window.innerWidth <= 780) {
+      var fCells = document.querySelectorAll("details tr > td:first-child");
+      for (var m = 0; m < fCells.length; m++) {
+        fCells[m].style.setProperty("background", "#0b3162", "important");
+        fCells[m].style.setProperty("color", "#ffffff", "important");
+        fCells[m].style.setProperty("-webkit-text-fill-color", "#ffffff", "important");
+      }
+    }
+  }
+  forceWhiteSummariesAndTableWidths();
+  document.addEventListener("DOMContentLoaded", forceWhiteSummariesAndTableWidths);
+  setTimeout(forceWhiteSummariesAndTableWidths, 250);
+  setTimeout(forceWhiteSummariesAndTableWidths, 900);
+  var obs = new MutationObserver(forceWhiteSummariesAndTableWidths);
+  if (document.documentElement) obs.observe(document.documentElement, { childList: true, subtree: true });
+})();
+/* === GAT_ROYAL_AZURE_GRADIENT_INJECTOR_V2 END === */
 

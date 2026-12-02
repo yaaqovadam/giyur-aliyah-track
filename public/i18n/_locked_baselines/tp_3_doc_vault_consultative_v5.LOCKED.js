@@ -1,3 +1,25 @@
+window.normalizeGatSkuCode = function(rawSku) {
+  var s = String(rawSku || '').trim();
+  var map = {
+    'forms_90d_89': 'forms_90d_89',
+    'forms_89': 'forms_90d_89',
+    'forms_life_149': 'forms_life_149',
+    'forms_149': 'forms_life_149',
+    'bd_suite_90d_149': 'bd_suite_90d_149',
+    'bd_suite_life_249': 'bd_suite_life_249',
+    'couples_90d_129': 'couples_90d_129',
+    'couples_life_229': 'couples_life_229',
+    'suite_solo_90d_249': 'suite_solo_90d_249',
+    'suite_solo_life_399': 'suite_solo_life_399',
+    'suite_solo': 'suite_solo_life_399',
+    'vip_couple_649': 'vip_couple_649',
+    'concierge_notary_249': 'concierge_notary_249',
+    'concierge_notary_349': 'concierge_notary_349',
+    'concierge_escort_649': 'concierge_escort_649',
+    'concierge_audit_249': 'concierge_notary_249'
+  };
+  return map[s] || s;
+};
 /* ==========================================================================
  * Giyur Aliyah Track — Modular Isolated Bundle: tp_3_doc_vault_consultative_v5.js
  * Blocks: 27..29 | Crash-Isolated with Per-Block try/catch Firewalls
@@ -3225,4 +3247,60 @@ try {
 } catch (_gatBlkErr_29) {
   console.error('[GAT Block 29 Runtime Boundary Caught Error]:', _gatBlkErr_29);
 }
+/* === GAT_SCROLL_POPUP_AUTH_AND_ONCE_GUARD_V1 START === */
+window.isGatUserAuthenticatedForAutoFill = function() {
+  try {
+    var wa = (localStorage.getItem("gat_wa_phone") || localStorage.getItem("gat_verified_phone") || localStorage.getItem("gat_user_phone") || "").trim();
+    var pc = (localStorage.getItem("gat_pass_code") || localStorage.getItem("gat_passcode") || "").trim();
+    var tk = (localStorage.getItem("gat_wa_token") || localStorage.getItem("gat_auth_token") || "").trim();
+    return Boolean((wa && wa.length >= 7) || (pc && pc.length >= 4) || tk);
+  } catch (e) {
+    return false;
+  }
+};
 
+(function enforceScrollPopupOnceAndLoggedInOnly() {
+  var SCROLL_ONCE_KEY = "gat_scroll_autofill_popup_shown_once_v2";
+
+  function wrapModalFn(fnName) {
+    var orig = window[fnName];
+    if (typeof orig !== "function" || orig.__gatScrollWrapped) return;
+    var wrapped = function() {
+      var isExplicitClick = (Date.now() - (window.__gatLastUserClickTs || 0)) < 1200 || window.__gatExplicitUserOpenedDocModal === true;
+      if (!isExplicitClick) {
+        // Automatic scroll or timer trigger: MUST be logged in AND can only ever happen ONCE
+        if (!window.isGatUserAuthenticatedForAutoFill()) return;
+        if (localStorage.getItem(SCROLL_ONCE_KEY) === "1") return;
+        localStorage.setItem(SCROLL_ONCE_KEY, "1");
+      }
+      window.__gatExplicitUserOpenedDocModal = false;
+      return orig.apply(this, arguments);
+    };
+    wrapped.__gatScrollWrapped = true;
+    window[fnName] = wrapped;
+  }
+
+  function guardAutoFillDomPopups() {
+    var ids = ["gat-new-user-doc-modal", "gat-autofill-toast", "gat-spok-autofill-modal", "gat-doc-prompt-modal"];
+    for (var i = 0; i < ids.length; i++) {
+      var el = document.getElementById(ids[i]);
+      if (el) {
+        var isExplicit = (Date.now() - (window.__gatLastUserClickTs || 0)) < 1500;
+        if (!isExplicit) {
+          if (!window.isGatUserAuthenticatedForAutoFill() || localStorage.getItem(SCROLL_ONCE_KEY) === "1") {
+            el.remove();
+          } else {
+            localStorage.setItem(SCROLL_ONCE_KEY, "1");
+          }
+        }
+      }
+    }
+  }
+
+  ["openNewUserDocModal", "showNewUserDocModal", "openDocVaultModal", "triggerScrollDocPrompt"].forEach(wrapModalFn);
+  setInterval(function() {
+    ["openNewUserDocModal", "showNewUserDocModal", "openDocVaultModal", "triggerScrollDocPrompt"].forEach(wrapModalFn);
+    guardAutoFillDomPopups();
+  }, 350);
+})();
+/* === GAT_SCROLL_POPUP_AUTH_AND_ONCE_GUARD_V1 END === */

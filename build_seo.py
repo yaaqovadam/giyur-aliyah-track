@@ -822,7 +822,7 @@ def apply_common_i18n(out, lang, d):
         f'<div style="margin-top:20px;padding:16px;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:14px;font-size:0.77rem;color:#475569;line-height:1.55;">'
         f'<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #e2e8f0;">'
         f'<strong style="color:#082548;font-size:0.81rem;">⚖️ Giyur Aliyah Track • {html.escape(tf_d["legal_title"])}</strong>'
-        f'<a href="mailto:concierge@giyuraliyahtrack.com" style="color:#0288D1;font-weight:800;text-decoration:none;">✉️ concierge@giyuraliyahtrack.com</a></div>'
+        f'</div>'
         f'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;">'
         f'<details style="background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:9px 12px;"><summary style="font-weight:800;color:#ffffff;cursor:pointer;">{html.escape(tf_d["tos_t"])}</summary><p style="margin:6px 0 0 0;">{html.escape(tf_d["tos_b"])}</p></details>'
         f'<details style="background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:9px 12px;"><summary style="font-weight:800;color:#ffffff;cursor:pointer;">{html.escape(tf_d["ref_t"])}</summary><p style="margin:6px 0 0 0;">{html.escape(tf_d["ref_b"])}</p></details>'

@@ -1,3 +1,32 @@
+window.normalizeGatModId = function(rawMod) {
+  var m = String(rawMod || '').trim().toLowerCase();
+  var map = {
+    'beit-din': 'beit-din-150',
+    'beitdin': 'beit-din-150',
+    'bd': 'beit-din-150',
+    'couples': 'couples-sync',
+    'couple': 'couples-sync',
+    'stupro': 'couples-sync',
+    'docs': 'clerk-auditor',
+    'decoder': 'clerk-auditor',
+    'auditor': 'clerk-auditor',
+    'clerk': 'clerk-auditor',
+    'logger': 'rabbi-letters',
+    'rabbi': 'rabbi-letters',
+    'letters': 'rabbi-letters',
+    'forms': 'hebrew-engine',
+    'piba': 'hebrew-engine',
+    'stamper': 'hebrew-engine',
+    'songs': 'songs-prayers',
+    'prayers': 'songs-prayers',
+    'karaoke': 'songs-prayers',
+    'concierge': 'vetted-team',
+    'team': 'vetted-team',
+    'vetted': 'vetted-team'
+  };
+  return map[m] || m || 'hebrew-engine';
+};
+
 
 (function lockExplicitUrlFormParamOnBoot() {
   try {
@@ -3461,7 +3490,7 @@ renderAll = function() {
   c.insertAdjacentHTML('afterbegin', vettedHtml);
   (function enforceActiveModAfterRender() {
     const sp = new URLSearchParams(window.location.search);
-    const urlMod = sp.get('module') || sp.get('mod') || (sp.get('intent') === 'vetted-team' ? 'vetted-team' : '');
+    const rawUrlMod = sp.get('module') || sp.get('mod') || (sp.get('intent') === 'vetted-team' ? 'vetted-team' : ''); const urlMod = rawUrlMod ? window.normalizeGatModId(rawUrlMod) : '';
     const targetMod = window.currentMod || urlMod || 'hebrew-engine';
     window.currentMod = targetMod;
     document.querySelectorAll('.mod-tab').forEach(function(b) { b.classList.toggle('active', b.dataset.mod === targetMod); });
@@ -4952,7 +4981,7 @@ window.addEventListener('DOMContentLoaded', function() {
   if (params.get('choice') !== null) window.selectedConciergeChoice = parseInt(params.get('choice'), 10) || 0;
   const mod = params.get('module') || params.get('mod'), intent = params.get('intent');
   if (intent === 'vetted-team') window.currentMod = 'vetted-team';
-  else if (mod) window.currentMod = mod;
+  else if (mod) window.currentMod = window.normalizeGatModId(mod);
   else window.currentMod = 'hebrew-engine';
   try { setAppLang(saved); } catch(e) { console.error(e); }
   try { window.renderSongs12(); } catch(e) { console.error(e); }
@@ -6400,12 +6429,12 @@ window.SYNC_UI_I18N = {
     switchToRec: "📥 Need to type a Pass Code from another device instead? Tap here →",
     pwBannerTxt: "📲 Not logged in? Already paid on your other device?",
     pwBannerBtn: "Sync With Logged-In Device →",
-    cGatePill: "${(window.getSyncI18n ? window.getSyncI18n().cGatePill : '')}",
-    cAttachHead: "${(window.getSyncI18n ? window.getSyncI18n().cAttachHead : '')}",
-    cAttachSub: "${(window.getSyncI18n ? window.getSyncI18n().cAttachSub : '')}",
-    cAttachBtn: "${(window.getSyncI18n ? window.getSyncI18n().cAttachBtn : '')}",
+    cGatePill: "⚡ Zero-Chat Concierge Desk • $0 Charged Upfront Until Notary / Lawyer / Rabbi Confirms",
+    cAttachHead: "📎 Attach Documents for Notary / Lawyer Review (Up to 4 Files)",
+    cAttachSub: "Upload the certificates you need translated or certified (Birth Certificate, Police Check, Marriage/Single Certificate, or Clerk Sheet). We verify readability & page count with our partner notary/lawyer first — <strong>you pay $0 until your dossier is approved!</strong>",
+    cAttachBtn: "📎 Select / Snap Documents to Attach",
     cAttachEmpty: "No documents attached yet (Optional for Rabbi/Kallah • Recommended for Red-Ribbon Notary, Certified Copies & Lawyer Review).",
-    cSubmitBtn: "${(window.getSyncI18n ? window.getSyncI18n().cSubmitBtn : '')}",
+    cSubmitBtn: "📤 Submit Dossier for Desk Approval ($0 Due Now — Pay Only Upon Approval) →",
     cPendingTag: "🟡 STEP 1 COMPLETE: UNDER DESK REVIEW • DOSSIER #{id}",
     cPendingZero: "$0 Charged Upfront",
     cPendingBody: "We have received your dossier ({n} document(s) attached) inside your secure account and are confirming the exact quote & schedule with our partner notary/lawyer/rabbi. <strong>No back-and-forth chatting needed</strong> — as soon as we flip your file to <strong>Approved</strong>, your payment button will unlock right here automatically!",
@@ -9619,7 +9648,7 @@ if (typeof document !== 'undefined') {
       }, 60);
     }
     var qMod = sp.get('module') || sp.get('mod');
-    if (qMod === 'beit-din') qMod = 'beit-din-150';
+    if (qMod) qMod = window.normalizeGatModId(qMod);
     var qForm = sp.get('form');
     if (qMod || qForm) {
       setTimeout(function() {
@@ -10565,4 +10594,60 @@ if (typeof document !== 'undefined') {
   setTimeout(runFaqSync, 120);
   setTimeout(runFaqSync, 400);
 })();
+
+/* === GAT_APP_TO_FORMS_24BRANCHES_LINK_V1 START === */
+(function mountGatAppToFormsGuideBannerV2() {
+  var GUIDE_COPY = {
+    en: {
+      btn1: "🏛️ All 24 Misrad HaPanim Branches (*3450), Addresses & Emails →",
+      btn2: "📄 8 Official Forms Page-by-Page Breakdown & 20 Statutory Q&As →"
+    },
+    he: {
+      btn1: "🏛️ כל 24 לשכות משרד הפנים (3450*), כתובות ומיילים ←",
+      btn2: "📄 מדריך מפורט ל-8 הטפסים + 20 שאלות ותשובות משפטיות ←"
+    },
+    fr: {
+      btn1: "🏛️ Les 24 Bureaux Misrad HaPanim (*3450) & Adresses →",
+      btn2: "📄 Guide Détaillé des 8 Formulaires & 20 Q&R Statutaires →"
+    },
+    es: {
+      btn1: "🏛️ Las 24 Sucursales de Misrad HaPanim (*3450) y Direcciones →",
+      btn2: "📄 Guía Detallada de los 8 Formularios y 20 Preguntas Legales →"
+    },
+    de: {
+      btn1: "🏛️ Alle 24 Misrad HaPanim-Zweigstellen (*3450) & Adressen →",
+      btn2: "📄 Leitfaden zu allen 8 Formularen & 20 Rechtsfragen →"
+    },
+    ru: {
+      btn1: "🏛️ Все 24 отделения МВД (*3450), адреса и Email →",
+      btn2: "📄 Разбор всех 8 анкет МВД и 20 главных правовых ответов →"
+    }
+  };
+
+  function syncFormsGuideLinks() {
+    var host = document.getElementById("mod-hebrew-engine");
+    if (!host) return;
+    var lg = (window.currentLang || localStorage.getItem("gat_lang") || "en").toLowerCase().slice(0, 2);
+    var lPre = (lg && lg !== "en") ? ("/" + lg) : "";
+    var c = GUIDE_COPY[lg] || GUIDE_COPY.en;
+    var bar = document.getElementById("gat-app-forms-24branches-bar");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "gat-app-forms-24branches-bar";
+      bar.style.cssText = "display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 14px 0;padding:10px;background:#f0f9ff;border:1.5px solid #38bdf8;border-radius:14px;";
+      host.insertBefore(bar, host.firstChild);
+    }
+    bar.dir = (lg === "he" ? "rtl" : "ltr");
+    var nextHtml =
+      '<a href="' + lPre + '/forms/#gat-piba-branch-reality-table" style="flex:1 1 260px;text-align:center;background:linear-gradient(90deg,#052044 0%,#0369a1 52%,#0ea5e9 100%);color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;border:1.5px solid #38bdf8;text-decoration:none;padding:12px 14px;border-radius:11px;font-weight:900;font-size:13px;box-shadow:0 4px 12px rgba(2,132,199,0.25);">' + c.btn1 + '</a>' +
+      '<a href="' + lPre + '/forms/" style="flex:1 1 260px;text-align:center;background:linear-gradient(90deg,#052044 0%,#0369a1 52%,#0ea5e9 100%);color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;border:1.5px solid #38bdf8;text-decoration:none;padding:12px 14px;border-radius:11px;font-weight:900;font-size:13px;box-shadow:0 4px 12px rgba(2,132,199,0.25);">' + c.btn2 + '</a>';
+    if (bar.getAttribute("data-lg") !== lg) {
+      bar.setAttribute("data-lg", lg);
+      bar.innerHTML = nextHtml;
+    }
+  }
+  setInterval(syncFormsGuideLinks, 500);
+  document.addEventListener("DOMContentLoaded", syncFormsGuideLinks);
+})();
+/* === GAT_APP_TO_FORMS_24BRANCHES_LINK_V1 END === */
 

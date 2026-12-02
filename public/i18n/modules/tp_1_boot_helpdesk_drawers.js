@@ -4080,3 +4080,163 @@ try {
   console.error('[GAT Block 16 Runtime Boundary Caught Error]:', _gatBlkErr_16);
 }
 
+/* === GAT_BFCACHE_BACK_BUTTON_LANG_SYNC_V1 START === */
+(function initGatBackButtonLangSyncV2() {
+  var VALID_L = { en: 1, he: 1, fr: 1, es: 1, de: 1, ru: 1 };
+
+  function extractLangFromValOrUrl(val) {
+    var s = String(val || "").trim();
+    if (!s) return "";
+    var low = s.toLowerCase();
+    if (VALID_L[low]) return low;
+    var qm = low.match(/[?&]lang=(en|he|fr|es|de|ru)\b/);
+    if (qm) return qm[1];
+    try {
+      var u = new URL(s, window.location.origin);
+      var pm = u.pathname.match(/^\/(he|fr|es|de|ru)(?:\/|$)/i);
+      return pm ? pm[1].toLowerCase() : "en";
+    } catch (e) {
+      var pm2 = low.match(/(?:^|\b)\/(he|fr|es|de|ru)(?:\/|$)/);
+      return pm2 ? pm2[1] : "";
+    }
+  }
+
+  function recordExplicitLang(rawVal) {
+    var lg = extractLangFromValOrUrl(rawVal);
+    if (!VALID_L[lg]) return "";
+    try {
+      sessionStorage.setItem("gat_explicit_lang", lg);
+      localStorage.setItem("gat_lang", lg);
+      localStorage.setItem("gat_active_lang", lg);
+      window.currentLang = lg;
+      window.__gatActiveLang = lg;
+    } catch (e) {}
+    return lg;
+  }
+
+  (function syncFromCurrentUrlOnLoad() {
+    var path = window.location.pathname || "/";
+    var pm = path.match(/^\/(he|fr|es|de|ru)(?:\/|$)/i);
+    if (pm) {
+      recordExplicitLang(pm[1].toLowerCase());
+    }
+  })();
+
+  document.addEventListener("change", function(e) {
+    var t = e && e.target;
+    if (!t || t.tagName !== "SELECT") return;
+    var val = String(t.value || "");
+    var isLangSel = (
+      t.id === "globe-lang-sel" ||
+      t.id === "modal-globe-sel" ||
+      t.classList.contains("lang-sel") ||
+      /^\/|https?:\/\//i.test(val) ||
+      VALID_L[val.toLowerCase()]
+    );
+    if (!isLangSel) return;
+    var lg = recordExplicitLang(val);
+    if (lg && (/^\/|https?:\/\//i.test(val)) && window.location.pathname.indexOf("/app") !== 0) {
+      e.stopImmediatePropagation();
+      window.location.replace(val);
+    }
+  }, true);
+
+  document.addEventListener("click", function(e) {
+    var el = e && e.target && e.target.closest && e.target.closest(
+      "[data-lang], [onclick*='selectLang'], [onclick*='setLanguage'], [onclick*='setAppLang'], a[hreflang]"
+    );
+    if (!el) return;
+    var raw = el.getAttribute("data-lang") || el.getAttribute("hreflang") || el.getAttribute("href") || "";
+    if (!raw) {
+      var oc = el.getAttribute("onclick") || "";
+      var m = oc.match(/(?:selectLang|setLanguage|setAppLang)\s*\(\s*['"]([a-z]{2})['"]/i);
+      if (m) raw = m[1];
+    }
+    if (raw) recordExplicitLang(raw);
+  }, true);
+
+  function resolveAlternateUrlForLang(targetLg) {
+    var alt = document.querySelector('link[rel="alternate"][hreflang="' + targetLg + '"]');
+    if (alt && alt.getAttribute("href")) {
+      try {
+        var u = new URL(alt.getAttribute("href"), window.location.origin);
+        return u.pathname + window.location.search + window.location.hash;
+      } catch (e) {}
+    }
+    var p = (window.location.pathname || "/").replace(/^\/(he|fr|es|de|ru)(?=\/|$)/i, "") || "/";
+    if (["/", "/forms/", "/pricing/", "/concierge-booking/"].indexOf(p) !== -1) {
+      var pre = (targetLg === "en") ? "" : ("/" + targetLg);
+      return (pre + p) + window.location.search + window.location.hash;
+    }
+    return "";
+  }
+
+  function enforceSavedLangOnBackOrRestore() {
+    try {
+      var explicitLg = (sessionStorage.getItem("gat_explicit_lang") || "").toLowerCase().slice(0, 2);
+      var storedLg = (localStorage.getItem("gat_lang") || "").toLowerCase().slice(0, 2);
+      var targetLg = VALID_L[explicitLg] ? explicitLg : (VALID_L[storedLg] ? storedLg : "");
+      if (!targetLg) return;
+
+      var path = window.location.pathname || "/";
+      var pm = path.match(/^\/(he|fr|es|de|ru)(?:\/|$)/i);
+      var pageUrlLg = pm ? pm[1].toLowerCase() : "en";
+      var htmlLg = (document.documentElement.getAttribute("lang") || pageUrlLg).toLowerCase().slice(0, 2);
+
+      if (path.indexOf("/app") !== 0 && htmlLg !== targetLg) {
+        var dest = resolveAlternateUrlForLang(targetLg);
+        if (dest && dest.split("?")[0].split("#")[0] !== path) {
+          window.location.replace(dest);
+          return;
+        }
+      }
+
+      window.currentLang = targetLg;
+      window.__gatActiveLang = targetLg;
+      if (typeof window.selectLang === "function") {
+        try { window.selectLang(targetLg); } catch (e) {}
+      } else if (typeof window.setAppLang === "function") {
+        try { window.setAppLang(targetLg); } catch (e) {}
+      }
+      if (typeof window.refreshGatTabFaqs === "function") {
+        try { window.refreshGatTabFaqs(targetLg); } catch (e) {}
+      }
+    } catch (err) {}
+  }
+
+  window.addEventListener("pageshow", function() {
+    enforceSavedLangOnBackOrRestore();
+    setTimeout(enforceSavedLangOnBackOrRestore, 80);
+  });
+  window.addEventListener("popstate", enforceSavedLangOnBackOrRestore);
+  if (sessionStorage.getItem("gat_explicit_lang")) {
+    enforceSavedLangOnBackOrRestore();
+  }
+})();
+/* === GAT_BFCACHE_BACK_BUTTON_LANG_SYNC_V1 END === */
+
+
+// === GAT_TP1_PRIV_BD_UPGRADE_START ===
+try {
+  var _PW_I18N = {"en": {"q1_title": "🕍 Conversion — Private Orthodox Beit Din (⚠️ Read Aliyah & Rabbanut Warning!)", "q1_sub": "Gush Etzion, Bnei Brak, Chabad, Giyur KeHalacha — NO immediate Aliyah; blocks Rabbanut marriage & future children's status without State Rabbanut conversion", "warn_badge": "🚨 CRITICAL WARNING • READ BEFORE CHOOSING A PRIVATE BEIT DIN", "warn_title": "🛑 The Brick-Wall Reality: Private Beit Din (Gush Etzion / Bnei Brak) = Zero Immediate Aliyah, Years of Limbo & Future Children's Marriage Block", "warn_body": "1. Give Up the Dream of Immediate Aliyah (You Hit a Brick Wall for Years): If you walk into Misrad HaPanim with a Private Beit Din certificate expecting immediate Aliyah, that dream hits a concrete wall. Clerks lock private conversion files into 'Tik Birur' inquiry limbo for 2 to 5+ years—meaning no immediate Aliyah status, no Teudat Zehut, no Sal Klita, and massive financial, time, and relationship damage.\n2. It Comes Back to Bite You AND Your Future Children: Misrad HaPanim and the State Rabbanut operate as a single gatekeeper. Even if you have an Israeli partner, the Chief Rabbinate 100% rejects private conversions for marriage registration in Israel and blocks your future children's Jewish marriage status later in life until you go through the State Rabbanut anyway.\n3. Thinking of Converting? Do NOT Waste a Second on a Private Beit Din (Why State Rabbanut in Israel Beats Chutz La'Aretz): There is no shortcut around the State Rabbanut. In Chutz La'Aretz (overseas), synagogues and rabbis mess people around for years before they even give up the support letters for a non-Jew to qualify for a Rabbanut conversion (plus a 9–12 month post-mikvah wait). In Israel there are hoops, but doing the State Rabbanut conversion ONCE in Israel is far faster and permanently settles your Aliyah, marriage, and children's status.", "silver_badge": "🌤️ THE SILVER LINING • ALREADY CONVERTED PRIVATELY? (~9-MONTH RABBANUT FAST-TRACK)", "silver_title": "✨ Already Converted Privately? How We Fast-Tracked State Rabbanut Conversion #2 in 9 Months (And Why the 3-Hour Screening Rabbi Is the Real Test)", "silver_body": "If you already completed a Private Beit Din conversion, don't despair—here is the silver lining:\n• You Aren't Starting From Zero: You've already converted, you know what to expect, you're Jewish, and you've been living a Jewish life. Often the State Rabbanut streamlines the process if they see you are serious based on their screening questions—which is exactly what our 700 Beit Din questions prep you for.\n• Our Real Experience (Effortless Final Beit Din vs. Two Rough 3-Hour Screening Rabbi Sessions): For us, the final 3-judge Beit Din was easy—they didn't even ask Rachel one question (I actually made them ask her one because it didn't feel right after how hard she prepared!). However, the screening process before the Beit Din with the one screening rabbi was rough: we went 2 times and spent 3 hours each time (6 hours total) getting grilled on Brachot, Kashrut, Shabbat, and everything—right down to: \"What songs do you sing at Beit Knesset on Friday night? Sing some for me right now.\" Rough—but we got it all done in 9 months, fast-tracked!\n• What You Must Have (Whether Conversion #1 or Conversion #2): You need a recognized Rav Melaveh (Sponsoring Rabbi), you need to bone up on the 700 screening & Beit Din questions and answers, and you need to know your Friday-night Shabbat songs, prayers, and Brachot.", "btn_guide": "📖 Open Full In-Depth Guide Page: All Private Beit Din Scenarios, Real-World Traps & 9-Month Fast-Track →", "btn_switch_state": "🏛️ Switch to State Rabbanut Track Instead (Recommended — Do It Once, The Right Way) →", "btn_continue_priv": "🕍 I Already Converted Privately (or Understand the Risks) — Continue to Question 2 →", "btn_bd700": "🕍 Drill 700 Screening Rabbi & Beit Din Q&As →", "btn_songs": "🎵 Practice 56 Friday-Night Songs & Brachot →", "btn_rabbi": "👨‍⚖️ Get Vetted Rav Melaveh Placement →", "table_status": "🚨 NO Immediate Aliyah at Local Branches (2–5+ Year 'Tik Birur' Freeze despite District Court rulings) & ❌ 100% Blocked by Chief Rabbinate for Marriage & Future Children's Status until you complete State Rabbanut Conversion/Validation."}, "he": {"q1_title": "🕍 גיור בבית דין אורתודוקסי פרטי (⚠️ קראו אזהרת עלייה ורבנות!)", "q1_sub": "גוש עציון, בני ברק, חב״ד, גיור כהלכה — אין עלייה מיידית; חוסם נישואין ברבנות ומעמד ילדים עתידיים ללא גיור ממלכתי", "warn_badge": "🚨 אזהרה קריטית • חובה לקרוא לפני בחירה בבית דין פרטי", "warn_title": "🛑 מציאות הקיר האטום: בית דין פרטי (גוש עציון / בני ברק) = אפס עלייה מיידית, שנים של הקפאה וחסימת נישואין לילדיכם", "warn_body": "1. תשכחו מחלום העלייה המיידית (נתקלים בקיר בטון לשנים): מי שמגיע למשרד הפנים עם תעודת גיור פרטית בציפייה לעלייה מיידית חוטף מכה קשה. הפקידים נועלים את התיק ב״תיק בירור״ ל-2 עד 5+ שנים — ללא מעמד עולה, ללא תעודת זהות, ללא סל קליטה, ותוך אובדן עצום של זמן, כסף ושחיקה זוגית.\n2. זה חוזר לפגוע בכם ובילדים העתידיים שלכם: משרד הפנים והרבנות פועלים כשומר סף אחד. גם אם יש לכם בן/בת זוג ישראלי/ת, הרבנות הראשית מסרבת ב-100% לרשום נישואין של מתגיירי בתי דין פרטיים וחוסמת בעתיד את רישום הנישואין של ילדיכם — עד שתעברו גיור ממלכתי ברבנות ממילא.\n3. חושבים להתגייר? אל תבזבזו שנייה על בית דין פרטי (מדוע גיור ממלכתי בישראל עדיף על חו״ל): אין קיצורי דרך עוקפי רבנות. בחו״ל בתי כנסת ורבנים מורחים מועמדים במשך שנים לפני שהם בכלל נותנים מכתבי תמיכה והמלצה לגיור מוכר. בישראל יש בירוקרטיה, אבל לעשות גיור ממלכתי דרך הרבנות בישראל פעם אחת ולתמיד זה מהיר בהרבה ופותר הכל לצמיתות.", "silver_badge": "🌤️ נקודת האור • כבר התגיירתם בפרטי? (מסלול מהיר של כ-9 חודשים ברבנות)", "silver_title": "✨ כבר עברתם גיור פרטי? כך סגרנו גיור שני מזורז ברבנות תוך 9 חודשים (ולמה שני מפגשי הסינון של 3 שעות הם המבחן האמיתי)", "silver_body": "אם כבר התגיירתם בבית דין פרטי, הנה נקודת האור:\n• אתם לא מתחילים מאפס: כבר התגיירתם, אתם יודעים למה לצפות, אתם יהודים וחיים אורח חיים יהודי. לעיתים קרובות הרבנות מקצרת ומזרזת את התהליך כשהם רואים שאתם רציניים על סמך שאלות הסינון — וזה בדיוק מה ש-700 שאלות בית הדין שלנו מכינות אתכם אליו.\n• הניסיון האישי שלנו (בית דין סופי קל מול 2 ראיונות סינון קשים של 3 שעות כל אחד): אצלנו בית הדין הסופי היה קל — הדיינים אפילו לא שאלו את רחל שאלה אחת (אני הכרחתי אותם לשאול אותה שאלה אחת כי זה לא הרגיש נכון אחרי כל ההכנה הקשה שלה!). לעומת זאת, תהליך הסינון לפני בית הדין עם הרב המסנן היה קשוח: באנו פעמיים וישבנו 3 שעות בכל פעם (6 שעות סה״כ!) עם אינספור שאלות על ברכות, כשרות, שבת והכל — כולל: ״אילו שירים אתם שרים בבית הכנסת בליל שבת? תשירו לי עכשיו״. קשוח — אבל סיימנו הכל תוך 9 חודשים במסלול מזורז!\n• מה חייבים (בין אם זה גיור ראשון או שני ברבנות): רב מלווה מוכר, שליטה מלאה ב-700 שאלות ותשובות הסינון ובית הדין, ושליטה ב-56 שירי ליל שבת, תפילות וברכות.", "btn_guide": "📖 פתחו את עמוד המדריך המלא: כל התרחישים, המלכודות והמסלול המהיר (9 חודשים) ברבנות ←", "btn_switch_state": "🏛️ עבור למסלול גיור ממלכתי ברבנות (מומלץ — לעשות זאת נכון פעם אחת) ←", "btn_continue_priv": "🕍 כבר התגיירתי בפרטי (או שאני מבין/ה את הסיכון) — המשך לשאלה 2 ←", "btn_bd700": "🕍 תרגול 700 שאלות הרב המסנן ובית הדין ←", "btn_songs": "🎵 תרגול 56 שירי ליל שבת, תפילות וברכות ←", "btn_rabbi": "👨‍⚖️ שיבוץ רב מלווה מוכר לרבנות ←", "table_status": "🚨 אין עלייה מיידית בלשכות (הקפאה של 2–5+ שנים ב׳תיק בירור׳ למרות פסיקות מחוזי) ו-❌ חסימה מוחלטת ברבנות הראשית לנישואין ולמעמד הילדים עד להשלמת גיור/אימות ממלכתי."}, "fr": {"q1_title": "🕍 Conversion — Beit Din Orthodoxe Privé (⚠️ Avertissement Aliyah & Rabbinat !)", "q1_sub": "Goush Etzion, Bnei Brak, Habad — ZÉRO Aliyah immédiate ; bloque mariage au Rabbinat & statut des futurs enfants sans conversion d'État", "warn_badge": "🚨 AVERTISSEMENT CRITIQUE • À LIRE AVANT DE CHOISIR UN BEIT DIN PRIVÉ", "warn_title": "🛑 La Réalité du Mur : Beit Din Privé (Goush Etzion / Bnei Brak) = Zéro Aliyah Immédiate & Blocage pour Vos Futurs Enfants", "warn_body": "1. Oubliez le rêve d'une Aliyah immédiate : Se présenter au Misrad HaPanim avec un certificat de Beit Din privé bloque votre dossier en 'Tik Birur' pendant 2 à 5+ ans — sans Teoudat Zehout, sans Sal Klita, avec une perte énorme de temps, d'argent et une pression terrible sur votre couple.\n2. Cela se retourne contre vous ET vos futurs enfants : Le Grand Rabbinat refuse à 100 % les conversions privées pour le mariage en Israël et bloque le statut de mariage juif de vos futurs enfants tant que vous n'avez pas refait/validé la conversion par le Rabbinat d'État.\n3. Vous envisagez de vous convertir ? Ne perdez pas une seconde en Beit Din privé : À l'étranger (Houtz La'Aretz), les synagogues et rabbins font traîner les candidats pendant des années avant même de donner les lettres de soutien. En Israël il y a des démarches, mais faire la conversion du Rabbinat d'État UNE SEULE FOIS en Israël est beaucoup plus rapide et définitif.", "silver_badge": "🌤️ LA BONNE NOUVELLE • DÉJÀ CONVERTI(E) AU PRIVÉ ? (VOIE RAPIDE ~9 MOIS)", "silver_title": "✨ Déjà Converti(e) en Privé ? Comment Nous Avons Bouclé le Rabbinat d'État en 9 Mois (Et Pourquoi les 2 Entretiens de 3h Sont le Vrai Test)", "silver_body": "Si vous avez déjà fait une conversion privée, voici le point positif :\n• Vous ne repartez pas de zéro : Vous êtes déjà converti(e), vous êtes juif(ve) et vivez une vie juive. Quand le Rabbinat voit que vous êtes sérieux lors des questions de présélection, le processus est souvent accéléré en ~9 mois.\n• Notre expérience vécue (Beit Din final facile vs deux entretiens de filtrage rudes de 3h chacun) : Pour nous, le Beit Din final fut facile — les juges n'ont même pas posé une seule question à Rachel (j'ai dû insister pour qu'ils lui en posent une tant elle avait travaillé !). En revanche, le filtrage avec le rabbin examinateur fut rude : 2 séances de 3 heures chacune (6h au total) de questions intenses sur les Brakhot, la Cacherout, Chabbat, et : « Quels chants chantez-vous à la synagogue le vendredi soir ? Chantez-m'en maintenant. » Rude — mais bouclé en 9 mois !\n• Ce qu'il vous faut (1re ou 2e conversion) : Un Rav Melaveh reconnu, maîtriser les 700 questions de filtrage/Beit Din et connaître les 56 chants de Chabbat & Brakhot.", "btn_guide": "📖 Ouvrir la Page Guide Complète : Tous les Scénarios Beit Din Privé & Voie Rapide de 9 Mois →", "btn_switch_state": "🏛️ Passer à la Voie du Rabbinat d'État (Recommandé — Le Faire Bien Une Seule Fois) →", "btn_continue_priv": "🕍 Déjà Converti(e) au Privé (ou Conscient(e) des Risques) — Continuer vers la Question 2 →", "btn_bd700": "🕍 S'entraîner aux 700 Questions de Filtrage & Beit Din →", "btn_songs": "🎵 Pratiquer les 56 Chants du Vendredi Soir & Brakhot →", "btn_rabbi": "👨‍⚖️ Obtenir un Rav Melaveh Reconnu →", "table_status": "🚨 ZÉRO Aliyah immédiate au guichet (gel de 2 à 5+ ans en 'Tik Birur') & ❌ Bloqué à 100 % par le Grand Rabbinat pour le mariage et le statut des futurs enfants sans validation d'État."}, "es": {"q1_title": "🕍 Conversión — Beit Din Ortodoxo Privado (⚠️ ¡Leer Advertencia Aliyá y Rabinato!)", "q1_sub": "Gush Etzion, Bnei Brak, Jabad — SIN Aliyá inmediata; bloquea boda en el Rabinato y estatus de futuros hijos sin conversión estatal", "warn_badge": "🚨 ADVERTENCIA CRÍTICA • LEER ANTES DE ELEGIR UN BEIT DIN PRIVADO", "warn_title": "🛑 La Realidad del Muro: Beit Din Privado (Gush Etzion / Bnei Brak) = Cero Aliyá Inmediata y Bloqueo para Tus Futuros Hijos", "warn_body": "1. Olvida el sueño de una Aliyá inmediata: Ir a Misrad HaPanim con un certificado de Beit Din privado esperando Aliyá inmediata es chocar contra un muro. Tu expediente queda congelado en 'Tik Birur' por 2 a 5+ años sin Teudat Zehut ni Sal Klita, destruyendo tu tiempo, dinero y relación.\n2. Te golpea a ti Y a tus futuros hijos: Incluso con pareja israelí, el Gran Rabinato rechaza al 100% las conversiones privadas para casarse en Israel y bloquea el estatus matrimonial judío de tus futuros hijos hasta que hagas la conversión del Rabinato Estatal de todos modos.\n3. ¿Pensando en convertirte? No pierdas ni un segundo en un Beit Din privado: En el extranjero (Jutz La'Aretz) las sinagogas y rabinos dan vueltas durante años antes de soltar las cartas de apoyo. En Israel hay trámites, pero hacer el Rabinato Estatal UNA SOLA VEZ en Israel es mucho más rápido y definitivo.", "silver_badge": "🌤️ EL LADO POSITIVO • ¿YA TE CONVERTISTE EN PRIVADO? (VÍA RÁPIDA ~9 MESES)", "silver_title": "✨ ¿Ya Hiciste Conversión Privada? Cómo Completamos el Rabinato Estatal en 9 Meses (Y Por Qué las 2 Entrevistas Filtro de 3 Horas Son la Verdadera Prueba)", "silver_body": "Si ya te convertiste en un Beit Din privado, aquí está el lado positivo:\n• No empiezas de cero: Ya te convertiste, sabes qué esperar, eres judío/a y vives una vida judía. Cuando el Rabinato ve que vas en serio en las preguntas de filtro, suele agilizar el proceso en ~9 meses.\n• Nuestra experiencia real (Beit Din final fácil vs. dos duras entrevistas filtro de 3 horas): Para nosotros, el Beit Din final fue fácil — ni siquiera le hicieron una pregunta a Rachel (¡yo hice que le preguntaran una porque no parecía justo después de tanto estudio!). Pero el filtro previo con el rabino evaluador fue duro: fuimos 2 veces durante 3 horas cada vez (6 horas en total) con preguntas intensas sobre Brajot, Kashrut, Shabat y: «¿Qué canciones cantan en la sinagoga el viernes por la noche? Cántenme algunas ahora». Duro, ¡pero lo logramos todo en 9 meses!\n• Lo que necesitas (sea tu 1ª o 2ª conversión): Un Rav Melaveh reconocido, dominar las 700 preguntas de filtro/Beit Din y saber las 56 canciones de Shabat y Brajot.", "btn_guide": "📖 Abrir la Página Guía Completa: Todos los Escenarios del Beit Din Privado y Vía Rápida de 9 Meses →", "btn_switch_state": "🏛️ Cambiar a la Vía del Rabinato Estatal (Recomendado — Hacerlo Bien Una Sola Vez) →", "btn_continue_priv": "🕍 Ya Me Convertí en Privado (o Entiendo los Riesgos) — Continuar a la Pregunta 2 →", "btn_bd700": "🕍 Practicar las 700 Preguntas de Filtro y Beit Din →", "btn_songs": "🎵 Practicar los 56 Cantos de Shabat y Brajot →", "btn_rabbi": "👨‍⚖️ Conseguir un Rav Melaveh Reconocido →", "table_status": "🚨 SIN Aliyá inmediata en ventanilla (congelación de 2 a 5+ años en 'Tik Birur') y ❌ 100% Bloqueado por el Gran Rabinato para matrimonio y futuros hijos sin conversión estatal."}, "de": {"q1_title": "🕍 Konversion — Privates Orthodoxes Beit Din (⚠️ Alija- & Rabbinats-Warnung!)", "q1_sub": "Gush Etzion, Bnei Brak, Chabad — KEINE sofortige Alija; blockiert Rabbinats-Heirat & Kinderstatus ohne Staats-Giur", "warn_badge": "🚨 KRITISCHE WARNUNG • VOR DER WAHL EINES PRIVATEN BEIT DIN LESEN", "warn_title": "🛑 Die harte Realität: Privates Beit Din (Gush Etzion / Bnei Brak) = Keine sofortige Alija & Blockade für zukünftige Kinder", "warn_body": "1. Verabschieden Sie sich vom Traum der sofortigen Alija: Wer mit einem privaten Giur-Zertifikat zum Misrad HaPanim geht, prallt gegen eine Mauer. Die Akte wird für 2 bis 5+ Jahre im 'Tik Birur' eingefroren — ohne Teudat Zehut, ohne Sal Klita, mit enormem Zeit-, Geld- und Beziehungsverlust.\n2. Es trifft Sie UND Ihre zukünftigen Kinder: Selbst mit israelischem Partner lehnt das Oberrabbinat private Konversionen für Hochzeiten in Israel zu 100 % ab und blockiert die Heiratsregistrierung Ihrer zukünftigen Kinder, bis Sie den staatlichen Rabbinats-Giur ohnehin nachholen.\n3. Sie denken über Giur nach? Verschwenden Sie keine Sekunde an ein privates Beit Din: Im Ausland (Chutz La'Aretz) halten Gemeinden und Rabbiner Kandidaten jahrelang hin, bevor sie Empfehlungsschreiben ausstellen. In Israel gibt es Hürden, aber den staatlichen Rabbinats-Giur EINMAL in Israel zu machen, ist viel schneller und endgültig.", "silver_badge": "🌤️ DER LICHTBLICK • BEREITS PRIVAT KONVERTIERT? (~9-MONATE-FAST-TRACK)", "silver_title": "✨ Bereits privat konvertiert? Wie wir den Staatsrabbinats-Giur #2 in 9 Monaten geschafft haben (Und warum die zwei 3-Stunden-Screenings der echte Test sind)", "silver_body": "Wenn Sie bereits privat konvertiert sind, ist hier der Lichtblick:\n• Sie fangen nicht bei Null an: Sie sind bereits konvertiert, wissen was Sie erwartet, sind jüdisch und leben jüdisch. Wenn das Staatsrabbinat in den Screening-Fragen Ihren Ernst sieht, wird der Prozess oft auf ~9 Monate verkürzt.\n• Unsere echte Erfahrung (Leichtes finales Beit Din vs. zwei harte 3-stündige Screening-Termine): Für uns war das finale Beit Din leicht — sie stellten Rachel nicht einmal eine einzige Frage (ich bestand darauf, dass sie ihr eine stellen, weil sie sich so intensiv vorbereitet hatte!). Hart war jedoch das Screening beim prüfenden Rabbiner: Wir waren 2-mal je 3 Stunden dort (6 Stunden gesamt!) mit tiefgehenden Fragen zu Brachot, Kaschrut, Schabbat und: ‚Welche Lieder singt ihr am Freitagabend in der Synagoge? Singt mir jetzt welche vor.‘ Hart — aber in 9 Monaten komplett erledigt!\n• Was Sie brauchen (ob 1. oder 2. Giur): Einen anerkannten Rav Melaveh, Training der 700 Screening-/Beit-Din-Fragen und die 56 Schabbat-Lieder & Brachot.", "btn_guide": "📖 Vollständige Leitfaden-Seite öffnen: Alle Privat-Beit-Din-Szenarien & 9-Monate-Fast-Track →", "btn_switch_state": "🏛️ Zum Staatlichen Rabbinats-Track wechseln (Empfohlen — Einmal richtig machen) →", "btn_continue_priv": "🕍 Bereits privat konvertiert (oder Risiken verstanden) — Weiter zu Frage 2 →", "btn_bd700": "🕍 700 Screening- & Beit-Din-Fragen trainieren →", "btn_songs": "🎵 56 Freitagabend-Lieder & Brachot üben →", "btn_rabbi": "👨‍⚖️ Anerkannten Rav Melaveh anfragen →", "table_status": "🚨 KEINE sofortige Alija am Schalter (2–5+ Jahre 'Tik Birur'-Blockade) & ❌ 100 % vom Oberrabbinat für Heirat und zukünftige Kinder blockiert ohne staatlichen Rabbinats-Giur."}, "ru": {"q1_title": "🕍 Гиюр — Частный ортодоксальный Бейт-Дин (⚠️ Важное предупреждение об Алие и Раввинате!)", "q1_sub": "Гуш-Эцион, Бней-Брак, Хабад — НЕТ мгновенной Алии; блокирует брак в Раввинате и статус будущих детей без гос. гиюра", "warn_badge": "🚨 КРИТИЧЕСКОЕ ПРЕДУПРЕЖДЕНИЕ • ПРОЧТИТЕ ПЕРЕД ВЫБОРОМ ЧАСТНОГО БЕЙТ-ДИНА", "warn_title": "🛑 Жесткая реальность: Частный Бейт-Дин (Гуш-Эцион / Бней-Брак) = Ноль мгновенной Алии и проблемы для будущих детей", "warn_body": "1. Забудьте о мечте про мгновенную Алию (бетонная стена на годы): Придя в МВД (Мисрад а-Пним) с сертификатом частного Бейт-Дина в ожидании быстрой Алии, вы упретесь в стену. Дело замораживают в «Тик Бирур» на 2–5+ лет — без Теудат-Зеута и Саль Клиты, с огромной потерей времени, денег и ударом по отношениям.\n2. Это ударит по вам И вашим будущим детям: Даже если у вас есть партнер-израильтянин, Главный раввинат на 100% отвергает частные гиюры для брака в Израиле и блокирует брачный статус ваших будущих детей, пока вы все равно не пройдете государственный гиюр.\n3. Думаете о гиюре? Не тратьте ни секунды на частный Бейт-Дин (почему гос. Раввинат в Израиле быстрее, чем в Хуц ла-Арец): В диаспоре синагоги и раввины годами морочат голову, прежде чем даже дать письма поддержки для допуска к гиюру. В Израиле есть свои круги бюрократии, но пройти гос. гиюр в Раввинате ОДИН РАЗ в Израиле намного быстрее и решает всё навсегда.", "silver_badge": "🌤️ ХОРОШАЯ НОВОСТЬ • УЖЕ ПРОШЛИ ЧАСТНЫЙ ГИЮР? (УСКОРЕННЫЙ ПУТЬ ~9 МЕСЯЦЕВ)", "silver_title": "✨ Уже прошли частный гиюр? Как мы прошли гос. гиюр #2 в Раввинате за 9 месяцев (и почему два 3-часовых отборочных интервью — главный экзамен)", "silver_body": "Если вы уже прошли частный Бейт-Дин, вот хорошая новость:\n• Вы не начинаете с нуля: Вы уже прошли гиюр, знаете чего ожидать, вы еврей/еврейка и живете еврейской жизнью. Часто в Раввинате ускоряют процесс, когда видят вашу серьезность на отборочных вопросах — именно к ним вас готовят наши 700 вопросов Бейт-Дина.\n• Наш личный опыт (Легкий финальный Бейт-Дин против двух жестких 3-часовых интервью с проверяющим раввином): Для нас финальный Бейт-Дин был легким — Рахель даже не задали ни одного вопроса (я сам настоял, чтобы ей задали хотя бы один вопрос, потому что она так много готовилась!). Зато отборочный процесс до Бейт-Дина у проверяющего раввина был реально жестким: мы ходили 2 раза по 3 часа каждый раз (6 часов всего!) — сотни вопросов по брахот, кашруту, Шаббату и просьба: «Какие песни вы поете в синагоге в пятницу вечером? Спойте мне прямо сейчас». Жестко — но мы уложились за 9 месяцев по ускоренному пути!\n• Что необходимо (будь то 1-й или 2-й гиюр в Раввинате): Признанный Рав Мелаве, подготовка по 700 вопросам и знание 56 субботних песен и брахот.", "btn_guide": "📖 Открыть полную страницу-гид: Все сценарии частного Бейт-Дина и быстрый путь за 9 месяцев →", "btn_switch_state": "🏛️ Переключиться на государственный гиюр Раввината (Рекомендуется — сделать один раз правильно) →", "btn_continue_priv": "🕍 Я уже прошел(ла) частный гиюр (или понимаю риски) — Перейти к Вопросу 2 →", "btn_bd700": "🕍 Тренировать 700 вопросов раввина и Бейт-Дина →", "btn_songs": "🎵 Учить 56 песен Шаббата и брахот →", "btn_rabbi": "👨‍⚖️ Подобрать признанного Рава Мелаве →", "table_status": "🚨 НЕТ мгновенной Алии в отделениях МВД (заморозка на 2–5+ лет в «Тик Бирур») и ❌ 100% блокировка брака и статуса будущих детей в Главном раввинате без гос. гиюра."}};
+  var _PW_URLS = {"en": "/gush-etzion-private-conversion-aliyah/", "he": "/he/giyur-prati-gush-etzion-bnei-brak-rabbanut-aliyah/", "fr": "/fr/conversion-privee-gush-etzion-bnei-brak-aliyah-rabbinat/", "es": "/es/conversion-privada-gush-etzion-bnei-brak-aliya-rabinato/", "de": "/de/privater-giur-gush-etzion-bnei-brak-alija-rabbinat/", "ru": "/ru/chastnyj-giyur-gush-ecion-bnej-brak-repatriaciya-ravvinat/"};
+  if (window.GAT_6LANG_PACK) {
+    Object.keys(window.GAT_6LANG_PACK).forEach(function(lg) {
+      var pk = window.GAT_6LANG_PACK[lg];
+      var pw = _PW_I18N[lg] || _PW_I18N.en;
+      var pUrl = _PW_URLS[lg] || _PW_URLS.en;
+      if (pk && pk.res && pk.res.priv_bd) {
+        pk.res.priv_bd[0] = pw.warn_badge;
+        pk.res.priv_bd[1] = pw.warn_title;
+        pk.res.priv_bd[2] = pw.warn_body + '\n\n' + pw.silver_title + '\n' + pw.silver_body;
+        pk.res.priv_bd[3] = [
+          [pw.btn_guide, pUrl],
+          [pw.btn_bd700, '/app/?module=beit-din-150&lang=' + lg],
+          [pw.btn_songs, '/app/?module=songs-prayers&lang=' + lg],
+          [pw.btn_rabbi, '/concierge-booking/?sku=concierge_rabbi_349&lang=' + lg]
+        ];
+      }
+    });
+  }
+} catch (e) {}
+// === GAT_TP1_PRIV_BD_UPGRADE_END ===

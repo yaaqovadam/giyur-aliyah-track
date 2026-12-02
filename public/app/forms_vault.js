@@ -5097,3 +5097,411 @@
   document.addEventListener("input", scrubReligionInputsAndDrafts, true);
   document.addEventListener("click", function() { setTimeout(scrubReligionInputsAndDrafts, 80); }, true);
 })();
+
+/* === GAT_FORMS_PAYWALL_GATE_V1 START === */
+window.showGatFormsPaywallModal = function(reasonKey) {
+  var nowTs = Date.now();
+  var bootAge = nowTs - (window.__gatAppBootTs || 0);
+  var sinceClick = nowTs - (window.__gatLastUserClickTs || 0);
+  if (bootAge < 2200 && sinceClick > 1200) {
+    if (typeof window.showGatWelcomeDocAutofillModal === "function") window.showGatWelcomeDocAutofillModal(false);
+    return;
+  }
+  var lang = (typeof getActiveFormsLang === "function"
+    ? getActiveFormsLang()
+    : (window.currentLang || localStorage.getItem("gat_lang") || "en")
+  ).toLowerCase().slice(0, 2);
+  var isRtl = (lang === "he");
+  var COPY = {
+    en: {
+      badge: "🔒 PRO STATUTORY HEBREW FORMS ENGINE",
+      title: "Don't Risk a 4-Month Clerk Turn-Away Over a Handwritten Form",
+      sub: "You can explore all 8 form structures and checklists for free. "
+        + "Unlock the Statutory Forms Pass to auto-translate your answers "
+        + "into formal Clerk Hebrew, print offline family worksheets, scan "
+        + "documents, and stamp pixel-accurate official PIBA PDFs.",
+      roiTitle: "⚖️ THE ROI MATH: $89 vs. 15,000₪–35,000₪ Lawyer Retainers",
+      roi1: "❌ <b>Why DIY Packets Get Rejected at the Window:</b> Misrad "
+        + "HaPanim clerks routinely reject forms filled in Latin characters, "
+        + "informal Hebrew, or signed inside a clerk-only box—resetting "
+        + "your 3–6 month wait while 180-day foreign Apostilles expire.",
+      roi2: "✅ <b>What Lawyers Charge vs. What You Pay Today:</b> Israeli "
+        + "immigration lawyers charge <b>15,000₪–35,000₪ ($4,000–$9,500)</b> "
+        + "to prepare these exact same 8 PIBA packets. You get the identical "
+        + "coordinate-stamped Hebrew government PDFs for <b>$89</b>.",
+      b1: "✨ <b>1-Click AI Translation into Formal Clerk Hebrew</b> across "
+        + "all 8 official PIBA packets (Ash/1, Ash/3, Ash/6, Ash/456, "
+        + "MR/14a, MR/14b, Nespach Alef & 11-Page Nativ CV)",
+      b2: "🖨️ <b>Printable Blank Family Worksheets + AI Handwritten Photo "
+        + "Scanner</b> (gather family dates on paper, snap a photo, and "
+        + "auto-fill in Hebrew)",
+      b3: "📸 <b>Smart Document & Clerk Deficiency Sheet Scanner</b> "
+        + "(extracts passports, certificates & Hebrew deficiency slips "
+        + "directly into your form fields)",
+      b4: "📄 <b>Pixel-Accurate Stamped Hebrew PDF + Red-X Signing Shield</b> "
+        + "(marks exact applicant vs. partner vs. clerk/lawyer boxes so you "
+        + "never void your packet)",
+      b5: "🖖 <b>Unlocks 24/7 Spok AI Form & Michtav Hesber Coach</b> "
+        + "(custom Hebrew explanation letters for your branch appointment)",
+      cta89: "⚡ Unlock 90-Day 1-Appointment Pass — $89 →",
+      cta149: "👑 Unlock Lifetime All-Filings & 5-Year A/5 Renewals — $149 (Best ROI) →",
+      close: "Continue Browsing Form Fields Free"
+    },
+    he: {
+      badge: "🔒 מנוע טפסי משרד הפנים והצהרות בעברית תקנית",
+      title: "אל תסתכנו בדחיית תור של 4 חודשים בגלל טופס ידני שגוי",
+      sub: "ניתן לעיין בכל 8 הטפסים והשדות בחינם. פתחו את מנוע הטפסים כדי "
+        + "לתרגם אוטומטית לעברית פקידותית תקנית, להדפיס דפי עבודה למשפחה, "
+        + "לסרוק מסמכים ולהפיק קובצי PDF רשמיים.",
+      roiTitle: "⚖️ חישוב הכדאיות: $89 במקום 15,000₪–35,000₪ שכר טרחת עו״ד",
+      roi1: "❌ <b>למה בקשות ידניות נדחות בדלפק:</b> פקידי אשרות פוסלים על "
+        + "הסף טפסים שמולאו באנגלית, בעברית לא תקנית או עם חתימה במשבצת "
+        + "הפקיד/עו״ד — טעות שמאפסת המתנה של חודשים.",
+      roi2: "✅ <b>כמה גובה עו״ד לעומת המערכת:</b> משרדי עו״ד גובים "
+        + "<b>15,000₪–35,000₪</b> על מילוי אותם 8 טפסים בדיוק. כאן תקבלו "
+        + "את אותם קובצי PDF רשמיים ומוחתמים ב-<b>$89 בלבד</b>.",
+      b1: "✨ <b>תרגום AI בלחיצה לעברית פקידותית רשמית</b> לכל 8 טפסי "
+        + "רשות האוכלוסין (אש/1, אש/3, אש/6, אש/456, מר/14א, מר/14ב, "
+        + "נספח א׳ ושאלון נתיב)",
+      b2: "🖨️ <b>הדפסת דף עבודה ריק למשפחה + סורק כתב-יד חכם</b> "
+        + "(מילוי ידני על נייר, צילום בטלפון והזנה אוטומטית לעברית תקנית)",
+      b3: "📸 <b>סורק מסמכים ודפי דרישת מסמכים</b> (חילוץ אוטומטי "
+        + "מדרכונים, תעודות ודפי פקיד ישירות לשדות הטופס)",
+      b4: "📄 <b>הפקת PDF רשמי מדויק + מדריך חתימות Red-X</b> (סימון "
+        + "מדויק היכן לחתום והיכן אסור לחתום כדי לא לפסול את התיק)",
+      b5: "🖖 <b>פתיחת Spok AI לליווי אישי 24/7 וכתיבת מכתבי הסבר</b> "
+        + "(ניסוח מכתבי הסבר, בקשות אורכה ומענה מלא בצ׳אט)",
+      cta89: "⚡ פתיחת גישה ל-90 יום (הגשה מלאה) — $89 ←",
+      cta149: "👑 גישה לכל החיים ולכל חידושי א/5 השנתיים — $149 (הכי משתלם) ←",
+      close: "המשך עיון חופשי בשדות הטופס"
+    },
+    fr: {
+      badge: "🔒 MOTEUR PRO DES FORMULAIRES HÉBREUX PIBA",
+      title: "Ne Risquez Pas un Refus au Guichet et 4 Mois d'Attente Perdus",
+      sub: "Parcourez gratuitement les 8 formulaires. Débloquez le Pass "
+        + "Formulaires pour traduire vos réponses en hébreu administratif, "
+        + "imprimer vos fiches familiales, scanner vos actes et générer "
+        + "vos PDF officiels.",
+      roiTitle: "⚖️ LE CALCUL ROI : 89 $ au lieu de 15 000₪–35 000₪ d'Avocat",
+      roi1: "❌ <b>Pourquoi les dossiers manuscrits sont refusés :</b> "
+        + "Les agents du Misrad HaPanim rejettent les formulaires remplis "
+        + "en alphabet latin ou signés dans la case réservée au greffier, "
+        + "faisant expirer vos Apostilles de 180 jours.",
+      roi2: "✅ <b>Honoraires d'avocat vs votre investissement :</b> "
+        + "Un avocat facture <b>15 000₪ à 35 000₪ (4 000 $–9 500 $)</b> "
+        + "pour ces 8 mêmes dossiers PIBA. Obtenez vos PDF officiels "
+        + "estampillés en hébreu pour <b>89 $</b>.",
+      b1: "✨ <b>Traduction IA en 1 clic vers l'hébreu administratif</b> "
+        + "sur les 8 dossiers PIBA (Ash/1, Ash/3, Ash/6, Ash/456, MR/14a, "
+        + "MR/14b, Nespach Alef & CV Nativ 11 pages)",
+      b2: "🖨️ <b>Fiche familiale imprimable + Scanner IA manuscrit</b> "
+        + "(remplissez sur papier, prenez une photo et convertissez en hébreu)",
+      b3: "📸 <b>Scanner intelligent de documents & fiches de refus</b> "
+        + "(extrait passeports et actes directement dans le formulaire)",
+      b4: "📄 <b>PDF officiel estampillé en hébreu + Guide Red-X</b> "
+        + "(évite toute signature dans la case du greffier ou de l'avocat)",
+      b5: "🖖 <b>Débloque le coaching Spok IA 24h/24 & Michtav Hesber</b> "
+        + "(lettres explicatives en hébreu juridique sur mesure)",
+      cta89: "⚡ Débloquer le Pass Dossier 90 Jours — 89 $ →",
+      cta149: "👑 Pass À Vie + Renouvellements Annuels A/5 — 149 $ (Meilleur ROI) →",
+      close: "Continuer à parcourir les champs gratuitement"
+    },
+    es: {
+      badge: "🔒 MOTOR PRO DE FORMULARIOS HEBREOS PIBA",
+      title: "No Arriesgues un Rechazo en Ventanilla y 4 Meses Perdidos",
+      sub: "Explora gratis la estructura de los 8 formularios. Desbloquea "
+        + "el Pase de Formularios para autotraducir tus respuestas al "
+        + "hebreo oficial, imprimir borradores, escanear documentos y "
+        + "estampar tus PDF oficiales.",
+      roiTitle: "⚖️ EL CÁLCULO DE ROI: $89 en vez de 15.000₪–35.000₪ en Abogados",
+      roi1: "❌ <b>Por qué rechazan los formularios a mano:</b> "
+        + "Misrad HaPanim rechaza en el acto formularios en letras latinas "
+        + "o firmados en la casilla del funcionario, reiniciando meses de "
+        + "espera mientras vencen tus Apostillas de 180 días.",
+      roi2: "✅ <b>Honorarios de abogados vs. tu inversión hoy:</b> "
+        + "Los abogados cobran <b>15.000₪–35.000₪ ($4.000–$9.500)</b> por "
+        + "estos mismos 8 formularios PIBA. Obtén los mismos PDF oficiales "
+        + "estampados en hebreo por <b>$89</b>.",
+      b1: "✨ <b>Traducción IA en 1 clic al hebreo administrativo</b> "
+        + "para los 8 formularios oficiales (Ash/1, Ash/3, Ash/6, Ash/456, "
+        + "MR/14a, MR/14b, Nespach Alef y CV Nativ)",
+      b2: "🖨️ <b>Hoja familiar imprimible + Escáner IA de manuscritos</b> "
+        + "(llena en papel, toma una foto y convierte al hebreo)",
+      b3: "📸 <b>Escáner inteligente de documentos y requerimientos</b> "
+        + "(extrae pasaportes y actas directamente al formulario)",
+      b4: "📄 <b>PDF oficial estampado en hebreo + Guía de firmas Red-X</b> "
+        + "(indica dónde firmar para no anular tu expediente)",
+      b5: "🖖 <b>Desbloquea a Spok IA 24/7 y redactor de Michtav Hesber</b> "
+        + "(cartas explicativas legales en hebreo a medida)",
+      cta89: "⚡ Desbloquear Pase de Expediente 90 Días — $89 →",
+      cta149: "👑 Pase de por Vida + Renovaciones Anuales A/5 — $149 (Mejor ROI) →",
+      close: "Seguir explorando los campos gratis"
+    },
+    de: {
+      badge: "🔒 PRO-ENGINE FÜR HEBRÄISCHE PIBA-FORMULARE",
+      title: "Riskieren Sie Keine Schalter-Ablehnung & 4 Monate Zeitverlust",
+      sub: "Sehen Sie alle 8 Formulare kostenlos durch. Schalten Sie den "
+        + "Formular-Pass frei, um Ihre Angaben ins Amtshebräische zu "
+        + "übersetzen, Arbeitsblätter zu drucken, Dokumente zu scannen "
+        + "und offizielle PIBA-PDFs zu stempeln.",
+      roiTitle: "⚖️ DIE ROI-RECHNUNG: 89 $ statt 15.000₪–35.000₪ Anwaltshonorar",
+      roi1: "❌ <b>Warum handausgefüllte Anträge am Schalter scheitern:</b> "
+        + "Sachbearbeiter weisen Formulare in lateinischer Schrift oder "
+        + "mit Unterschrift im Beamtenfeld sofort ab — Sie verlieren "
+        + "Monate, während Ihre 180-Tage-Apostillen ablaufen.",
+      roi2: "✅ <b>Anwaltskosten vs. Ihr Einsatz heute:</b> Anwälte "
+        + "berechnen <b>15.000₪–35.000₪ (4.000 $–9.500 $)</b> für genau "
+        + "diese 8 PIBA-Pakete. Sie erhalten dieselben gestempelten "
+        + "Regierungs-PDFs für <b>89 $</b>.",
+      b1: "✨ <b>1-Klick-KI-Übersetzung ins offizielle Amtshebräisch</b> "
+        + "für alle 8 PIBA-Formulare (Ash/1, Ash/3, Ash/6, Ash/456, "
+        + "MR/14a, MR/14b, Nespach Alef & 11-Seiten Nativ-CV)",
+      b2: "🖨️ <b>Druckbares Familien-Arbeitsblatt + KI-Handschriftscanner</b> "
+        + "(auf Papier ausfüllen, abfotografieren und auf Hebräisch übernehmen)",
+      b3: "📸 <b>Smart-Scanner für Urkunden & Mängellisten</b> "
+        + "(liest Pässe und Urkunden direkt in die Formularfelder ein)",
+      b4: "📄 <b>Millimetergenaues hebräisches PDF + Red-X-Signatur-Schutz</b> "
+        + "(schützt vor falschen Unterschriften im Beamten-/Anwaltsfeld)",
+      b5: "🖖 <b>Schaltet Spok KI-Coaching 24/7 & Michtav Hesber frei</b> "
+        + "(maßgeschneiderte hebräische Erklärungsschreiben)",
+      cta89: "⚡ 90-Tage-Formular-Pass freischalten — 89 $ →",
+      cta149: "👑 Lifetime-Pass + Jährliche A/5-Verlängerungen — 149 $ (Bester ROI) →",
+      close: "Formularfelder kostenlos weiter ansehen"
+    },
+    ru: {
+      badge: "🔒 PRO-ГЕНЕРАТОР ОФИЦИАЛЬНЫХ АНКЕТ МВД (PIBA) НА ИВРИТЕ",
+      title: "Не рискуйте отказом в окне МВД и потерей 4 месяцев очереди",
+      sub: "Изучайте поля всех 8 анкет бесплатно. Разблокируйте доступ, "
+        + "чтобы автоматически переводить ответы на официальный иврит МВД, "
+        + "печатать черновики, сканировать документы и скачивать готовые PDF.",
+      roiTitle: "⚖️ РАСЧЁТ ВЫГОДЫ (ROI): $89 вместо 15 000₪–35 000₪ адвокату",
+      roi1: "❌ <b>Почему рукописные анкеты разворачивают в окне МВД:</b> "
+        + "Инспекторы мгновенно отказывают в приёме анкет на латинице или "
+        + "с подписью в графе инспектора/адвоката — вы теряете месяцы, "
+        + "пока сгорает 180-дневный срок ваших апостилей.",
+      roi2: "✅ <b>Гонорары адвокатов против вашей инвестиции:</b> "
+        + "Адвокаты берут <b>15 000₪–35 000₪ ($4 000–$9 500)</b> за "
+        + "заполнение этих же 8 анкет. Вы получаете те же официальные "
+        + "PDF на иврите всего за <b>$89</b>.",
+      b1: "✨ <b>ИИ-перевод в 1 клик на официальный иврит МВД</b> для "
+        + "всех 8 анкет (Аш/1, Аш/3, Аш/6, Аш/456, МР/14а, МР/14б, "
+        + "Неспах Алеф и 11-стр. анкета Натив)",
+      b2: "🖨️ <b>Печать пустого черновика + ИИ-сканер рукописного текста</b> "
+        + "(заполните на бумаге, сфотографируйте и переведите на иврит)",
+      b3: "📸 <b>Умный сканер документов и бланков МВД</b> "
+        + "(авто-заполнение полей по фото паспортов и свидетельств)",
+      b4: "📄 <b>Готовый официальный PDF на иврите + гид Red-X</b> "
+        + "(защита от случайной подписи в графе чиновника или адвоката)",
+      b5: "🖖 <b>Безлимитный ИИ-консультант Spok 24/7 + Михтав Эсбер</b> "
+        + "(официальные объяснительные письма на иврите)",
+      cta89: "⚡ Открыть доступ на 90 дней (1 подача) — $89 →",
+      cta149: "👑 Пожизненный доступ + все 5 продлений А/5 — $149 (Лучший ROI) →",
+      close: "Продолжить бесплатный просмотр полей"
+    }
+  };
+  var t = COPY[lang] || COPY.en;
+  var old = document.getElementById("gat-forms-paywall-modal");
+  if (old) old.remove();
+  var lPrefix = (lang && lang !== "en") ? ("/" + lang) : "";
+  var url89 = lPrefix + "/pricing/?sku=forms_90d_89&lang=" + lang;
+  var url149 = lPrefix + "/pricing/?sku=forms_life_149&lang=" + lang;
+  var modal = document.createElement("div");
+  modal.id = "gat-forms-paywall-modal";
+  modal.setAttribute("dir", isRtl ? "rtl" : "ltr");
+  modal.style.cssText = "position:fixed;inset:0;z-index:2147483646;"
+    + "background:rgba(15,23,42,0.82);backdrop-filter:blur(6px);"
+    + "display:flex;align-items:center;justify-content:center;"
+    + "padding:16px;overflow-y:auto;";
+  modal.innerHTML =
+    '<div style="background:#ffffff;max-width:600px;width:100%;'
+      + 'border-radius:20px;padding:24px;box-shadow:0 25px 60px rgba(0,0,0,0.4);'
+      + 'border:2px solid #0284c7;text-align:' + (isRtl ? 'right' : 'left')
+      + ';font-family:inherit;max-height:92vh;overflow-y:auto;">'
+      + '<div style="display:inline-block;background:#e0f2fe;color:#0369a1;'
+      + 'font-size:11.5px;font-weight:900;padding:5px 11px;border-radius:999px;'
+      + 'margin-bottom:10px;letter-spacing:0.4px;">' + t.badge + '</div>'
+      + '<h3 style="margin:0 0 8px;font-size:20px;font-weight:900;'
+      + 'color:#0f172a;line-height:1.3;">' + t.title + '</h3>'
+      + '<p style="margin:0 0 12px;font-size:13.5px;color:#334155;'
+      + 'line-height:1.5;">' + t.sub + '</p>'
+      + '<div style="background:linear-gradient(135deg,#fffbeb 0%,#fef3c7 100%);'
+      + 'border:1.5px solid #f59e0b;border-radius:14px;padding:13px 15px;'
+      + 'margin-bottom:12px;">'
+        + '<div style="font-size:13px;font-weight:900;color:#92400e;'
+        + 'margin-bottom:6px;">' + t.roiTitle + '</div>'
+        + '<div style="font-size:12.5px;color:#78350f;line-height:1.45;'
+        + 'margin-bottom:6px;">' + t.roi1 + '</div>'
+        + '<div style="font-size:12.5px;color:#78350f;line-height:1.45;">'
+        + t.roi2 + '</div>'
+      + '</div>'
+      + '<div style="background:#f8fafc;border:1px solid #cbd5e1;'
+      + 'border-radius:14px;padding:13px 15px;margin-bottom:14px;'
+      + 'display:flex;flex-direction:column;gap:8px;font-size:12.8px;'
+      + 'color:#1e293b;line-height:1.45;">'
+        + '<div>' + t.b1 + '</div>'
+        + '<div>' + t.b2 + '</div>'
+        + '<div>' + t.b3 + '</div>'
+        + '<div>' + t.b4 + '</div>'
+        + '<div>' + t.b5 + '</div>'
+      + '</div>'
+      + '<div style="display:flex;flex-direction:column;gap:10px;">'
+        + '<a href="' + url149 + '" style="display:block;text-align:center;'
+        + 'background:linear-gradient(135deg,#0284c7,#1d4ed8);color:#fff;'
+        + 'text-decoration:none;padding:14px 16px;border-radius:12px;'
+        + 'font-weight:900;font-size:14.5px;'
+        + 'box-shadow:0 6px 18px rgba(2,132,199,0.3);">' + t.cta149 + '</a>'
+        + '<a href="' + url89 + '" style="display:block;text-align:center;'
+        + 'background:#0f172a;color:#fff;text-decoration:none;'
+        + 'padding:12px 16px;border-radius:12px;font-weight:800;'
+        + 'font-size:13.5px;">' + t.cta89 + '</a>'
+        + '<button type="button" '
+        + 'onclick="document.getElementById(\'gat-forms-paywall-modal\').remove()" '
+        + 'style="background:transparent;border:none;color:#64748b;'
+        + 'font-weight:700;font-size:13px;padding:6px;cursor:pointer;">'
+        + t.close + '</button>'
+      + '</div>'
+    + '</div>';
+  modal.addEventListener("click", function(e) {
+    if (e.target === modal) modal.remove();
+  });
+  document.body.appendChild(modal);
+};
+window.openFormsPaywallModal = window.showGatFormsPaywallModal;
+window.ensurePaidFormsAccessOrPaywall = function(reasonKey) {
+  if (typeof window.hasFormsEngineAccess === "function" && window.hasFormsEngineAccess()) return true;
+  if (typeof window.canUnlockForms === "function" && window.canUnlockForms()) return true;
+  window.showGatFormsPaywallModal(reasonKey || "forms_gate");
+  return false;
+};
+/* === GAT_FORMS_PAYWALL_GATE_V1 END === */
+
+/* === GAT_WELCOME_AUTOFILL_MODAL_AND_STRICT_CLICK_PAYWALL_V2 START === */
+window.__gatAppBootTs = Date.now();
+window.__gatLastUserClickTs = 0;
+document.addEventListener("pointerdown", function() {
+  window.__gatLastUserClickTs = Date.now();
+}, true);
+document.addEventListener("click", function() {
+  window.__gatLastUserClickTs = Date.now();
+}, true);
+
+window.showGatWelcomeDocAutofillModal = function(forceShow) {
+  try {
+    if (document.getElementById("gat-welcome-autofill-modal")) return;
+    if (document.getElementById("gat-forms-paywall-modal")) return;
+    var countKey = "gat_welcome_doc_autofill_shown_v2";
+    var shownCount = parseInt(localStorage.getItem(countKey) || "0", 10) || 0;
+    if (!forceShow && shownCount >= 2) return;
+    localStorage.setItem(countKey, String(shownCount + 1));
+
+    var lang = (typeof getActiveFormsLang === "function"
+      ? getActiveFormsLang()
+      : (window.currentLang || localStorage.getItem("gat_lang") || "en")
+    ).toLowerCase().slice(0, 2);
+    var isRtl = (lang === "he");
+    var WCOPY = {
+      en: {
+        badge: "⚡ SMART PRE-FLIGHT DOCUMENT & HEBREW FORM ENGINE",
+        title: "Save Hours & Catch Clerk Traps Before You Walk Into Misrad HaPanim",
+        sub: "Instead of typing everything by hand or risking a 4-month turn-away over a mismatched date or English form, here is how this workspace protects your file:",
+        s1: "📸 <b>1. Upload or Snap Your Civil Documents:</b> Drop in your Passport, Birth Certificate, FBI/Police Check, Marriage/Single-Status Certificate, or Hebrew Clerk Sheet.",
+        s2: "🇮🇱 <b>2. Auto-Fill Official Forms in Formal Clerk Hebrew:</b> Our engine extracts your details and translates them directly into the 8 coordinate-mapped Hebrew PIBA PDFs (Ash/1, Ash/3, Ash/6, Ash/456, MR/14a, MR/14b, Nespach Alef & Nativ CV).",
+        s3: "🛡️ <b>3. Pre-Flight 180-Day & Name-Match Audit:</b> Automatically flags expired 180-day Apostilles, maiden/middle-name discrepancies across documents, and marks exact Red-X signature boxes before you travel or go to your branch appointment.",
+        btnExplore: "🚀 Explore the 8 Official Forms & Tools First (Free)",
+        btnScan: "📸 Upload / Scan My Documents to Auto-Fill →"
+      },
+      he: {
+        badge: "⚡ מנוע סריקת מסמכים ומילוי אוטומטי בעברית תקנית",
+        title: "חסכו שעות ומנעו דחיית תיק במשרד הפנים עוד לפני ההגעה לסניף",
+        sub: "במקום למלא טפסים ידנית ולהסתכן בפסילת תיק על אי-התאמת תאריכים או חתימה במשבצת שגויה, כך המערכת מגנה על התיק שלכם:",
+        s1: "📸 <b>1. העלאה או צילום של תעודות המקור:</b> העלו דרכון, תעודת לידה, תעודת יושר, תמצית רווקות/נישואין או דף דרישת מסמכים מהפקיד.",
+        s2: "🇮🇱 <b>2. מילוי אוטומטי בעברית פקידותית רשמית:</b> המערכת מחלצת את הנתונים ומתרגמת אותם ישירות ל-8 טפסי ה-PDF הרשמיים (אש/1, אש/3, אש/6, אש/456, מר/14א, מר/14ב, נספח א׳ ושאלון נתיב).",
+        s3: "🛡️ <b>3. בקרת 180 יום והצלבת שמות מראש:</b> איתור אוטומטי של חריגות בשעון 180 הימים לאפוסטיל, פערי איות בין תעודות וסימון מדויק היכן לחתום (Red-X).",
+        btnExplore: "🚀 עיון חופשי ב-8 הטפסים והכלים (חינם)",
+        btnScan: "📸 העלאה / סריקת מסמכים למילוי אוטומטי ←"
+      },
+      fr: {
+        badge: "⚡ MOTEUR INTELLIGENT D'AUTO-REMPLISSAGE & D'AUDIT PRÉ-GUICHET",
+        title: "Gagnez des Heures et Évitez Tout Rejet au Misrad HaPanim",
+        sub: "Au lieu de remplir vos formulaires à la main ou de risquer un refus pour une incohérence de date ou d'orthographe, voici comment cet outil sécurise votre dossier :",
+        s1: "📸 <b>1. Importez ou Photographiez vos Actes :</b> Passeport, acte de naissance, casier judiciaire, certificat de célibat/mariage ou fiche de refus en hébreu.",
+        s2: "🇮🇱 <b>2. Auto-Remplissage en Hébreu Administratif :</b> Vos données sont extraites et traduites directement dans les 8 PDF officiels PIBA (Ash/1, Ash/3, Ash/6, Ash/456, MR/14a, MR/14b, Nespach Alef & CV Nativ).",
+        s3: "🛡️ <b>3. Audit Pré-Vol des 180 Jours & Concordance des Noms :</b> Détecte avant votre départ ou votre rendez-vous toute Apostille proche des 180 jours, toute divergence de nom et chaque case de signature Red-X.",
+        btnExplore: "🚀 Explorer d'abord les 8 Formulaires & Outils (Gratuit)",
+        btnScan: "📸 Scanner mes Documents pour Auto-Remplir →"
+      },
+      es: {
+        badge: "⚡ MOTOR INTELIGENTE DE AUTOCOMPLIADO Y AUDITORÍA PREVIA",
+        title: "Ahorra Horas y Evita Rechazos Antes de Ir a Misrad HaPanim",
+        sub: "En lugar de llenar formularios a mano o arriesgar un rechazo por discrepancias de nombres o fechas, así protege tu expediente nuestra plataforma:",
+        s1: "📸 <b>1. Sube o Fotografía tus Documentos:</b> Pasaporte, partida de nacimiento, antecedentes penales, soltería/matrimonio u hoja del funcionario.",
+        s2: "🇮🇱 <b>2. Autocompletado en Hebreo Administrativo Oficial:</b> Extrae tus datos y los traduce directamente a los 8 PDF oficiales de PIBA (Ash/1, Ash/3, Ash/6, Ash/456, MR/14a, MR/14b, Nespach Alef y CV Nativ).",
+        s3: "🛡️ <b>3. Verificación de 180 Días y Cruce de Nombres:</b> Detecta Apostillas por vencer, diferencias de apellidos entre actas y marca las casillas exactas de firma Red-X antes de tu cita.",
+        btnExplore: "🚀 Explorar Primero los 8 Formularios y Herramientas (Gratis)",
+        btnScan: "📸 Subir / Escanear Mis Documentos Ahora →"
+      },
+      de: {
+        badge: "⚡ SMART-DOKUMENTENSCANNER & HEBRÄISCHE FORMULAR-ENGINE",
+        title: "Sparen Sie Stunden & Vermeiden Sie Schalter-Ablehnungen vor Ihrem Termin",
+        sub: "Statt Formulare mühsam von Hand auszufüllen oder eine Ablehnung wegen Datums- und Namensabweichungen zu riskieren, schützt dieses System Ihre Akte:",
+        s1: "📸 <b>1. Urkunden Hochladen oder Abfotografieren:</b> Reisepass, Geburtsurkunde, Führungszeugnis, Ledigkeits-/Heiratsurkunde oder hebräisches Beamtenblatt.",
+        s2: "🇮🇱 <b>2. Automatisches Ausfüllen in Amtshebräisch:</b> Ihre Angaben werden direkt in die 8 offiziellen PIBA-PDFs übersetzt und eingesetzt (Ash/1, Ash/3, Ash/6, Ash/456, MR/14a, MR/14b, Nespach Alef & Nativ-CV).",
+        s3: "🛡️ <b>3. Vorab-Prüfung der 180-Tage-Frist & Namensabgleich:</b> Erkennt ablaufende 180-Tage-Apostillen, Schreibweisen-Abweichungen und zeigt über den Red-X-Leitfaden exakt, wo unterschrieben werden darf.",
+        btnExplore: "🚀 Alle 8 Formulare & Tools zuerst kostenlos ansehen",
+        btnScan: "📸 Dokumente zum Auto-Ausfüllen hochladen →"
+      },
+      ru: {
+        badge: "⚡ УМНЫЙ СКАНЕР ДОКУМЕНТОВ И АВТО-ЗАПОЛНЕНИЕ АНКЕТ НА ИВРИТЕ",
+        title: "Сэкономьте часы и исключите возврат документов до визита в МВД",
+        sub: "Вместо ручного заполнения анкет и риска отказа из-за расхождения дат или фамилий, система проверяет и готовит ваше досье заранее:",
+        s1: "📸 <b>1. Загрузите или сфотографируйте документы:</b> Загранпаспорт, свидетельство о рождении/браке, справку о несудимости или бланк требований МВД.",
+        s2: "🇮🇱 <b>2. Авто-заполнение анкет на официальном иврите МВД:</b> Данные извлекаются и переводятся прямо в 8 официальных PDF-анкет (Аш/1, Аш/3, Аш/6, Аш/456, МР/14а, МР/14б, Неспах Алеф и Натив).",
+        s3: "🛡️ <b>3. Предварительная сверка 180 дней апостиля и ФИО:</b> Выявляет истекающие апостили, расхождения в написании имён между документами и показывает точные графы для подписи (Red-X).",
+        btnExplore: "🚀 Сначала бесплатно изучить 8 анкет и инструменты",
+        btnScan: "📸 Загрузить документы для авто-заполнения →"
+      }
+    };
+    var t = WCOPY[lang] || WCOPY.en;
+    var wModal = document.createElement("div");
+    wModal.id = "gat-welcome-autofill-modal";
+    wModal.setAttribute("dir", isRtl ? "rtl" : "ltr");
+    wModal.style.cssText = "position:fixed;inset:0;z-index:2147483645;background:rgba(15,23,42,0.78);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto;";
+    wModal.innerHTML =
+      '<div style="background:#ffffff;max-width:580px;width:100%;border-radius:20px;padding:24px;box-shadow:0 25px 60px rgba(0,0,0,0.38);border:2px solid #38bdf8;text-align:' + (isRtl ? 'right' : 'left') + ';font-family:inherit;">' +
+        '<div style="display:inline-block;background:linear-gradient(90deg,#052044,#0369a1,#0ea5e9);color:#ffffff;font-size:11.5px;font-weight:900;padding:5px 12px;border-radius:999px;margin-bottom:10px;letter-spacing:0.4px;">' + t.badge + '</div>' +
+        '<h3 style="margin:0 0 8px;font-size:20px;font-weight:900;color:#0f172a;line-height:1.3;">' + t.title + '</h3>' +
+        '<p style="margin:0 0 14px;font-size:13.5px;color:#334155;line-height:1.5;">' + t.sub + '</p>' +
+        '<div style="background:#f8fafc;border:1.5px solid #bae6fd;border-radius:14px;padding:14px 16px;margin-bottom:16px;display:flex;flex-direction:column;gap:10px;font-size:13px;color:#0f172a;line-height:1.45;">' +
+          '<div>' + t.s1 + '</div>' +
+          '<div>' + t.s2 + '</div>' +
+          '<div>' + t.s3 + '</div>' +
+        '</div>' +
+        '<div style="display:flex;flex-direction:column;gap:10px;">' +
+          '<button type="button" id="gat-welcome-explore-btn" style="background:linear-gradient(90deg,#052044 0%,#0369a1 52%,#0ea5e9 100%);color:#ffffff;border:1.5px solid #38bdf8;padding:14px 16px;border-radius:12px;font-weight:900;font-size:14.5px;cursor:pointer;box-shadow:0 6px 18px rgba(2,132,199,0.28);">' + t.btnExplore + '</button>' +
+          '<button type="button" id="gat-welcome-scan-btn" style="background:#f0f9ff;color:#0369a1;border:1.5px solid #7dd3fc;padding:11px 16px;border-radius:12px;font-weight:800;font-size:13.2px;cursor:pointer;">' + t.btnScan + '</button>' +
+        '</div>' +
+      '</div>';
+    wModal.addEventListener("click", function(e) { if (e.target === wModal) wModal.remove(); });
+    document.body.appendChild(wModal);
+    var expBtn = document.getElementById("gat-welcome-explore-btn");
+    if (expBtn) expBtn.onclick = function() { wModal.remove(); };
+    var scnBtn = document.getElementById("gat-welcome-scan-btn");
+    if (scnBtn) scnBtn.onclick = function() {
+      wModal.remove();
+      window.__gatLastUserClickTs = Date.now();
+      if (typeof window.handleScanDocAutoFillClick === "function") window.handleScanDocAutoFillClick();
+    };
+  } catch (err) {}
+};
+
+// Trigger welcome modal on /app/ Hebrew-Engine landing (max 2 times ever, NEVER a paywall!)
+if (window.location.pathname.indexOf("/app") === 0) {
+  setTimeout(function() {
+    var curM = window.currentMod || "hebrew-engine";
+    if (curM === "hebrew-engine" || curM === "clerk-auditor") {
+      window.showGatWelcomeDocAutofillModal(false);
+    }
+  }, 950);
+}
+/* === GAT_WELCOME_AUTOFILL_MODAL_AND_STRICT_CLICK_PAYWALL_V2 END === */
+
