@@ -2267,6 +2267,12 @@ try {
         display: inline-block; margin: 3px 2px; padding: 4px 10px;
         border-radius: 8px; font-size: 0.79rem; font-weight: 900; text-decoration: none;
       }
+      
+      .gat-hd-bubble, .gat-hd-bubble.bot, .gat-v5-prose, .gat-v5-body { max-height: none !important; overflow-y: visible !important; overflow: visible !important; }
+      .gat-v5-trap-pill { margin: 6px 0 2px 0 !important; padding: 7px 10px !important; font-size: 0.78rem !important; border-radius: 9px !important; }
+      .gat-v5-actions { margin-top: 8px !important; padding-top: 8px !important; border-top: 1px solid #e2e8f0 !important; display: flex !important; flex-direction: column !important; gap: 6px !important; }
+      .gat-v5-btn { padding: 8px 11px !important; font-size: 0.8rem !important; border-radius: 9px !important; }
+
       .gat-v5-actions {
         margin-top: 8px; padding-top: 8px; border-top: 1.5px dashed #cbd5e1;
         display: flex; flex-direction: column; gap: 6px;
@@ -2695,10 +2701,7 @@ try {
     safe = safe.replace(/\[([^\]]+)\]\(([^)]+)\)/g, function(_, label, url) {
       const cleanUrl = String(url || "").trim();
       const isCheckout = /pricing|concierge/i.test(cleanUrl);
-      const st = isCheckout
-        ? "background:linear-gradient(135deg,#0284c7,#0369a1);color:#ffffff;box-shadow:0 2px 7px rgba(2,132,199,0.25);"
-        : "background:#e0f2fe;color:#0369a1;border:1.5px solid #7dd3fc;";
-      return '<a class="gat-v5-inline-link" href="' + cleanUrl + '" style="' + st + '">' + label + '</a>';
+      return '<a href="' + cleanUrl + '" style="color:#0284c7;font-weight:800;text-decoration:underline;text-underline-offset:2px;background:transparent;padding:0;border:none;box-shadow:none;display:inline;">' + label + '</a>';
     });
 
     safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong style="color:#082548;font-weight:900;">$1</strong>');
@@ -2720,13 +2723,8 @@ try {
       return '<div style="margin-bottom:6px;">' + outLines + '</div>';
     });
 
-    // Deterministically insert Trap Pill(s) right AFTER Block 0 (opening hook)
-    let htmlBody = "";
-    if (renderedBlocks.length > 0) {
-      htmlBody = renderedBlocks[0] + trapPills.join("") + renderedBlocks.slice(1).join("");
-    } else {
-      htmlBody = trapPills.join("");
-    }
+    // Keep answer prose 100% uninterrupted, then attach Trap Pill(s) cleanly at the bottom of the answer right above the action options
+    let htmlBody = renderedBlocks.join("") + (trapPills.length > 0 ? '<div style="margin-top:8px;">' + trapPills.join("") + '</div>' : "");
 
     let actionsHtml = "";
     if (actions.length > 0) {

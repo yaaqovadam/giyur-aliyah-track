@@ -1290,7 +1290,7 @@ def localize_global_jsonld(html_str, lang, canon_url):
         "@type": "Organization",
         "name": ORG_NAME_I18N.get(lang, ORG_NAME_I18N["en"]),
         "url": b_hub,
-        "logo": "https://giyuraliyahtrack.com/favicon-512x512.png?v=1796049987",
+        "logo": "https://giyuraliyahtrack.com/favicon-512x512.png?v=1796250000",
         "description": SW_APP_DESC_I18N.get(lang, SW_APP_DESC_I18N["en"]),
         "availableLanguage": ["en", "he", "fr", "es", "de", "ru"]
     }
@@ -2456,11 +2456,11 @@ def render_page(lang, canon_url, spoke_cfg=None):
 
     out = localize_global_jsonld(out, lang, canon_url)
     out = re.sub(r"<title>.*?</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=1796049987">\n  <link rel="icon" href="/favicon.ico?v=1796049987" sizes="48x48">
-  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=1796049987">
-  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png?v=1796049987">
-  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png?v=1796049987">
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=1796049987">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=1796250000">\n  <link rel="icon" href="/favicon.ico?v=1796250000" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=1796250000">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png?v=1796250000">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png?v=1796250000">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=1796250000">
   <link rel="manifest" href="/site.webmanifest?v=1796049987">", lambda _: f"<title>{safe_title}</title>", out, count=1)
     out = re.sub(r'<meta name="description" content="[^"]*" />', lambda _: f'<meta name="description" content="{safe_desc}" />', out, count=1)
     og_tags = make_og_tags(lang, safe_title, safe_desc, canon_url)
