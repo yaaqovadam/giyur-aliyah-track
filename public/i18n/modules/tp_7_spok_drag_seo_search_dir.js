@@ -1214,3 +1214,70 @@ try {
 })();
 /* === GAT_ROYAL_AZURE_GRADIENT_INJECTOR_V2 END === */
 
+
+
+/* === [GAT SINGLE SCROLLBAR ENFORCER FOR SPOK DRAWER] === */
+(function enforceSpokSingleScrollbar() {
+  function injectSingleScrollCss() {
+    if (document.getElementById("gat-spok-single-scroll-css")) return;
+    var st = document.createElement("style");
+    st.id = "gat-spok-single-scroll-css";
+    st.textContent = [
+      "#gat-hd-msgs { flex: 1 1 auto !important; overflow-y: auto !important; overflow-x: hidden !important; max-height: none !important; }",
+      "#gat-hd-msgs .gat-hd-bubble, #gat-hd-msgs .gat-hd-bubble.bot, #gat-hd-msgs .gat-v5-prose, #gat-hd-msgs .gat-v5-body { max-height: none !important; overflow: visible !important; overflow-y: visible !important; height: auto !important; }",
+      "#gat-spok-quick-finder, #gat-hd-quick-dir, .gat-spok-quick-dir, [id*='quick-finder'], [id*='site-finder'] { max-height: none !important; overflow: visible !important; overflow-y: visible !important; border-top: 1px dashed #cbd5e1 !important; margin-top: 8px !important; padding-top: 10px !important; background: transparent !important; box-shadow: none !important; }"
+    ].join("\n");
+    document.head.appendChild(st);
+  }
+
+  function unifySpokScrollContainers() {
+    injectSingleScrollCss();
+    var msgs = document.getElementById("gat-hd-msgs");
+    if (!msgs || !msgs.parentElement) return;
+    var parent = msgs.parentElement;
+    // Any sibling element between #gat-hd-msgs and .gat-hd-foot that has overflow-y or Instant Site Finder shortcuts gets moved INSIDE #gat-hd-msgs at the bottom!
+    var children = Array.prototype.slice.call(parent.children);
+    children.forEach(function(ch) {
+      if (ch === msgs) return;
+      if (ch.classList && (ch.classList.contains("gat-hd-head") || ch.classList.contains("gat-hd-foot"))) return;
+      var idStr = (ch.id || "") + " " + (ch.className || "");
+      var txt = (ch.textContent || "");
+      if (/quick|finder|search|dir|shortcut/i.test(idStr) || /Instant Site Finder|חיפוש מהיר באתר/i.test(txt)) {
+        ch.style.maxHeight = "none";
+        ch.style.overflowY = "visible";
+        ch.style.overflow = "visible";
+        msgs.appendChild(ch);
+      }
+    });
+    // Also keep any inner finder moved to the very bottom of #gat-hd-msgs whenever new bot bubbles arrive
+    var finderEl = msgs.querySelector("#gat-spok-quick-finder, #gat-hd-quick-dir, .gat-spok-quick-dir");
+    if (finderEl && finderEl !== msgs.lastElementChild) {
+      msgs.appendChild(finderEl);
+    }
+    // Strip any inline max-height / overflow-y:auto on elements inside #gat-hd-msgs
+    var innerScrolls = msgs.querySelectorAll("[style*='overflow-y'], [style*='max-height']");
+    for (var i = 0; i < innerScrolls.length; i++) {
+      var el = innerScrolls[i];
+      if (el !== msgs) {
+        el.style.setProperty("max-height", "none", "important");
+        el.style.setProperty("overflow-y", "visible", "important");
+        el.style.setProperty("overflow", "visible", "important");
+      }
+    }
+  }
+
+  // Clear stale pre-v6 chat history once so the old cached "Applying abroad is vastly superior" bubble is purged automatically
+  try {
+    if (localStorage.getItem("gat_spok_hist_purged_v6") !== "1") {
+      localStorage.removeItem("gat_helpdesk_hist_v2");
+      localStorage.setItem("gat_spok_hist_purged_v6", "1");
+    }
+  } catch (e) {}
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", unifySpokScrollContainers);
+  } else {
+    unifySpokScrollContainers();
+  }
+  setInterval(unifySpokScrollContainers, 350);
+})();
