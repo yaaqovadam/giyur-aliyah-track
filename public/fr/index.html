@@ -2316,7 +2316,7 @@ a.gat-royal-grad-btn,
     </div>
 
     <div>
-      <button class="btn-install-navy" onclick="alert('To install GiyurAliyahTrack on your phone: Tap Share in Safari/Chrome and select Add to Home Screen.')">📲 Installer l'Application</button>
+      <button class="btn-install-navy" onclick="alert('To install GiyurAliyahTrack on your phone: Pour installer : touchez Partager dans Safari/Chrome puis Sur l\'écran d\'accueil.')">📲 Installer l'Application</button>
     </div>
   </aside>
 </div>
@@ -2325,9 +2325,197 @@ a.gat-royal-grad-btn,
   let currentObs = 0;
   const obstacles = (window.__GAT_LIVE_OBSTACLES = [
     {
-      tag: "BOÎTE 1 SUR 9 • THE BIG PICTURE",
-      title: "Le Beit Din de Gush Etzion est pour les touristes qui rentrent chez eux. Le Rabbinat d'État est pour faire son Aliyah.",
-      body: "Un touriste peut se convertir dans un Beit Din orthodoxe privé comme Gush Etzion (ou Bnei Brak / Rav Karelitz, Giyur KeHalacha et Ahavat HaGer), et le Grand Rabbinat validera la conversion pour le mariage — mais le Misrad HaPanim bloque les dossiers d'Aliyah en Israël en invoquant l'appel de l'État devant la Cour Suprême (עע״מ 66882-01-25). La parade : déposez le Formulaire Ash/456 et/ou le Formulaire Ash/6 (Parcours Conjoint Marié 5.2.0008) en ligne sur gov.il pour obtenir un récépissé officiel (Asmakhta), un séjour légal et un permis de travail.< 22 || tStartX > window.innerWidth - 22) && !e.target.closest('.edge-tab, button, a, input, select')) {
+        "tag": "BOÎTE 1 SUR 9 • VÉRITÉ DU DOUBLE GARDIEN",
+        "title": "Pourquoi les Batei Din Privés (Gush Etzion, Bnei Brak, Giyur KeHalacha, Ahavat HaGer) Sont Bloqués au Rabbinat et au Misrad HaPanim.",
+        "body": "Les rabbins des Batei Din privés disent aux convertis « après la conversion, allez au Rabbinat et c'est réglé ». En réalité, le Rabbinat et le Misrad HaPanim gardent la porte ensemble : le Rabbinat admet que vous êtes juif selon la Halakha mais refuse la conversion privée — et refuse dans 99 % des cas de marier vos futurs enfants.",
+        "badTitle": "🛡️ Le Piège pour Vos Futurs Enfants & le Gel d'Aliyah",
+        "badText": "Si vous ne complétez pas le parcours d'État maintenant, vos futurs enfants devront passer eux-mêmes par un Giyur du Rabbinat plus tard pour se marier en Israël, tandis que le Misrad HaPanim gèle les dossiers sous l'appel עע\"מ 66882-01-25.",
+        "goodTitle": "⚡ Voie Rapide d'État (~9 Mois) + Visa Conjoint en Parallèle",
+        "goodText": "Vos études privées vous ouvrent la voie rapide d'État (~9 mois) avec un Rav Melaveh agréé par Zoom (les deux conjoints étudiant ensemble) tout en déposant le Formulaire Ash/6 (Nohal 5.2.0008 art. ג.10) sur gov.il pour obtenir un permis de travail B/1.",
+        "time": "⏱️ Protège Votre Statut & Vos Futurs Enfants"
+    },
+    {
+        "tag": "BOÎTE 2 SUR 9 • HORLOGE D'APOSTILLE DE 180 JOURS",
+        "title": "Les 5 Pièces d'État Civil Apostillées & le Piège de Sortie du Territoire sur le Casier Judiciaire.",
+        "body": "Vous devez réunir 5 pièces apostillées : (1) Copie intégrale d'acte de naissance, (2) Certificat de célibat/mariage, (3) Jugements de divorce, (4) Changements de nom, et (5) Casier judiciaire Bulletin n°3 / FBI.",
+        "badTitle": "💥 Validité de 180 Jours & Piège d'Aller-Retour",
+        "badText": "Le casier judiciaire expire strictement à 180 jours — et tout voyage dans le pays émetteur après sa date d'émission l'invalide immédiatement au guichet.",
+        "goodTitle": "⚡ Double Original + Copies Notariées (Ne'eman LaMakor)",
+        "goodText": "Emportez vos actes en double original apostillé et préparez des copies certifiées par un notaire israélien (Ne'eman LaMakor) pour ne jamais laisser un original au guichet.",
+        "time": "⏱️ Économise 1,5 à 2,5 Ans"
+    },
+    {
+        "tag": "BOÎTE 3 SUR 9 • VALIDATION ISHUR GIYUR",
+        "title": "Pourquoi s'Arrêter Après le Mikvé Sans Validation du Grand Rabbinat Bloque les Mariages.",
+        "body": "S'arrêter après un Mikvé indépendant sans validation officielle du Grand Rabbinat (« Ishur Giyur ») bloque votre mariage religieux — et celui de vos enfants — en Israël.",
+        "badTitle": "💣 La Règle des 9 à 12 Mois de Vie Communautaire",
+        "badText": "Les convertis à l'étranger qui s'envolent pour Israël juste après le Mikvé subissent un ajournement automatique s'ils n'ont pas résidé 9 à 12 mois dans leur communauté ou rejoint le parcours d'État.",
+        "goodTitle": "⚡ Générateur de Lettres de Recommandation en Hébreu",
+        "goodText": "Notre journal d'activité génère vos projets de lettres en hébreu datés pour votre Rav Melaveh, votre synagogue et votre famille d'accueil via WhatsApp.",
+        "time": "⏱️ Sécurise Votre Mariage & Vos Enfants"
+    },
+    {
+        "tag": "BOÎTE 4 SUR 9 • HORLOGE DU VISA TOURISTE B/2",
+        "title": "Comment Ouvrir un Dossier Va'adat Charigim (Ash/1) ou Conjoint Sans Dépasser Votre Visa.",
+        "body": "Les touristes sous visa B/2 ne peuvent pas ouvrir de dossier au Beit Din d'État sans déposer d'abord le Formulaire Ash/1 devant la Commission des Exceptions (Va'adat Charigim).",
+        "badTitle": "🚨 Le Piège de Fermeture Silencieuse du Dossier",
+        "badText": "Tarder à déposer les formulaires Ash/1 ou Ash/3 — ou manquer un délai de 30 jours sur une lettre de pièces manquantes — entraîne la clôture du dossier.",
+        "goodTitle": "⚡ Formulaires Hébreux Ash/1 & Ash/3 + Suivi des Délais",
+        "goodText": "Nous générons vos formulaires officiels Ash/1, Ash/3 et votre lettre explicative en hébreu (Michtav Hesber) pour verrouiller votre séjour légal.",
+        "time": "⏱️ Économise 6 à 18 Mois"
+    },
+    {
+        "tag": "BOÎTE 5 SUR 9 • MOTEUR DOCUMENTAIRE HÉBREU BIDIRECTIONNEL",
+        "title": "1) Scannez Toute Lettre du Guichet en Français. 2) Répondez en Français pour Imprimer les 8 PDF Officiels en Hébreu.",
+        "body": "Vous faites face à deux murs en hébreu : les formulaires PIBA/Nativ à remplir en hébreu imprimé, et les lettres d'exigences remises au guichet.",
+        "badTitle": "❌ Comment un Dossier Perdre un An au Guichet",
+        "badText": "Repartir du guichet avec une feuille d'exigences en hébreu (« Drishat Mismachim ») sans comprendre une clause bloque le dossier pendant des mois.",
+        "goodTitle": "⚡ Décodeur IA Vision + Auto-Remplissage des 8 PDF PIBA",
+        "goodText": "Scannez toute lettre en hébreu pour la traduire instantanément — ou répondez en français pour imprimer les PDF hébreux Ash/1, Ash/3, Ash/6, Ash/456, MR/14a, MR/14b, Nespach Alef et CV Nativ.",
+        "time": "⏱️ Zéro Échéance Manquée"
+    },
+    {
+        "tag": "BOÎTE 6 SUR 9 • RABBIN AGRÉÉ, MADRICHAT KALLAH & EXAMEN",
+        "title": "Les Deux Conjoints Doivent Étudier Ensemble ! Rencontrez Notre Équipe Agréée & Réussissez l'Examen du Beit Din.",
+        "body": "Même lorsque l'un des conjoints est citoyen israélien juif de naissance, le Beit Din exige que LES DEUX conjoints étudient avec un Rav Melaveh agréé et une Madrichat Kallah.",
+        "badTitle": "😰 Cours Non Reconnus & Pièges à l'Examen Oral",
+        "badText": "Étudier avec un enseignant non reconnu par le Rabbinat ou hésiter sur les bénédictions de Chabbat devant les juges entraîne un report de 6 mois.",
+        "goodTitle": "⚡ Équipe Agréée par Zoom + Simulateur Beit Din & Karaoké",
+        "goodText": "Étudiez avec notre Rav Melaveh et notre Madrichat Kallah agréés et entraînez-vous sur notre coffre de questions du Beit Din et nos 56 chants/prières en karaoké.",
+        "time": "⏱️ Économise 6 à 18 Mois"
+    },
+    {
+        "tag": "BOÎTE 7 SUR 9 • ENTRETIEN DE COUPLE EN SALLES SÉPARÉES",
+        "title": "Synchronisez-Vous sur 2 Téléphones Avant l'Interrogatoire Croisé du Misrad HaPanim.",
+        "body": "Chaque année de la procédure graduelle (Nohal 5.2.0008 / 5.2.0009), les agents vous séparent dans deux bureaux pour vérifier chaque détail de votre vie quotidienne.",
+        "badTitle": "🚩 Comment les Vrais Couples Déclenchent un Gel",
+        "badText": "Se contredire sur des détails du quotidien (café du matin, côté du lit, loyer, dernier Chabbat) déclenche une enquête de suspicion de 6 à 12 mois.",
+        "goodTitle": "⚡ Simulateur de Synchronisation à 2 Téléphones",
+        "goodText": "Passez le test sur deux téléphones depuis votre canapé et corrigez chaque divergence avant votre rendez-vous au Misrad HaPanim.",
+        "time": "⏱️ Évite 6 à 12 Mois de Gel"
+    },
+    {
+        "tag": "BOÎTE 8 SUR 9 • DOSSIER AVEC ANTÉCÉDENT JUDICIAIRE",
+        "title": "Une Ancienne Mention ou Condamnation Effacée ? Ne la Cachez Jamais — Utilisez le Mémoire de Réhabilitation.",
+        "body": "Le Misrad HaPanim exige un casier judiciaire apostillé de votre pays de naissance, de chaque nationalité et de tout pays habité plus d'un an depuis l'âge de 14 ans.",
+        "badTitle": "🚨 Erreur Fatale : Cacher une Mention Ancienne",
+        "badText": "Cocher « Aucun antécédent » alors qu'une ancienne affaire apparaît encore sur un relevé fédéral entraîne un refus immédiat pour fausse déclaration.",
+        "goodTitle": "⚡ Dossier de Divulgation & Réhabilitation en Hébreu",
+        "goodText": "Accompagnez votre déclaration de décisions de justice certifiées, de lettres de moralité rabbiniques et d'un mémoire de réhabilitation en hébreu.",
+        "time": "⏱️ Évite 2 Ans de Recours"
+    },
+    {
+        "tag": "BOÎTE 9 SUR 9 • SURVIE FAMILIALE & AVOCAT GRATUIT (*6405)",
+        "title": "Comment Subvenir à ses Besoins sous Visa B/2, Débloquer Milgam & Obtenir un Avocat d'État Gratuit (*6405).",
+        "body": "Quand le Misrad HaPanim bloque un dossier, inutile de payer 30 000 ₪ à un avocat privé : utilisez le télétravail à l'étranger, l'Aide Juridique d'État (*6405) et la couverture Meuhedet (*3833).",
+        "badTitle": "🚨 Le Piège des Petits Boulots en Espèces en Audition",
+        "badText": "Ne dites jamais à un agent du Misrad HaPanim que vous faites du baby-sitting, de la pâtisserie ou du ménage en espèces en Israël sous visa B/2, sous peine de clôture du dossier.",
+        "goodTitle": "⚡ Télétravail Étranger + Avocat Gratuit *6405 + Meuhedet *3833",
+        "goodText": "Travaillez en ligne pour des clients étrangers payés hors d'Israël, appelez le *6405 pour un avocat financé par l'État, assurez-vous chez Meuhedet (*3833) avec votre passeport et débloquez l'aide au loyer Milgam.",
+        "time": "⏱️ Économise 30 000+ ₪ de Frais"
+    }
+]);
+
+  const obstacles_he = [];
+
+
+
+        function switchTab(idx) {
+    if (window.gatSwitchTab) return window.gatSwitchTab(idx);
+    document.querySelectorAll('.app-view').forEach((v, i) => v.classList.toggle('active', i === idx));
+    document.querySelectorAll('.nav-tab').forEach((t, i) => t.classList.toggle('active', i === idx));
+  }
+
+  function switchTrack(idx, btn) {
+    if (window.gatSwitchTrack) return window.gatSwitchTrack(idx, btn);
+    document.querySelectorAll('.seg-btn').forEach((b, i) => b.classList.toggle('active', btn ? b === btn : i === idx));
+    document.querySelectorAll('.track-card').forEach((c, i) => c.classList.toggle('active', i === idx));
+  }
+
+  function openObstacle(idx) {
+    const nextBtn = document.querySelector('#obs-modal .btn-next');
+    if (nextBtn) {
+      nextBtn.textContent = 'Next Box →';
+      nextBtn.onclick = function() { nextObstacle(); };
+    }
+    currentObs = idx;
+    const d = (window.gatLang === 'he' && typeof obstacles_he !== 'undefined') ? obstacles_he[idx] : obstacles[idx];
+    document.getElementById('sh-tag').innerText = d.tag;
+    document.getElementById('sh-title').innerText = d.title;
+    document.getElementById('sh-body').innerText = d.body;
+    document.getElementById('sh-bad-title').innerText = d.badTitle;
+    document.getElementById('sh-bad-text').innerText = d.badText;
+    document.getElementById('sh-good-title').innerText = d.goodTitle;
+    document.getElementById('sh-good-text').innerText = d.goodText;
+    document.getElementById('sh-time').innerText = d.time;
+    document.querySelectorAll('#obstacle-sheet button, #obstacle-sheet a').forEach(b => {
+      const txt = (b.innerText || '').toLowerCase();
+      if (txt.includes('next')) b.style.display = 'none';
+      if (txt.includes('tracker')) { b.style.background = '#2563eb'; b.style.color = '#ffffff'; b.style.fontWeight = '800'; }
+    });
+    document.getElementById('obstacle-sheet').classList.add('open');
+  }
+
+  function closeObstacle() {
+    document.getElementById('obstacle-sheet').classList.remove('open');
+  }
+
+  function nextObstacle() {
+    openObstacle((currentObs + 1) % obstacles.length);
+  }
+
+      function toggleLeftDrawer(open) {
+    const bd = document.getElementById('left-drawer'), pn = document.getElementById('left-drawer-panel'), hd = document.getElementById('left-edge-handle');
+    if (!bd || !pn || !hd) return;
+    pn.style.transition = ''; bd.style.transition = ''; hd.style.transition = '';
+    pn.style.transform = ''; hd.style.transform = '';
+    bd.classList.toggle('open', open); hd.classList.toggle('open', open);
+  }
+  (function(){
+    const bd = document.getElementById('left-drawer'), pn = document.getElementById('left-drawer-panel'), hd = document.getElementById('left-edge-handle');
+    if (!bd || !pn || !hd) return;
+    let dragging = false, startX = 0, baseTx = 0, curTx = 0, moved = false;
+    hd.addEventListener('pointerdown', e => {
+      e.stopPropagation(); try { hd.setPointerCapture(e.pointerId); } catch(_){}
+      const w = pn.offsetWidth || 320, isOpen = bd.classList.contains('open');
+      dragging = true; moved = false; startX = e.clientX; baseTx = isOpen ? 0 : -w; curTx = baseTx;
+      pn.style.transition = 'none'; bd.style.transition = 'none'; hd.style.transition = 'none';
+      bd.style.opacity = '1'; bd.style.pointerEvents = 'auto';
+      const s = document.documentElement.dir === 'rtl' ? -1 : 1;
+      pn.style.transform = `translate3d(${-baseTx * s}px,0,0)`;
+      hd.style.transform = `translate3d(${(baseTx + w) * s}px,-50%,0)`;
+    });
+    hd.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const rtl = document.documentElement.dir === 'rtl';
+      const dx = (e.clientX - startX) * (rtl ? -1 : 1), w = pn.offsetWidth || 320;
+      if (Math.abs(dx) > 5) moved = true;
+      curTx = Math.min(0, Math.max(-w, baseTx + dx));
+      const s = rtl ? -1 : 1;
+      pn.style.transform = `translate3d(${-curTx * s}px,0,0)`;
+      hd.style.transform = `translate3d(${(curTx + w) * s}px,-50%,0)`;
+    });
+    function finish() {
+      if (!dragging) return;
+      dragging = false;
+      const w = pn.offsetWidth || 320, wasOpen = bd.classList.contains('open');
+      pn.style.transition = ''; bd.style.transition = ''; hd.style.transition = '';
+      bd.style.opacity = ''; bd.style.pointerEvents = ''; pn.style.transform = ''; hd.style.transform = '';
+      const openNow = !moved ? !wasOpen : (wasOpen ? curTx > -w * 0.25 : curTx > -w * 0.75);
+      bd.classList.toggle('open', openNow); hd.classList.toggle('open', openNow);
+    }
+    hd.addEventListener('pointerup', finish); hd.addEventListener('pointercancel', finish);
+    bd.addEventListener('click', e => { if (e.target === bd) toggleLeftDrawer(false); });
+  })();
+  
+    // Block horizontal touch swipes from triggering browser Back/Forward
+  let tStartX = 0, tStartY = 0;
+  window.addEventListener('touchstart', e => {
+    if (e.touches.length === 1) {
+      tStartX = e.touches[0].clientX;
+      tStartY = e.touches[0].clientY;
+      // Block iOS Safari native edge-swipe back/forward navigation without interfering with sliders
+      if ((tStartX < 22 || tStartX > window.innerWidth - 22) && !e.target.closest('.edge-tab, button, a, input, select')) {
         e.preventDefault();
       }
     }
