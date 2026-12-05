@@ -1695,7 +1695,7 @@ _SEO_SONGS, _SEO_MORNING, _SEO_BRACHOT = _load_songs_vault_for_seo()
 
 LITURGY_PREBAKE_I18N = {
     "en": {
-        "h2": "🎵 Pre-Baked Beit Din Liturgical & Halachic Audio Syllabus (Shabbat Zemirot, Shacharit & Essential Brachot)",
+        "h2": "🎵 Beit Din Liturgical & Halachic Audio Syllabus (Shabbat Zemirot, Shacharit & Essential Brachot)",
         "lead": "Rabbinical Court (Beit Din) judges (Dayanim) routinely ask conversion candidates to recite daily Brachot, morning Shacharit prayers, and Friday night / Shabbat table songs from memory to verify authentic lived practice. Below is the complete required liturgical syllabus with Hebrew Nikud, occasion timing, and phonetic transliteration:",
         "th1": "Liturgical Track (Hebrew & Title)",
         "th2": "Halachic Timing / Occasion",

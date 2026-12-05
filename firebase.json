@@ -1744,6 +1744,16 @@
         "source": "/ru/vaadat-charigim-tourist-conversion-israel/",
         "destination": "/ru/vaadat-harigim-giyur-turisticheskaya-viza-izrail-ash1/",
         "type": 301
+      },
+      {
+        "source": "/5-apostille-documents-180-day-police-check-israel",
+        "destination": "/apostille-180-day-clock-fbi-police-check-israel/",
+        "type": 301
+      },
+      {
+        "source": "/5-apostille-documents-180-day-police-check-israel/",
+        "destination": "/apostille-180-day-clock-fbi-police-check-israel/",
+        "type": 301
       }
     ]
   }

@@ -4071,5 +4071,388 @@ html[dir="rtl"] .enemy-card, html[dir="rtl"] .track-card, html[dir="rtl"] .sub-i
 })();
 </script>
 <noscript><img src="/api/auditDoc?mode=pixel&lang=he&path=/he/aliyat-cherum-tik-mismachim-shinui-maamad/" width="1" height="1" alt="" /></noscript>
+<!-- GAT_PROGRESSIVE_SEO_UX_START -->
+<style id="gat-seo-progressive-ux-css">
+  .gat-ux-q-card {
+    border: 1.5px solid #cbd5e1 !important;
+    border-radius: 14px !important;
+    background: #ffffff !important;
+    margin-bottom: 12px !important;
+    padding: 14px 18px !important;
+    overflow: hidden !important;
+    transition: box-shadow 0.18s ease !important;
+  }
+  .gat-ux-q-card:hover {
+    box-shadow: 0 6px 18px rgba(8, 37, 72, 0.08) !important;
+  }
+  .gat-ux-q-header {
+    cursor: pointer !important;
+    user-select: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    margin: 0 !important;
+    color: #082548 !important;
+    font-size: 16.5px !important;
+    line-height: 1.45 !important;
+  }
+  .gat-ux-q-pill {
+    flex-shrink: 0 !important;
+    background: #082548 !important;
+    color: #fde68a !important;
+    font-size: 12px !important;
+    font-weight: 800 !important;
+    padding: 5px 11px !important;
+    border-radius: 999px !important;
+    white-space: nowrap !important;
+  }
+  .gat-ux-q-card:not(.gat-ux-open) .gat-ux-q-answer-part {
+    display: none !important;
+  }
+  .gat-ux-q-extra-hidden {
+    display: none !important;
+  }
+  .gat-ux-details-hidden {
+    display: none !important;
+  }
+  .gat-ux-song-row-hidden {
+    display: none !important;
+  }
+  .gat-ux-toggle-btn {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+    margin: 14px 0 26px !important;
+    padding: 15px 20px !important;
+    background: #082548 !important;
+    color: #fde68a !important;
+    border: 2px solid #f59e0b !important;
+    border-radius: 12px !important;
+    font-size: 15.5px !important;
+    font-weight: 800 !important;
+    cursor: pointer !important;
+    text-align: center !important;
+    box-shadow: 0 6px 18px rgba(8, 37, 72, 0.14) !important;
+    transition: transform 0.15s ease, background 0.15s ease !important;
+  }
+  .gat-ux-toggle-btn:hover {
+    background: #0f3460 !important;
+    transform: translateY(-1px) !important;
+  }
+  .gat-ux-dossier-collapsed > *:not(h2):not(.gat-ux-keep-visible) {
+    display: none !important;
+  }
+  .gat-ux-dossier-h2 {
+    cursor: pointer !important;
+    user-select: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+  }
+</style>
+<script id="gat-seo-progressive-ux">
+(function() {
+  var LBL = {
+    en: {
+      reveal: "Tap to Reveal Answer ▾",
+      hide: "Hide Answer ▴",
+      moreQ: "➕ Show All {n} Sample Exam Questions & Answers (Packs 1–4) ▾",
+      lessQ: "➖ Collapse Back to Top 4 Sample Questions ▴",
+      moreSongs: "🎵 Show All {n} Liturgical Audio Tracks (Shabbat, Shacharit & Brachot) ▾",
+      lessSongs: "➖ Show Only Top 4 Liturgical Tracks ▴",
+      openDoc: "Expand Dossier ▾",
+      closeDoc: "Collapse ▴"
+    },
+    he: {
+      reveal: "לחצו להצגת התשובה ▾",
+      hide: "הסתר תשובה ▴",
+      moreQ: "➕ הצג את כל {n} שאלות ותשובות הדוגמה לבית הדין ▾",
+      lessQ: "➖ צמצם חזרה ל-4 שאלות ראשונות ▴",
+      moreSongs: "🎵 הצג את כל {n} רצועות השמע ההלכתיות (שבת, שחרית וברכות) ▾",
+      lessSongs: "➖ הצג רק 4 רצועות ראשונות ▴",
+      openDoc: "פתיחת המדריך ▾",
+      closeDoc: "צמצם ▴"
+    },
+    fr: {
+      reveal: "Voir la réponse ▾",
+      hide: "Masquer ▴",
+      moreQ: "➕ Afficher les {n} questions et réponses types (Packs 1 à 4) ▾",
+      lessQ: "➖ Réduire aux 4 premières questions ▴",
+      moreSongs: "🎵 Afficher les {n} pistes audio liturgiques (Chabbat, Cha'harit & Brakhot) ▾",
+      lessSongs: "➖ Afficher uniquement les 4 premières pistes ▴",
+      openDoc: "Ouvrir le dossier ▾",
+      closeDoc: "Réduire ▴"
+    },
+    es: {
+      reveal: "Ver respuesta ▾",
+      hide: "Ocultar ▴",
+      moreQ: "➕ Mostrar las {n} preguntas y respuestas de muestra (Paquetes 1 a 4) ▾",
+      lessQ: "➖ Contraer a las 4 primeras preguntas ▴",
+      moreSongs: "🎵 Mostrar las {n} pistas de audio litúrgico (Shabat, Shajarit y Brajot) ▾",
+      lessSongs: "➖ Mostrar solo las 4 primeras pistas ▴",
+      openDoc: "Abrir dossier ▾",
+      closeDoc: "Contraer ▴"
+    },
+    de: {
+      reveal: "Antwort anzeigen ▾",
+      hide: "Ausblenden ▴",
+      moreQ: "➕ Alle {n} Beispielfragen & Antworten anzeigen (Pakete 1–4) ▾",
+      lessQ: "➖ Auf die ersten 4 Fragen reduzieren ▴",
+      moreSongs: "🎵 Alle {n} liturgischen Audio-Tracks anzeigen (Schabbat, Schacharit & Brachot) ▾",
+      lessSongs: "➖ Nur die ersten 4 Tracks anzeigen ▴",
+      openDoc: "Dossier öffnen ▾",
+      closeDoc: "Einklappen ▴"
+    },
+    ru: {
+      reveal: "Показать ответ ▾",
+      hide: "Скрыть ▴",
+      moreQ: "➕ Показать все {n} примеров вопросов и ответов (Пакеты 1–4) ▾",
+      lessQ: "➖ Свернуть до первых 4 вопросов ▴",
+      moreSongs: "🎵 Показать все {n} литургических аудио-треков (Шаббат, Шахарит и Брахот) ▾",
+      lessSongs: "➖ Показать только первые 4 трека ▴",
+      openDoc: "Развернуть ▾",
+      closeDoc: "Свернуть ▴"
+    }
+  };
+
+  function initProgressiveSeoUx() {
+    var htmlLang = (document.documentElement.getAttribute("lang") || "en").slice(0, 2).toLowerCase();
+    var t = LBL[htmlLang] || LBL.en;
+    var main = document.querySelector("main") || document.body;
+
+    // 1A. Group any large cluster of <details> question accordions (e.g. 100+ <details> cards)
+    var allDetails = Array.prototype.slice.call(main.querySelectorAll("details")).filter(function(d) {
+      return !d.closest("#gat-tab-faq-0, #gat-tab-faq-1, #gat-tab-faq-2, #gat-tab-faq-3, #gat-tab-faq-4, #gat-faq-pricing-legal, nav, header, aside");
+    });
+    if (allDetails.length > 6) {
+      allDetails.forEach(function(d, idx) {
+        if (idx === 0) d.setAttribute("open", "");
+        else d.removeAttribute("open");
+        if (idx >= 4) d.classList.add("gat-ux-details-hidden");
+      });
+      var dBtn = document.createElement("button");
+      dBtn.type = "button";
+      dBtn.className = "gat-ux-toggle-btn";
+      dBtn.setAttribute("data-nosnippet", "");
+      var dExpanded = false;
+      dBtn.textContent = t.moreQ.replace("{n}", String(allDetails.length));
+      var fourthDet = allDetails[3];
+      fourthDet.parentNode.insertBefore(dBtn, fourthDet.nextSibling);
+      dBtn.addEventListener("click", function() {
+        dExpanded = !dExpanded;
+        allDetails.forEach(function(d, i) {
+          if (i >= 4) d.classList.toggle("gat-ux-details-hidden", !dExpanded);
+        });
+        dBtn.textContent = dExpanded ? t.lessQ : t.moreQ.replace("{n}", String(allDetails.length));
+      });
+    }
+
+    // 1B. Find ALL non-<details> question headings (#1 • ..., #201 • ..., etc.) across h2, h3, h4, strong, div
+    var candidates = Array.prototype.slice.call(main.querySelectorAll("h2, h3, h4, article > div:first-child"));
+    var qRe = /^#\d+\s*[•\-—·:]/;
+    var qHeads = candidates.filter(function(el) {
+      if (el.closest("details")) return false;
+      var txt = (el.textContent || "").trim();
+      if (!qRe.test(txt)) return false;
+      var childMatch = Array.prototype.slice.call(el.querySelectorAll("h2, h3, h4")).some(function(c) {
+        return c !== el && qRe.test((c.textContent || "").trim());
+      });
+      return !childMatch;
+    });
+
+    function findOutermostSingleQuestionCard(h) {
+      var cur = h;
+      while (cur.parentElement && cur.parentElement !== main && cur.parentElement !== document.body) {
+        var p = cur.parentElement;
+        if (p.tagName === "MAIN" || p.tagName === "BODY") break;
+        var qCount = 0;
+        for (var i = 0; i < qHeads.length; i++) {
+          if (p.contains(qHeads[i])) {
+            qCount++;
+            if (qCount > 1) break;
+          }
+        }
+        if (qCount !== 1) break;
+        if (p.querySelector("table")) break;
+        cur = p;
+      }
+      return cur;
+    }
+
+    if (qHeads.length > 1) {
+      var qCards = [];
+      qHeads.forEach(function(h, idx) {
+        var card = findOutermostSingleQuestionCard(h);
+        if (card === h) {
+          var wrap = document.createElement("div");
+          h.parentNode.insertBefore(wrap, h);
+          var node = h;
+          while (node) {
+            var next = node.nextSibling;
+            wrap.appendChild(node);
+            if (!next || (next.nodeType === 1 && (qHeads.indexOf(next) !== -1 || (next.querySelector && qHeads.some(function(qh){ return next.contains(qh); })) || next.tagName === "H2" || next.tagName === "SECTION"))) {
+              break;
+            }
+            node = next;
+          }
+          card = wrap;
+        }
+
+        card.classList.add("gat-ux-q-card");
+        h.classList.add("gat-ux-q-header");
+
+        var walker = card;
+        while (walker && walker !== h) {
+          var nextStep = null;
+          Array.prototype.slice.call(walker.children).forEach(function(child) {
+            if (child === h || child.contains(h)) {
+              nextStep = child;
+            } else {
+              var isBeforeH = (h.compareDocumentPosition(child) & Node.DOCUMENT_POSITION_PRECEDING) !== 0;
+              var childTxtLen = (child.textContent || "").trim().length;
+              if (isBeforeH && childTxtLen < 120) {
+                // keep small category badge visible
+              } else {
+                child.classList.add("gat-ux-q-answer-part");
+              }
+            }
+          });
+          walker = nextStep;
+        }
+
+        var pill = document.createElement("span");
+        pill.className = "gat-ux-q-pill";
+        pill.setAttribute("data-nosnippet", "");
+        var isOpen = (idx === 0);
+        if (isOpen) card.classList.add("gat-ux-open");
+        pill.textContent = isOpen ? t.hide : t.reveal;
+        h.appendChild(pill);
+
+        h.addEventListener("click", function() {
+          var nowOpen = card.classList.toggle("gat-ux-open");
+          pill.textContent = nowOpen ? t.hide : t.reveal;
+        });
+
+        if (idx >= 4) {
+          card.classList.add("gat-ux-q-extra-hidden");
+        }
+        qCards.push(card);
+      });
+
+      if (qCards.length > 4) {
+        var extraBetweenNodes = [];
+        for (var k = 4; k < qCards.length; k++) {
+          var prevEl = qCards[k].previousElementSibling;
+          if (prevEl && qCards.indexOf(prevEl) === -1 && !prevEl.querySelector("table") && (prevEl.textContent || "").length < 400) {
+            prevEl.classList.add("gat-ux-q-extra-hidden");
+            extraBetweenNodes.push(prevEl);
+          }
+        }
+
+        var qBtn = document.createElement("button");
+        qBtn.type = "button";
+        qBtn.className = "gat-ux-toggle-btn";
+        qBtn.setAttribute("data-nosnippet", "");
+        var qExpanded = false;
+        qBtn.textContent = t.moreQ.replace("{n}", String(qCards.length));
+        var fourthCard = qCards[3];
+        fourthCard.parentNode.insertBefore(qBtn, fourthCard.nextSibling);
+
+        qBtn.addEventListener("click", function() {
+          qExpanded = !qExpanded;
+          qCards.forEach(function(c, i) {
+            if (i >= 4) c.classList.toggle("gat-ux-q-extra-hidden", !qExpanded);
+          });
+          extraBetweenNodes.forEach(function(n) {
+            n.classList.toggle("gat-ux-q-extra-hidden", !qExpanded);
+          });
+          qBtn.textContent = qExpanded ? t.lessQ : t.moreQ.replace("{n}", String(qCards.length));
+        });
+      }
+    }
+
+    // 2. Progressive 28-Track Liturgical Audio Syllabus Table (Show top 4 + 1-tap Expand All 28)
+    var tables = Array.prototype.slice.call(main.querySelectorAll("table"));
+    tables.forEach(function(tbl) {
+      if (tbl.innerHTML.indexOf("module=songs-prayers") === -1 && tbl.innerHTML.indexOf("Lecha Dodi") === -1 && tbl.innerHTML.indexOf("לכה דודי") === -1) {
+        return;
+      }
+      var rows = Array.prototype.slice.call(tbl.querySelectorAll("tbody tr"));
+      if (!rows.length) {
+        rows = Array.prototype.slice.call(tbl.querySelectorAll("tr")).filter(function(r) {
+          return !r.querySelector("th");
+        });
+      }
+      if (rows.length > 4) {
+        rows.forEach(function(r, idx) {
+          if (idx >= 4) r.classList.add("gat-ux-song-row-hidden");
+        });
+        var sBtn = document.createElement("button");
+        sBtn.type = "button";
+        sBtn.className = "gat-ux-toggle-btn";
+        sBtn.setAttribute("data-nosnippet", "");
+        var sExpanded = false;
+        sBtn.textContent = t.moreSongs.replace("{n}", String(rows.length));
+        tbl.parentNode.insertBefore(sBtn, tbl.nextSibling);
+
+        sBtn.addEventListener("click", function() {
+          sExpanded = !sExpanded;
+          rows.forEach(function(r, idx) {
+            if (idx >= 4) r.classList.toggle("gat-ux-song-row-hidden", !sExpanded);
+          });
+          sBtn.textContent = sExpanded ? t.lessSongs : t.moreSongs.replace("{n}", String(rows.length));
+        });
+      }
+    });
+
+    // 3. Fold heavy secondary reference tables below the fold
+    var allH2s = Array.prototype.slice.call(main.querySelectorAll("h2"));
+    allH2s.forEach(function(h2) {
+      var txt = (h2.textContent || "").trim();
+      if (qRe.test(txt)) return;
+      if (h2.closest("#gat-8-real-world-consequences-private-giyur")) return;
+      var isSecondaryRef = (
+        txt.indexOf("Statutory Authority Table") !== -1 ||
+        txt.indexOf("טבלת אסמכתאות חוקיות") !== -1 ||
+        txt.indexOf("Private Law Firms") !== -1 ||
+        txt.indexOf("משרדי עורכי דין") !== -1 ||
+        txt.indexOf("Cabinets d'avocats") !== -1 ||
+        txt.indexOf("Bufetes de abogados") !== -1 ||
+        txt.indexOf("Private Anwaltskanzleien") !== -1 ||
+        txt.indexOf("Частные адвокаты") !== -1 ||
+        txt.indexOf("Official Statutory Playbooks") !== -1 ||
+        txt.indexOf("מדריכי עומק משפטיים") !== -1
+      );
+      if (!isSecondaryRef) return;
+      var box = h2.parentElement;
+      if (!box || box === main || box.querySelectorAll("h2").length > 1) return;
+
+      box.classList.add("gat-ux-dossier-collapsed");
+      h2.classList.add("gat-ux-dossier-h2");
+      var badge = document.createElement("span");
+      badge.className = "gat-ux-q-pill";
+      badge.setAttribute("data-nosnippet", "");
+      badge.textContent = t.openDoc;
+      h2.appendChild(badge);
+
+      h2.addEventListener("click", function() {
+        var collapsed = box.classList.toggle("gat-ux-dossier-collapsed");
+        badge.textContent = collapsed ? t.openDoc : t.closeDoc;
+      });
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initProgressiveSeoUx);
+  } else {
+    initProgressiveSeoUx();
+  }
+})();
+</script>
+<!-- GAT_PROGRESSIVE_SEO_UX_END -->
 </body>
 </html>
