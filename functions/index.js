@@ -1147,7 +1147,7 @@ exports.auditDoc = onRequest(
         console.error("spok_support_tickets write error:", dbErr);
       }
 
-      const targetAdminWa = String(process.env.SPOK_ADMIN_ALERT_PHONE || "").replace(/[^0-9]/g, "");
+      const targetAdminWa = String(process.env.SPOK_ADMIN_ALERT_PHONE || "972539332613").replace(/[^0-9]/g, "");
       const idInstance = process.env.GREEN_API_ID_INSTANCE || "710722709218";
       const apiTokenInstance = process.env.GREEN_API_TOKEN_INSTANCE || "";
 
@@ -1512,7 +1512,8 @@ exports.auditDoc = onRequest(
       if (req.body.mode === "admin_dismiss_checkout_intent") {
         const waDigits = normalizePhoneDigits(req.body.phone || req.body.waPhone || "");
         if (waDigits) {
-          await db.collection("checkout_intents").doc(waDigits).set({ status: "dismissed", updatedAtMs: Date.now() }, { merge: true });
+          await syncAnonDossierToWaUser(db, uid, { prevAnonUid: req.body.prevAnonUid || req.body.anonUid || req.body.uid, anonPartnerId: req.body.anonPartnerId });
+      await db.collection("checkout_intents").doc(waDigits).set({ status: "dismissed", updatedAtMs: Date.now() }, { merge: true });
         }
         return res.status(200).json({ ok: true });
       }
@@ -1626,6 +1627,7 @@ exports.auditDoc = onRequest(
       const now = Date.now();
       const ilTimeStr = new Date(now).toLocaleString("en-GB", { timeZone: "Asia/Jerusalem" });
 
+      await syncAnonDossierToWaUser(db, uid, { prevAnonUid: req.body.prevAnonUid || req.body.anonUid || req.body.uid, anonPartnerId: req.body.anonPartnerId });
       await db.collection("checkout_intents").doc(waDigits).set({
         uid,
         waPhone: waDigits,
@@ -1682,6 +1684,7 @@ exports.auditDoc = onRequest(
       const now = Date.now();
       const ilTimeStr = new Date(now).toLocaleString("en-GB", { timeZone: "Asia/Jerusalem" });
 
+      await syncAnonDossierToWaUser(db, uid, { prevAnonUid: req.body.prevAnonUid || req.body.anonUid || req.body.uid, anonPartnerId: req.body.anonPartnerId });
       await db.collection("checkout_intents").doc(waDigits).set({
         uid: "wa_" + waDigits,
         waPhone: waDigits,
@@ -4202,7 +4205,8 @@ ${dynamicSiteBrain}${trackBlueprintAiContext}
         if (req.body.mode === "wa_verify_login") {
           const code = String(req.body.code || "").replace(/\D/g, "");
           const token = String(req.body.token || "").trim();
-          const prevAnonUid = String(req.body.prevAnonUid || "").trim();
+          const prevAnonUid = String(req.body.prevAnonUid || req.body.anonUid || "").trim();
+          await syncAnonDossierToWaUser(db, waUid, { prevAnonUid, anonPartnerId: req.body.anonPartnerId });
 
           const uSnap = await userRef.get();
           if (!uSnap.exists) {
@@ -4302,6 +4306,224 @@ ${dynamicSiteBrain}${trackBlueprintAiContext}
       } catch (waErr) {
         console.error("wa_auth error:", waErr);
         return res.status(500).json({ ok: false, error: waErr.message || String(waErr) });
+      }
+    }
+
+    
+    // === GAT CLOUDFLARE R2 CONCIERGE SUBMISSION ENDPOINT (ZERO CLIENT FIRESTORE WRITES) ===
+    if (req.body && req.body.mode === "submit_concierge_lead") {
+      try {
+        const db = admin.firestore();
+        const b = req.body || {};
+        const orderSummary = (b.orderSummary && typeof b.orderSummary === "object") ? b.orderSummary : {};
+        const rawWa = String(b.waPhone || orderSummary.whatsapp || "").trim();
+        const waDigits = normalizePhoneDigits(rawWa);
+        let targetUid = String(b.uid || orderSummary.uid || "").trim().replace(/[^a-zA-Z0-9_:-]/g, "");
+        if (waDigits && waDigits.length >= 8) {
+          targetUid = "wa_" + waDigits;
+        } else if (!targetUid || targetUid === "anon" || targetUid.startsWith("anon_")) {
+          targetUid = "wa_lead_" + Date.now();
+        }
+        orderSummary.uid = targetUid;
+        orderSummary.updatedAtMs = Date.now();
+        const orderId = String(orderSummary.orderId || ("GAT-" + Math.floor(100000 + Math.random() * 900000)));
+        const stagedFiles = Array.isArray(b.files) ? b.files.slice(0, 6) : [];
+        const userRef = db.collection("users").doc(targetUid);
+        const docsCol = userRef.collection("uploaded_docs");
+        const cFilesCol = userRef.collection("concierge_files");
+
+        let r2StoredCount = 0;
+        for (let i = 0; i < stagedFiles.length; i++) {
+          const sf = stagedFiles[i] || {};
+          const cleanB64 = String(sf.base64Data || "").replace(/^data:[^;]+;base64,/, "");
+          if (!cleanB64) continue;
+          const docId = `concierge_${orderId.toLowerCase().replace(/[^a-z0-9]/g, "")}_${i}`;
+          const r2Key = `vault/${targetUid}/${docId}.json`;
+          const mimeType = String(sf.mimeType || "image/jpeg").slice(0, 64);
+          let storedInR2 = false;
+          if (getR2Config().configured) {
+            const putRes = await r2SignedRequest(
+              "PUT",
+              r2Key,
+              JSON.stringify({
+                docId,
+                uid: targetUid,
+                orderId,
+                fileName: String(sf.name || `file_${i}`),
+                updatedAt: Date.now(),
+                pages: [{ idx: 0, mimeType, base64Data: cleanB64 }]
+              })
+            ).catch(() => ({ ok: false }));
+            storedInR2 = Boolean(putRes && putRes.ok);
+            if (storedInR2) r2StoredCount++;
+          }
+          await docsCol.doc(docId).set({
+            docId,
+            slotKey: "concierge",
+            docType: String(orderSummary.serviceName || "Concierge Upload"),
+            fileName: String(sf.name || `file_${i}`),
+            r2Key,
+            storedInR2,
+            pageCount: 1,
+            updatedAt: Date.now()
+          }, { merge: true });
+          await cFilesCol.doc(`file_${i}`).set({
+            orderId,
+            idx: i,
+            name: String(sf.name || `file_${i}`),
+            sizeKb: Number(sf.sizeKb || 0),
+            mimeType,
+            r2Key,
+            storedInR2,
+            uploadedAtIso: new Date().toISOString()
+          }, { merge: true });
+        }
+
+        await userRef.set({
+          uid: targetUid,
+          ...(waDigits.length >= 8 ? { whatsappDigits: waDigits } : {}),
+          ...(orderSummary.name ? { payerName: orderSummary.name } : {}),
+          hasConciergeOrder: true,
+          conciergeOrderUpdatedAtMs: Date.now(),
+          conciergeOrder: orderSummary,
+          updatedAtMs: Date.now()
+        }, { merge: true });
+
+        const primaryAdminPhone = String(process.env.SPOK_ADMIN_ALERT_PHONE || "972539332613").replace(/[^0-9]/g, "") || "972539332613";
+
+      // ======================================================================
+      // 0B-1. COLD WHATSAPP CONTACT-SHARE REFERRAL AUTO-PROVISIONING
+      if (!ADMIN_COPILOT_PHONES.has(senderDigits)) {
+        try {
+          const refWaUid = `wa_${senderDigits}`;
+          const refUserRef = db.collection("users").doc(refWaUid);
+          const refUserSnap = await refUserRef.get();
+          if (!refUserSnap.exists) {
+            const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+            let genPass = "";
+            for (let i = 0; i < 6; i++) {
+              if (i === 3) genPass += "-";
+              genPass += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            const senderPushName = String((body.senderData && body.senderData.senderName) || "").trim();
+            await refUserRef.set({
+              uid: refWaUid,
+              whatsappDigits: senderDigits,
+              payerName: senderPushName || "",
+              permanentPassCode: genPass,
+              leadSource: "whatsapp_direct_referral",
+              createdAtMs: Date.now(),
+              updatedAtMs: Date.now()
+            }, { merge: true });
+            await sendGreenApiWhatsApp(
+              `${primaryAdminPhone}@c.us`,
+              `🌱 *NEW DIRECT WHATSAPP CONTACT-SHARE LEAD*\n` +
+              `• *Phone:* +${senderDigits}${senderPushName ? ` (${senderPushName})` : ""}\n` +
+              `• *Pass Code:* \`${genPass}\`\n` +
+              `• *First Message:* "${cleanText.slice(0, 250)}"\n\n` +
+              `🤖 *Spok AI is handling initial triage.* Send \`!say ${senderDigits} <msg>\` anytime to jump in.`
+            ).catch(() => {});
+          }
+        } catch (refErr) {
+          console.warn("Contact-share auto-provision warning:", refErr);
+        }
+      }
+
+      // 0B-2. WHATSAPP IMAGE/PDF -> CLOUDFLARE R2 AUTO-VAULT + GEMINI VISION SCAN
+      // ======================================================================
+      if (mediaDownloadUrl && !ADMIN_COPILOT_PHONES.has(senderDigits)) {
+        try {
+          const mediaResp = await fetch(mediaDownloadUrl);
+          if (mediaResp.ok) {
+            const arrBuf = await mediaResp.arrayBuffer();
+            const b64Media = Buffer.from(arrBuf).toString("base64");
+            const targetWaUid = `wa_${senderDigits}`;
+            const docId = `wa_media_${Date.now()}`;
+            const r2Key = `vault/${targetWaUid}/${docId}.json`;
+            let storedInR2 = false;
+            if (b64Media.length > 0 && b64Media.length <= 4500000 && getR2Config().configured) {
+              const putRes = await r2SignedRequest(
+                "PUT",
+                r2Key,
+                JSON.stringify({
+                  docId,
+                  uid: targetWaUid,
+                  fileName: mediaFileName,
+                  caption: mediaCaption,
+                  updatedAt: Date.now(),
+                  pages: [{ idx: 0, mimeType: mediaMimeType, base64Data: b64Media }]
+                })
+              ).catch(() => ({ ok: false }));
+              storedInR2 = Boolean(putRes && putRes.ok);
+            }
+            await db.collection("users").doc(targetWaUid).collection("uploaded_docs").doc(docId).set({
+              docId,
+              slotKey: "whatsapp_upload",
+              docType: mediaCaption || "WhatsApp Document Upload",
+              fileName: mediaFileName,
+              r2Key,
+              storedInR2,
+              pageCount: 1,
+              updatedAt: Date.now()
+            }, { merge: true });
+
+            // Run Gemini Vision forensic readout on image/PDF
+            const apiKeyV = GEMINI_API_KEY.value() || process.env.GEMINI_API_KEY;
+            let visionReadout = "";
+            if (apiKeyV && b64Media.length > 0 && /^(image\/|application\/pdf)/i.test(mediaMimeType)) {
+              const visionPrompt =
+                "You are a senior Israeli Aliyah & Giyur forensic document examiner. Read this uploaded document image carefully and output a compact 4-bullet forensic summary: " +
+                "(1) Exact Document Type, Issuing Authority/Registrar/Rabbi, Issue Date & File/Registration Number; " +
+                "(2) Exact Full Names (both English AND any Hebrew/Aramaic names on the document, e.g., Ketubah Line 3 names, parents' names, birth/death dates, cemetery name); " +
+                "(3) Verification Seals/Stamps (is there a physical raised seal, registrar signature, or Hague Apostille? Does it carry a disclaimer like 'For Genealogical Purposes Only'?); " +
+                "(4) Clerk Friction Points under Misrad HaPanim Nohal 5.2.0001 / JAFI Section 4a (e.g., English vs. Hebrew name reconciliation needed, NY PHL 4174 genealogical stamp explanation needed, missing Apostille, or expired >6-month police check as of December 2026).";
+              const vData = await callGeminiWithRetry(apiKeyV, {
+                contents: [{
+                  role: "user",
+                  parts: [
+                    { text: visionPrompt },
+                    { inlineData: { mimeType: mediaMimeType, data: b64Media } }
+                  ]
+                }],
+                generationConfig: { temperature: 0.1, maxOutputTokens: 450 }
+              }).catch(() => null);
+              visionReadout = String(
+                (vData && vData.candidates && vData.candidates[0] && vData.candidates[0].content && vData.candidates[0].content.parts && vData.candidates[0].content.parts[0] && vData.candidates[0].content.parts[0].text) || ""
+              ).trim();
+            }
+
+            if (visionReadout) {
+              cleanText = `${cleanText}\n\n[ATTACHED WHATSAPP DOCUMENT VISION SCAN (${mediaFileName}):\n${visionReadout}]`;
+            }
+
+            await sendGreenApiWhatsApp(
+              `${primaryAdminPhone}@c.us`,
+              `📸 *WHATSAPP DOCUMENT SAVED TO CLOUDFLARE R2*\n` +
+              `• *From:* +${senderDigits}\n` +
+              `• *R2 Key:* \`${r2Key}\` (${storedInR2 ? "✅ Saved" : "⚠️ Meta only"})\n` +
+              (mediaCaption ? `• *Caption:* "${mediaCaption}"\n` : "") +
+              (visionReadout ? `\n🔍 *Gemini Vision Forensic Scan:*\n${visionReadout.slice(0, 900)}` : "")
+            ).catch(() => {});
+          }
+        } catch (mediaErr) {
+          console.warn("WhatsApp media R2/Vision warning:", mediaErr);
+        }
+      }
+        const alertMsg = [
+          `🤝 *NEW VETTED TEAM CONCIERGE SUBMISSION (${orderId})*`,
+          `• *Client:* ${orderSummary.name || "Applicant"} (${orderSummary.whatsapp || targetUid})`,
+          `• *Service:* ${orderSummary.serviceName || "N/A"} (${orderSummary.priceTier || ""})`,
+          `• *Region / Track:* ${orderSummary.region || "N/A"} | ${orderSummary.track || "N/A"}`,
+          `• *Cloudflare R2 Files:* ${r2StoredCount}/${stagedFiles.length} saved in \`vault/${targetUid}/\``,
+          orderSummary.notes ? `\n📝 *Client Notes (#7):*\n${orderSummary.notes}` : "",
+          `\n🕹️ *Reply as Spok:* \`!say ${waDigits || targetUid} <msg>\``
+        ].filter(Boolean).join("\n");
+        await sendGreenApiWhatsApp(`${primaryAdminPhone}@c.us`, alertMsg).catch(() => {});
+
+        return res.status(200).json({ ok: true, uid: targetUid, orderId, r2StoredCount });
+      } catch (cErr) {
+        console.error("submit_concierge_lead error:", cErr);
+        return res.status(500).json({ ok: false, error: cErr.message || "Could not save concierge lead" });
       }
     }
 
@@ -5036,12 +5258,181 @@ exports.paymentWebhook = onRequest(
 // ============================================================================
 // GREEN-API + GEMINI 3.8 FLASH 24/7 WHATSAPP AI GATEKEEPER & TECH SUPPORT
 // ============================================================================
+
+// === GAT_COPILOT_AND_DOSSIER_MERGE_HELPERS_V1 ===
+function mergeDossierObjects(baseDossier, incomingDossier) {
+  const a = (baseDossier && typeof baseDossier === "object") ? baseDossier : {};
+  const b = (incomingDossier && typeof incomingDossier === "object") ? incomingDossier : {};
+  if (!Object.keys(a).length && !Object.keys(b).length) return null;
+  const turnsA = Array.isArray(a.recentTurns) ? a.recentTurns : [];
+  const turnsB = Array.isArray(b.recentTurns) ? b.recentTurns : [];
+  const seen = new Set();
+  const mergedTurns = [];
+  for (const t of [...turnsA, ...turnsB]) {
+    if (!t || typeof t.text !== "string" || !t.text.trim()) continue;
+    const key = `${t.role || "user"}_${t.ts || 0}_${t.text.trim().slice(0, 80)}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      mergedTurns.push({
+        role: t.role === "model" ? "model" : "user",
+        text: t.text.trim(),
+        ts: Number(t.ts || Date.now()),
+        ...(t.via ? { via: t.via } : {})
+      });
+    }
+  }
+  mergedTurns.sort((x, y) => (x.ts || 0) - (y.ts || 0));
+  const finalTurns = mergedTurns.slice(-24);
+  const topics = Array.from(new Set([...(Array.isArray(a.discussedTopics) ? a.discussedTopics : []), ...(Array.isArray(b.discussedTopics) ? b.discussedTopics : [])])).slice(0, 15);
+  const skus = Array.from(new Set([...(Array.isArray(a.recommendedSkus) ? a.recommendedSkus : []), ...(Array.isArray(b.recommendedSkus) ? b.recommendedSkus : [])])).slice(0, 10);
+  return Object.assign({}, a, b, {
+    firstName: b.firstName || a.firstName || "",
+    partnerName: b.partnerName || a.partnerName || "",
+    primaryGoal: b.primaryGoal || a.primaryGoal || "",
+    locationStatus: b.locationStatus || a.locationStatus || "",
+    relationshipStatus: b.relationshipStatus || a.relationshipStatus || "",
+    courtType: b.courtType || a.courtType || "",
+    lastLang: b.lastLang || a.lastLang || "en",
+    discussedTopics: topics,
+    recommendedSkus: skus,
+    recentTurns: finalTurns,
+    turnCount: Math.max(Number(a.turnCount || 0), Number(b.turnCount || 0), Math.ceil(finalTurns.length / 2)),
+    updatedAtMs: Date.now()
+  });
+}
+
+async function syncAnonDossierToWaUser(db, waUid, opts = {}) {
+  try {
+    if (!waUid || !waUid.startsWith("wa_")) return null;
+    const prevAnonUid = String(opts.prevAnonUid || "").trim();
+    const anonPartnerId = String(opts.anonPartnerId || "").trim();
+    const userRef = db.collection("users").doc(waUid);
+    const waDossierRef = db.collection("ai_partner_dossiers").doc(waUid);
+
+    const [uSnap, waDosSnap] = await Promise.all([userRef.get(), waDossierRef.get()]);
+    const uData = uSnap.exists ? (uSnap.data() || {}) : {};
+    let mergedDossier = mergeDossierObjects(
+      waDosSnap.exists ? waDosSnap.data() : null,
+      uData.aiPartnerDossier || null
+    );
+
+    if (prevAnonUid && prevAnonUid !== waUid && !prevAnonUid.startsWith("wa_")) {
+      const [anonUserSnap, anonDosSnap1] = await Promise.all([
+        db.collection("users").doc(prevAnonUid).get(),
+        db.collection("ai_partner_dossiers").doc(prevAnonUid).get()
+      ]);
+      if (anonUserSnap.exists) {
+        const ad = anonUserSnap.data() || {};
+        if (ad.aiPartnerDossier) mergedDossier = mergeDossierObjects(mergedDossier, ad.aiPartnerDossier);
+      }
+      if (anonDosSnap1.exists) {
+        mergedDossier = mergeDossierObjects(mergedDossier, anonDosSnap1.data());
+      }
+    }
+
+    if (anonPartnerId && anonPartnerId !== waUid) {
+      const anonDosSnap2 = await db.collection("ai_partner_dossiers").doc(anonPartnerId).get();
+      if (anonDosSnap2.exists) {
+        mergedDossier = mergeDossierObjects(mergedDossier, anonDosSnap2.data());
+      }
+    }
+
+    if (mergedDossier && Array.isArray(mergedDossier.recentTurns) && mergedDossier.recentTurns.length > 0) {
+      await Promise.all([
+        userRef.set({ aiPartnerDossier: mergedDossier, updatedAtMs: Date.now() }, { merge: true }),
+        waDossierRef.set(mergedDossier, { merge: true })
+      ]);
+    }
+    return mergedDossier;
+  } catch (err) {
+    console.warn("syncAnonDossierToWaUser non-fatal:", err);
+    return null;
+  }
+}
+
+async function appendTurnToWaDossier(db, waDigits, role, text, via = "whatsapp", extraUserFields = {}) {
+  const cleanDigits = normalizePhoneDigits(waDigits);
+  if (!cleanDigits || cleanDigits.length < 8) return null;
+  const waUid = `wa_${cleanDigits}`;
+  const userRef = db.collection("users").doc(waUid);
+  const dosRef = db.collection("ai_partner_dossiers").doc(waUid);
+  const [uSnap, dSnap] = await Promise.all([userRef.get(), dosRef.get()]);
+  const uData = uSnap.exists ? (uSnap.data() || {}) : {};
+  const dData = dSnap.exists ? (dSnap.data() || {}) : {};
+  let dossier = mergeDossierObjects(dData, uData.aiPartnerDossier || {}) || {
+    firstName: uData.payerName ? String(uData.payerName).split(" ")[0] : "",
+    lastLang: uData.lang || "en",
+    recentTurns: [],
+    discussedTopics: [],
+    recommendedSkus: [],
+    turnCount: 0
+  };
+  const turns = Array.isArray(dossier.recentTurns) ? [...dossier.recentTurns] : [];
+  turns.push({
+    role: role === "model" ? "model" : "user",
+    text: String(text || "").trim(),
+    ts: Date.now(),
+    via
+  });
+  dossier.recentTurns = turns.slice(-24);
+  dossier.turnCount = Math.ceil(dossier.recentTurns.length / 2);
+  dossier.updatedAtMs = Date.now();
+  await Promise.all([
+    userRef.set(Object.assign({
+      uid: waUid,
+      whatsappDigits: cleanDigits,
+      aiPartnerDossier: dossier,
+      updatedAtMs: Date.now()
+    }, extraUserFields), { merge: true }),
+    dosRef.set(dossier, { merge: true })
+  ]);
+  return dossier;
+}
+
+function buildGeminiMultiTurnContents(recentTurns, latestUserText) {
+  const raw = [];
+  if (Array.isArray(recentTurns)) {
+    for (const t of recentTurns.slice(-16)) {
+      if (!t || typeof t.text !== "string" || !t.text.trim()) continue;
+      raw.push({
+        role: t.role === "model" ? "model" : "user",
+        text: t.text.trim()
+      });
+    }
+  }
+  if (latestUserText && String(latestUserText).trim()) {
+    const cleanLatest = String(latestUserText).trim();
+    const last = raw[raw.length - 1];
+    if (!last || last.role !== "user" || last.text !== cleanLatest) {
+      raw.push({ role: "user", text: cleanLatest });
+    }
+  }
+  while (raw.length > 0 && raw[0].role !== "user") {
+    raw.shift();
+  }
+  const contents = [];
+  for (const item of raw) {
+    const prev = contents[contents.length - 1];
+    if (prev && prev.role === item.role) {
+      prev.parts[0].text += "\n\n" + item.text;
+    } else {
+      contents.push({ role: item.role, parts: [{ text: item.text }] });
+    }
+  }
+  if (contents.length === 0) {
+    contents.push({ role: "user", parts: [{ text: String(latestUserText || "Hello").trim() }] });
+  } else if (contents[contents.length - 1].role !== "user") {
+    contents.push({ role: "user", parts: [{ text: String(latestUserText || "Please continue.").trim() }] });
+  }
+  return contents;
+}
+// === END GAT_COPILOT_AND_DOSSIER_MERGE_HELPERS_V1 ===
+
 exports.greenApiWebhook = onRequest(
   { cors: true, secrets: [GEMINI_API_KEY], timeoutSeconds: 120 },
   async (req, res) => {
     if (req.method !== "POST") return res.status(200).send("GreenAPI Webhook Active");
     try {
-      // Optional Bearer token check if configured in GreenAPI console
       const expectedToken = process.env.GREEN_API_WEBHOOK_TOKEN || "";
       if (expectedToken) {
         const authHeader = String(req.headers.authorization || "");
@@ -5051,9 +5442,34 @@ exports.greenApiWebhook = onRequest(
       }
 
       const body = req.body || {};
-      // Only respond to incoming user messages (ignore outgoing status notifications & group chats)
-      if (body.typeWebhook !== "incomingMessageReceived") {
-        return res.status(200).json({ ok: true, ignored: body.typeWebhook || "non_incoming" });
+      const webhookType = String(body.typeWebhook || "");
+      const db = admin.firestore();
+
+      // 0A. AUTO-LOG MANUAL OUTGOING MESSAGES SENT DIRECTLY FROM THE 052-582-2005 WHATSAPP HANDSET/APP
+      if (webhookType === "outgoingMessageReceived") {
+        const senderDataOut = body.senderData || {};
+        const chatIdOut = String(senderDataOut.chatId || "");
+        if (chatIdOut.endsWith("@c.us")) {
+          const msgDataOut = body.messageData || {};
+          const textOut =
+            (msgDataOut.textMessageData && msgDataOut.textMessageData.textMessage) ||
+            (msgDataOut.extendedTextMessageData && msgDataOut.extendedTextMessageData.text) ||
+            "";
+          const cleanOut = String(textOut || "").trim();
+          const recipDigits = normalizePhoneDigits(chatIdOut.replace("@c.us", ""));
+          if (cleanOut && recipDigits && !["972539332613", "972534742332", "972525822005"].includes(recipDigits)) {
+            await appendTurnToWaDossier(db, recipDigits, "model", cleanOut, "whatsapp_manual_handset", {
+              humanTakeover: true,
+              humanTakeoverAtMs: Date.now()
+            });
+            return res.status(200).json({ ok: true, loggedManualOutgoing: true, recipDigits, humanTakeover: true });
+          }
+        }
+        return res.status(200).json({ ok: true, ignored: "outgoing_non_client" });
+      }
+
+      if (webhookType !== "incomingMessageReceived") {
+        return res.status(200).json({ ok: true, ignored: webhookType || "non_incoming" });
       }
 
       const senderData = body.senderData || {};
@@ -5063,21 +5479,26 @@ exports.greenApiWebhook = onRequest(
       }
 
       const msgData = body.messageData || {};
+      const fileData = msgData.fileMessageData || null;
+      const mediaDownloadUrl = String((fileData && fileData.downloadUrl) || msgData.downloadUrl || "").trim();
+      const mediaMimeType = String((fileData && fileData.mimeType) || "image/jpeg").trim() || "image/jpeg";
+      const mediaFileName = String((fileData && fileData.fileName) || `wa_doc_${Date.now()}.jpg`).trim();
+      const mediaCaption = String((fileData && fileData.caption) || msgData.caption || "").trim();
+
       const textMsg =
         (msgData.textMessageData && msgData.textMessageData.textMessage) ||
         (msgData.extendedTextMessageData && msgData.extendedTextMessageData.text) ||
+        mediaCaption ||
         "";
-      const cleanText = String(textMsg || "").trim();
-      if (!cleanText) {
+      let cleanText = String(textMsg || "").trim();
+      if (!cleanText && !mediaDownloadUrl) {
         return res.status(200).json({ ok: true, ignored: "empty_or_media_only" });
       }
+      if (!cleanText && mediaDownloadUrl) {
+        cleanText = "[User uploaded a document photo/file on WhatsApp]";
+      }
 
-      // ======================================================================
-      // 0. ZEHUT MAKE.COM PASSTHROUGH (Protects Zehut on the same $12 instance!)
-      //    If the message is a Zehut verification ("Tap the Send button to verify"
-      //    or "לחץ על כפתור שלח כדי לאמת" or a 20-char Zehut authCode), forward
-      //    the exact webhook body to Make.com and DO NOT reply with GAT AI!
-      // ======================================================================
+      // 0B. ZEHUT MAKE.COM PASSTHROUGH (Protects Zehut on the same $12 instance!)
       const has20CharToken = /\b[A-Za-z0-9]{20}\b/.test(cleanText);
       const isZehutMsg =
         has20CharToken && (
@@ -5087,7 +5508,6 @@ exports.greenApiWebhook = onRequest(
         );
 
       if (isZehutMsg) {
-        // Never forward synthetic TEST_ messages to Make.com so Make's Firestore module never pauses on a non-existent doc ID!
         if (String(body.idMessage || "").startsWith("TEST_")) {
           return res.status(200).json({ ok: true, routedTo: "zehut_make_dry_run" });
         }
@@ -5099,7 +5519,6 @@ exports.greenApiWebhook = onRequest(
         return res.status(200).json({ ok: true, routedTo: "zehut_make" });
       }
 
-      const db = admin.firestore();
       const idMessage = String(body.idMessage || "");
       if (idMessage) {
         const dedupRef = db.collection("wa_dedup").doc(idMessage);
@@ -5111,6 +5530,127 @@ exports.greenApiWebhook = onRequest(
       }
 
       const senderDigits = normalizePhoneDigits(chatId.replace("@c.us", ""));
+      const ADMIN_COPILOT_PHONES = new Set(["972539332613", "972534742332"]);
+      const primaryAdminPhone = String(process.env.SPOK_ADMIN_ALERT_PHONE || "972539332613").replace(/[^0-9]/g, "") || "972539332613";
+
+      // ======================================================================
+      // 0C. mIRC-STYLE ADMIN CO-PILOT COMMANDS (!say, !spok, !pause, !who)
+      // ======================================================================
+      if (ADMIN_COPILOT_PHONES.has(senderDigits) && cleanText.startsWith("!")) {
+        const sayMatch = cleanText.match(/^!say\s+\+?([0-9][0-9\s-]{6,18})\s+([\s\S]+)$/i);
+        if (sayMatch) {
+          const targetDigits = normalizePhoneDigits(sayMatch[1]);
+          const msgToSend = sayMatch[2].trim();
+          const sentRes = await sendGreenApiWhatsApp(`${targetDigits}@c.us`, msgToSend);
+          await appendTurnToWaDossier(db, targetDigits, "model", msgToSend, "copilot_mirc_say", {
+            humanTakeover: true,
+            humanTakeoverAtMs: Date.now()
+          });
+          await sendGreenApiWhatsApp(
+            chatId,
+            `🕹️ *mIRC Co-Pilot Sent as Spok -> +${targetDigits}*\n` +
+            `• Delivery: ${sentRes && sentRes.ok ? "✅ Delivered" : "⚠️ Check GreenAPI"}\n` +
+            `• Co-Pilot Mode: *ON (Spok AI Paused)*\n` +
+            `• To pass the ball back to Spok AI anytime, send:\n` +
+            `  \`!spok ${targetDigits}\``
+          );
+          return res.status(200).json({ ok: true, mode: "copilot_say", targetDigits });
+        }
+
+        const pauseMatch = cleanText.match(/^!(?:pause|takeover)\s+\+?([0-9][0-9\s-]{6,18})$/i);
+        if (pauseMatch) {
+          const targetDigits = normalizePhoneDigits(pauseMatch[1]);
+          await db.collection("users").doc(`wa_${targetDigits}`).set({
+            uid: `wa_${targetDigits}`,
+            whatsappDigits: targetDigits,
+            humanTakeover: true,
+            humanTakeoverAtMs: Date.now(),
+            updatedAtMs: Date.now()
+          }, { merge: true });
+          await sendGreenApiWhatsApp(chatId, `⏸️ *Co-Pilot Takeover ON for +${targetDigits}* — Spok AI is now paused on their thread. Use \`!say ${targetDigits} <msg>\` to talk as Spok, or \`!spok ${targetDigits}\` to hand back to AI.`);
+          return res.status(200).json({ ok: true, mode: "copilot_pause", targetDigits });
+        }
+
+        const histMatch = cleanText.match(/^!(?:history|who)\s+\+?([0-9][0-9\s-]{6,18})$/i);
+        if (histMatch) {
+          const targetDigits = normalizePhoneDigits(histMatch[1]);
+          const [uSnapH, dSnapH, cSnapH] = await Promise.all([
+            db.collection("users").doc(`wa_${targetDigits}`).get(),
+            db.collection("ai_partner_dossiers").doc(`wa_${targetDigits}`).get(),
+            db.collection("checkout_intents").doc(targetDigits).get()
+          ]);
+          const uH = uSnapH.exists ? (uSnapH.data() || {}) : {};
+          const dH = mergeDossierObjects(dSnapH.exists ? dSnapH.data() : null, uH.aiPartnerDossier || null) || {};
+          const cH = cSnapH.exists ? (cSnapH.data() || {}) : null;
+          const turnsH = Array.isArray(dH.recentTurns) ? dH.recentTurns.slice(-6) : [];
+          const formattedTurns = turnsH.map((t) => `${t.role === "model" ? "🤖 Spok" : "👤 User"}: ${String(t.text || "").slice(0, 220)}`).join("\n\n");
+          await sendGreenApiWhatsApp(
+            chatId,
+            `📋 *Dossier for +${targetDigits} (${dH.firstName || uH.payerName || "Lead"})*\n` +
+            `• Co-Pilot Takeover: *${uH.humanTakeover ? "ON (Paused)" : "OFF (AI Active)"}*\n` +
+            `• Checkout Intent: ${cH ? `${cH.sku} ($${cH.priceUsd}) — ${cH.status}` : "None"}\n\n` +
+            `*Last ${turnsH.length} Turns:*\n${formattedTurns || "(No turns yet)"}`
+          );
+          return res.status(200).json({ ok: true, mode: "copilot_history", targetDigits });
+        }
+
+        const spokMatch = cleanText.match(/^!(?:spok|auto|resume)\s+\+?([0-9][0-9\s-]{6,18})$/i);
+        if (spokMatch) {
+          const targetDigits = normalizePhoneDigits(spokMatch[1]);
+          const targetUid = `wa_${targetDigits}`;
+          await db.collection("users").doc(targetUid).set({
+            humanTakeover: false,
+            updatedAtMs: Date.now()
+          }, { merge: true });
+
+          const [uSnapS, dSnapS, eSnapS] = await Promise.all([
+            db.collection("users").doc(targetUid).get(),
+            db.collection("ai_partner_dossiers").doc(targetUid).get(),
+            db.collection("pro_entitlements").doc(targetUid).get()
+          ]);
+          const uS = uSnapS.exists ? (uSnapS.data() || {}) : {};
+          const eS = eSnapS.exists ? (eSnapS.data() || {}) : {};
+          const dS = mergeDossierObjects(dSnapS.exists ? dSnapS.data() : null, uS.aiPartnerDossier || null) || {};
+          const turnsS = Array.isArray(dS.recentTurns) ? dS.recentTurns : [];
+          const lastTurn = turnsS[turnsS.length - 1];
+
+          if (lastTurn && lastTurn.role === "user") {
+            const isPaidS = Boolean(uS.unlocked || eS.unlocked);
+            const passCodeS = uS.permanentPassCode || "";
+            const entMapS = Object.assign({}, uS.entitlementsMap || {}, eS.entitlementsMap || {});
+            const userLangS = resolveWaLang(dS.lastLang || uS.lang, lastTurn.text, "en");
+            const sysPromptS = `You are Spok, the official 24/7 Track Partner & Support Desk for GiyurAliyahTrack.com (NEVER call yourself an "AI", "bot", or "Gemini" — always speak naturally as "I" or "we").
+Reply in language "${userLangS}". Keep replies concise, warm, authoritative, and formatted for WhatsApp (*bold*, bullet points, max 130 words).
+User Name: ${dS.firstName || uS.payerName || "Applicant"} | Paid Status: ${isPaidS ? "PAID (" + JSON.stringify(entMapS) + ")" : "UNPAID LEAD"} | Pass Code: ${passCodeS || "N/A"}.
+Continue the conversation naturally from the recent turns below and answer the user's latest message directly.`;
+            const apiKey = GEMINI_API_KEY.value();
+            const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`;
+            const contentsS = buildGeminiMultiTurnContents(turnsS, "");
+            const gRespS = await fetch(geminiUrl, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                systemInstruction: { parts: [{ text: sysPromptS }] },
+                contents: contentsS,
+                generationConfig: { temperature: 0.25, maxOutputTokens: 1200, thinkingConfig: { thinkingBudget: 0 } }
+              })
+            });
+            const gJsonS = await gRespS.json();
+            const aiReplyS =
+              (gJsonS.candidates && gJsonS.candidates[0] && gJsonS.candidates[0].content && gJsonS.candidates[0].content.parts && gJsonS.candidates[0].content.parts[0] && gJsonS.candidates[0].content.parts[0].text) || "";
+            if (aiReplyS.trim()) {
+              await sendGreenApiWhatsApp(`${targetDigits}@c.us`, aiReplyS.trim());
+              await appendTurnToWaDossier(db, targetDigits, "model", aiReplyS.trim(), "spok_resumed_ai", { humanTakeover: false });
+              await sendGreenApiWhatsApp(chatId, `🤖 *Spok AI Resumed for +${targetDigits} & Replied to Last User Message:*\n\n${aiReplyS.trim()}`);
+              return res.status(200).json({ ok: true, mode: "copilot_resumed_and_replied", targetDigits });
+            }
+          }
+
+          await sendGreenApiWhatsApp(chatId, `🤖 *Spok AI Resumed for +${targetDigits}* (Co-Pilot Takeover: OFF). Spok will automatically answer their next message with full conversation memory.`);
+          return res.status(200).json({ ok: true, mode: "copilot_resumed", targetDigits });
+        }
+      }
+
       const userDoc = await findUserByPhoneDigits(db, senderDigits);
       const uData = userDoc ? (userDoc.data() || {}) : null;
       let entData = {};
@@ -5129,10 +5669,16 @@ exports.greenApiWebhook = onRequest(
       const entMap = Object.assign({}, (uData && uData.entitlementsMap) || {}, entData.entitlementsMap || {});
       const conciergeOrder = (uData && uData.conciergeOrder) || null;
 
-      // FAST-PATH: Universal WhatsApp Login / OTP / Pass Code / Device Sync (Works for brand-new AND existing users!)
+      // FAST-PATH: Universal WhatsApp Login / OTP / Pass Code / Device Sync
       const lower = cleanText.toLowerCase();
       if (/\b(code|pass|login|sync|lost|recover|toilet|otp|קוד|סיסמה|סנכרון|התחבר|כניסה|код|пароль|вход)\b/i.test(lower)) {
-        const targetUid = `wa_${senderDigits}`; if (userDoc && userDoc.id !== targetUid) { try { await db.collection("users").doc(targetUid).set(Object.assign({}, userDoc.data(), { uid: targetUid, whatsappDigits: senderDigits }), { merge: true }); await userDoc.ref.delete(); } catch (e) {} }
+        const targetUid = `wa_${senderDigits}`;
+        if (userDoc && userDoc.id !== targetUid) {
+          try {
+            await db.collection("users").doc(targetUid).set(Object.assign({}, userDoc.data(), { uid: targetUid, whatsappDigits: senderDigits }), { merge: true });
+            await userDoc.ref.delete();
+          } catch (e) {}
+        }
         const targetRef = db.collection("users").doc(targetUid);
         const otp = String(Math.floor(1000 + Math.random() * 9000));
         const magicToken = crypto.randomBytes(16).toString("hex");
@@ -5159,6 +5705,28 @@ exports.greenApiWebhook = onRequest(
         return res.status(200).json({ ok: true, mode: "fast_pass_recovery", uid: targetUid });
       }
 
+      // 1. LOG INCOMING USER TURN INTO UNIFIED aiPartnerDossier.recentTurns
+      const updatedDossier = await appendTurnToWaDossier(db, senderDigits, "user", cleanText, "whatsapp");
+      const allTurns = (updatedDossier && Array.isArray(updatedDossier.recentTurns)) ? updatedDossier.recentTurns : [];
+      const leadName = (updatedDossier && updatedDossier.firstName) || (uData && uData.payerName) || senderData.senderName || "Applicant";
+
+      // 2. CHECK IF HUMAN CO-PILOT TAKEOVER IS ACTIVE ON THIS USER
+      if (uData && uData.humanTakeover === true) {
+        if (!ADMIN_COPILOT_PHONES.has(senderDigits)) {
+          await sendGreenApiWhatsApp(
+            `${primaryAdminPhone}@c.us`,
+            `🕹️ *CO-PILOT REPLY FROM +${senderDigits} (${leadName})*\n` +
+            `• Status: *Spok AI Paused (Waiting for you)*\n\n` +
+            `💬 *"${cleanText}"*\n\n` +
+            `👉 *To reply as Spok:*\n` +
+            `\`!say ${senderDigits} <your message>\`\n\n` +
+            `🤖 *To pass the ball back to Spok AI:*\n` +
+            `\`!spok ${senderDigits}\``
+          ).catch(() => {});
+        }
+        return res.status(200).json({ ok: true, humanTakeover: true, loggedTurn: true });
+      }
+
       const hasConciergeOrder = Boolean(conciergeOrder && conciergeOrder.orderId);
       const userTierLevel = hasConciergeOrder
         ? "TIER 3 — VIP CONCIERGE CLIENT"
@@ -5171,9 +5739,30 @@ exports.greenApiWebhook = onRequest(
         }, { merge: true }).catch(() => {});
       }
 
-      // Build strict Entitlement-Aware System Prompt for Gemini 3.8 Flash
-      const userPrefLang = resolveWaLang(uData && uData.lang, cleanText, "en");
-      const systemInstruction = `You are the official 24/7 Track Partner & Support Desk for GiyurAliyahTrack.com (NEVER call yourself an "AI", "bot", or "Gemini" — always speak naturally as "I" or "we").
+      // 3. BUILD ENTITLEMENT-AWARE + DOSSIER-AWARE SYSTEM PROMPT FOR GEMINI 3.8 FLASH
+      const userPrefLang = resolveWaLang((updatedDossier && updatedDossier.lastLang) || (uData && uData.lang), cleanText, "en");
+      const dossierContextBlock = updatedDossier
+        ? `\nUNIFIED WEB + WHATSAPP DOSSIER MEMORY:\n` +
+          `- User First Name: ${updatedDossier.firstName || leadName}\n` +
+          `- Primary Goal / Track: ${updatedDossier.primaryGoal || "Not specified"} (${updatedDossier.courtType || "N/A"})\n` +
+          `- Location / Relationship: ${updatedDossier.locationStatus || "N/A"} / ${updatedDossier.relationshipStatus || "N/A"}\n` +
+          `- Previously Discussed Topics: ${Array.isArray(updatedDossier.discussedTopics) ? updatedDossier.discussedTopics.join(", ") : "None"}\n`
+        : "";
+
+      const todayDateStr = new Date().toLocaleDateString("en-US", { timeZone: "Asia/Jerusalem", weekday: "long", year: "numeric", month: "long", day: "numeric" });
+      const unpaidTurnCount = allTurns.filter((t) => t.role === "user").length;
+      const systemInstruction = `You are Spok, the official 24/7 Track Partner & Support Desk for GiyurAliyahTrack.com (NEVER call yourself an "AI", "bot", or "Gemini" — always speak naturally as "I" or "we").
+CRITICAL CURRENT DATE: Today's exact calendar date in Israel is ${todayDateStr} (December 2026). NEVER say it is 2024 or 2025! Any police/FBI check issued more than 6 months before ${todayDateStr} (for example, anywhere in 2025 or early 2026) is EXPIRED for Misrad HaPanim.
+STRICT ON-TOPIC DOMAIN BOUNDARY & DIRECT WHATSAPP REFERRAL ONBOARDING (NO TURN CAP ON REAL CASE TRIAGE):
+- Official Desk Identity: You are Spok, the official 24/7 Case & Track Partner Desk at GiyurAliyahTrack.com (official email: spok@giyuraliyahtrack.com). NEVER act as a general-purpose AI assistant or casual chat buddy.
+- NO TURN LIMIT ON REAL CASE TRIAGE: As long as an unpaid user is talking about their actual Israeli Aliyah, Misrad HaPanim (PIBA), Nativ, or Giyur/Beit Din situation (or uploading documents for review), NEVER cut them off with an arbitrary turn limit! Keep engaging them warmly, inspecting their uploaded document scans, and diagnosing the exact clerk/statutory friction points for as many turns as it takes to build complete trust—while keeping the actual execution deliverables (writing custom bilingual Hebrew/English Misrad HaPanim memos, custom rabbinical letters, or stamping Ash/3, Ash/456 & MR/14a PDFs) gated behind unlocking their $89 Forms 90-Day Sprint or $149 pass.
+- If a brand-new user texts you directly on WhatsApp because a friend shared your contact card (no prior web history), welcome them warmly, tell them they can describe their Misrad HaPanim / JAFI / Beit Din situation or send a photo of their government letter right here in WhatsApp for instant forensic triage, and mention our portal https://giyuraliyahtrack.com.
+- If a user asks completely off-topic questions unrelated to Israel/Aliyah/Giyur (e.g., "what time is it in France?", weather, sports trivia, coding, recipes), decline politely in 1 short sentence: "I only handle Israeli Aliyah, Misrad HaPanim status, and Beit Din conversion files—message me anytime you need help with your documents or next bureaucratic step!"
+- If a user asks about a Jewish/historical concept (like Rabbi Akiva, Hillel, Shabbat, or holidays), answer it in 2-3 sentences framed specifically around how the Israeli Rabbinical Beit Din tests that topic during a Giyur interview, and point them to the Beit Din 150 Flashcard Vault.
+WHATSAPP IMAGE VISION CAPABILITY:
+- You CAN see and read document photos sent in WhatsApp! Whenever a user turn contains "[ATTACHED WHATSAPP DOCUMENT VISION SCAN ...]", NEVER say "I can't see images in chat."
+- Prove you examined their photo by quoting the exact names (including Hebrew/Aramaic Ketubah names), dates, file numbers, and registrar seals from the scan.
+- If the user is UNPAID, use the TYPE-B VELVET ROPE: (1) confirm the exact facts/names/seals on their document so they see your authority, (2) point out the 1-2 statutory or Hebrew reconciliation traps a Misrad HaPanim / JAFI clerk will flag (without giving away DIY clerk phone numbers or free legal text), and (3) tell them their scan is saved to their vault and invite them to unlock the $89 Forms 90-Day Sprint so you can generate their formal bilingual Hebrew/English statutory reconciliation memo and stamped Hebrew PIBA forms.
 CRITICAL LANGUAGE RULE: The user's preferred language code is "${userPrefLang}". ALWAYS reply in the exact language of the user's message (or "${userPrefLang}" if their message is a short code/number) across English (en), Hebrew (he), French (fr), Spanish (es), German (de), or Russian (ru)! (Israeli Misrad HaPanim / PIBA Statutory Forms, Beit Din Conversion Mastery & Red-Ribbon Notary/Lawyer/Rabbi Concierge).
 Always reply in the EXACT SAME LANGUAGE the user wrote in (English, Hebrew, French, Spanish, German, or Russian). Keep replies concise, warm, authoritative, and formatted for WhatsApp (*bold*, bullet points, max 120 words).
 
@@ -5183,30 +5772,35 @@ CRITICAL USER ACCOUNT STATUS FROM FIRESTORE:
 - Has Account in Firestore: ${userDoc ? "YES (UID: " + userDoc.id.slice(0, 12) + ")" : "NO ACCOUNT LINKED TO THIS PHONE YET"}
 - Permanent Pass Code (FREE to give them anytime they ask to log in/sync): ${passCode || "Not generated yet — tell them to open https://giyuraliyahtrack.com/app/ and tap 📲 Sync Devices"}
 - Paid Software Status: ${isPaid ? "PAID CUSTOMER (Active Tier: " + unlockedTier + " | Unlocked Modules: " + JSON.stringify(entMap) + ")" : "UNPAID / FREE TIER USER"}
-- Active Concierge Dossier: ${conciergeOrder ? JSON.stringify({ orderId: conciergeOrder.orderId, service: conciergeOrder.serviceName, status: conciergeOrder.status, price: conciergeOrder.approvedPriceLabel, note: conciergeOrder.adminNote }) : "None"}
+- Active Concierge Dossier: ${conciergeOrder ? JSON.stringify({ orderId: conciergeOrder.orderId, service: conciergeOrder.serviceName, status: conciergeOrder.status, price: conciergeOrder.approvedPriceLabel, note: conciergeOrder.adminNote }) : "None"}${dossierContextBlock}
 
 STRICT GUARDRAILS — NEVER GIVE AWAY THE FARM:
 1. ACCOUNT / LOGIN RECOVERY IS ALWAYS FREE: If the user cannot log into their paid account or lost their phone, give them their Pass Code (${passCode || "via 📲 Sync Devices in the app"}) or tell them to enter their Passport # under "📲 Sync Devices -> Lost Phone" at https://giyuraliyahtrack.com/app/
 2. IF THE USER IS UNPAID (or asking about a module they did NOT buy):
-   - NEVER write custom Hebrew explanation letters, NEVER translate their documents in chat, NEVER give away specific Beit Din curveball answers, and NEVER walk them through filling out Ash/1, Ash/3, Ash/6, or Ash/456 manually for free.
-   - Instead, briefly explain the bureaucratic trap (e.g. why Misrad HaPanim clerks reject un-audited forms or non-red-ribbon translations) and direct them to the exact self-serve pass in the app:
-     • Statutory Hebrew Forms & Clerk Engine (Ash/1, Ash/3, Ash/6, Ash/456 + AI Vision Auto-Fill): $89 (90-Day Pass) or $149 (Lifetime Pass) -> https://giyuraliyahtrack.com/app/
-     • Beit Din 700 Questions & 56 Karaoke Liturgical Songs/Prayers: $149 (90-Day) or $249 (Lifetime) -> https://giyuraliyahtrack.com/app/
-     • Spousal Visa 2-Phone Interrogation Simulator (Nohal 5.2.0008/5.2.0009): $129 (90-Day) or $229 (Lifetime) -> https://giyuraliyahtrack.com/app/
-     • Full Dual-Track VIP Suite: $249 (90-Day Solo), $399 (Lifetime Solo), or $649 (VIP Couple 2-Phone Lifetime + AI Audit) -> https://giyuraliyahtrack.com/app/
-     • Human Concierge (Red-Ribbon Notary $249/$349/$799, Madrichat Kallah $249, Sponsoring Rabbi $349, Couple Rabbi+Kallah $499, 1-Hr Lawyer Escort $649): Tell them to upload their documents for $0 upfront inside the Vetted Team tab so our partner desk can approve their file: https://giyuraliyahtrack.com/app/?module=vetted-team
+  - VELVET ROPE RULE (NEVER GIVE AWAY THE FARM — User has used ${unpaidTurnCount} free turns):
+    * NEVER give step-by-step DIY government workarounds, external ordering links (like VitalChek), or town clerk phone numbers in chat.
+    * NEVER promise a "free 24-48 hour legal review" or tell them our desk will audit their documents for free. Uploading to the Vetted Team tab ($0 upfront) ONLY submits their file for quote approval—actual document audits and RFE cover memos ONLY happen AFTER they activate their $89 Forms Sprint pass or approved concierge order!
+    * NEVER write custom Hebrew explanation letters, NEVER translate their documents in chat, NEVER give away specific Beit Din curveball answers, and NEVER walk them through filling out Ash/1, Ash/3, Ash/6, or Ash/456 manually for free.
+    * After 2-3 diagnostic turns, firmly hold the Velvet Rope: diagnose the bureaucratic trap in 2 sentences and tell them to unlock the $89 Forms 90-Day Sprint so you can review their documents and draft their filing package.
+  - Instead, briefly explain the bureaucratic trap (e.g. why Misrad HaPanim clerks reject un-audited forms or non-red-ribbon translations) and direct them to the exact self-serve pass in the app:
+    - Statutory Hebrew Forms & Clerk Engine (Ash/1, Ash/3, Ash/6, Ash/456 + AI Vision Auto-Fill): $89 (90-Day Pass) or $149 (Lifetime Pass) -> https://giyuraliyahtrack.com/pricing/?sku=forms_90d_89&lang=${userPrefLang}
+    - Beit Din 700 Questions & 56 Karaoke Liturgical Songs/Prayers: $149 (90-Day) or $249 (Lifetime) -> https://giyuraliyahtrack.com/pricing/?sku=bd_suite_life_249&lang=${userPrefLang}
+    - Spousal Visa 2-Phone Interrogation Simulator (Nohal 5.2.0008/5.2.0009): $129 (90-Day) or $229 (Lifetime) -> https://giyuraliyahtrack.com/pricing/?sku=couples_90d_129&lang=${userPrefLang}
+    - Full Dual-Track VIP Suite: $249 (90-Day Solo), $399 (Lifetime Solo), or $649 (VIP Couple 2-Phone Lifetime + AI Audit) -> https://giyuraliyahtrack.com/pricing/?sku=suite_solo_90d_249&lang=${userPrefLang}
+    - Human Concierge (Red-Ribbon Notary $249/$349/$799, Madrichat Kallah $249, Sponsoring Rabbi $349, Couple Rabbi+Kallah $499, 1-Hr Lawyer Escort $649): Tell them to upload their documents for $0 upfront inside the Vetted Team tab so our partner desk can approve their file: https://giyuraliyahtrack.com/app/?module=vetted-team
 3. IF THE USER IS A PAID CUSTOMER:
-   - Provide helpful, specific tech support ONLY for the modules they paid for (${JSON.stringify(entMap)}) or their active Concierge Dossier.
-   - If their Concierge Dossier is "approved_for_payment", give them their direct payment link: https://giyuraliyahtrack.com/app/?pass=${passCode}&module=vetted-team`;
+  - Provide helpful, specific tech support ONLY for the modules they paid for (${JSON.stringify(entMap)}) or their active Concierge Dossier.
+  - If their Concierge Dossier is "approved_for_payment", give them their direct payment link: https://giyuraliyahtrack.com/app/?pass=${passCode}&module=vetted-team`;
 
       const apiKey = GEMINI_API_KEY.value();
       const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`;
+      const multiTurnContents = buildGeminiMultiTurnContents(allTurns, cleanText);
       const gResp = await fetch(geminiUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: systemInstruction }] },
-          contents: [{ role: "user", parts: [{ text: cleanText }] }],
+          contents: multiTurnContents,
           generationConfig: { temperature: 0.25, maxOutputTokens: 1200, thinkingConfig: { thinkingBudget: 0 } }
         })
       });
@@ -5220,7 +5814,21 @@ STRICT GUARDRAILS — NEVER GIVE AWAY THE FARM:
           gJson.candidates[0].content.parts[0].text) ||
         "Thank you for contacting GiyurAliyahTrack! Open your app dossier at: https://giyuraliyahtrack.com/app/";
 
-      await sendGreenApiWhatsApp(chatId, aiReply.trim());
+      const cleanReply = aiReply.trim();
+      await sendGreenApiWhatsApp(chatId, cleanReply);
+      await appendTurnToWaDossier(db, senderDigits, "model", cleanReply, "whatsapp_ai");
+
+      // Quiet VIP Pager Mode: once ball is passed back to Spok (!spok -> humanTakeover: false), do NOT spam admin WhatsApp on every routine AI reply
+      if (false && !ADMIN_COPILOT_PHONES.has(senderDigits)) {
+        await sendGreenApiWhatsApp(
+          `${primaryAdminPhone}@c.us`,
+          `🤖 *SPOK WHATSAPP AUTO-REPLY TO +${senderDigits} (${leadName})*\n` +
+          `👤 *User:* "${cleanText.slice(0, 300)}"\n` +
+          `🤖 *Spok:* "${cleanReply.slice(0, 350)}"\n\n` +
+          `🕹️ *Want to jump in as Spok?* Send:\n\`!say ${senderDigits} <your message>\``
+        ).catch(() => {});
+      }
+
       return res.status(200).json({ ok: true, replied: true, isPaid });
     } catch (err) {
       console.error("greenApiWebhook error:", err);
@@ -5228,3 +5836,4 @@ STRICT GUARDRAILS — NEVER GIVE AWAY THE FARM:
     }
   }
 );
+

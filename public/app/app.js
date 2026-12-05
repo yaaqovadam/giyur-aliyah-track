@@ -3194,34 +3194,30 @@ window.submitConciergeLead = async function(via) {
 
   window.renderUserConciergeOrderStatus(orderSummary);
 
-  // Save EVERYTHING inside users/{uid} (+ subcollection users/{uid}/concierge_files for heavy attachments)
-  if (window.gatDb && window.gatUid) {
-    try {
-      const userRef = window.gatDb.collection('users').doc(window.gatUid);
-      await userRef.set({
-        uid: window.gatUid,
-        hasConciergeOrder: true,
-        conciergeOrderUpdatedAtMs: Date.now(),
-        conciergeOrder: orderSummary,
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-      }, { merge: true });
-
-      // Store each attached file in users/{uid}/concierge_files/{idx}
-      for (let i = 0; i < staged.length; i++) {
-        await userRef.collection('concierge_files').doc('file_' + i).set({
-          orderId: orderId,
-          idx: i,
-          name: staged[i].name,
-          sizeKb: staged[i].sizeKb,
-          mimeType: staged[i].mimeType,
-          base64Data: staged[i].base64Data,
-          uploadedAtIso: new Date().toISOString()
-        });
-      }
-      window.listenToUserConciergeOrder();
-    } catch (err) {
-      console.warn('Firestore users/{uid} concierge save warning:', err);
+  // Route Vetted Team Concierge submission + attachments straight to Cloudflare R2 via /api/auditDoc!
+  try {
+    const apiEndpoint = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+      ? 'https://giyuraliyahtrack.com/api/auditDoc'
+      : '/api/auditDoc';
+    const resp = await fetch(apiEndpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        mode: 'submit_concierge_lead',
+        uid: uid,
+        waPhone: wa,
+        orderSummary: orderSummary,
+        files: staged
+      })
+    });
+    const rJson = await resp.json().catch(() => ({}));
+    if (rJson && rJson.uid && rJson.uid.startsWith('wa_')) {
+      window.gatUid = rJson.uid;
+      try { localStorage.setItem('gat_uid', rJson.uid); } catch (e) {}
     }
+    window.listenToUserConciergeOrder();
+  } catch (err) {
+    console.warn('Cloudflare R2 concierge submit error:', err);
   }
 
   const okEl = document.getElementById('vt-ok-banner');
