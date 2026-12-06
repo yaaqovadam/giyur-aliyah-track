@@ -135,7 +135,7 @@ async function stampAsh1(rawState, loaderOpts) {
   put(1, abr.country, 388, 503, 589.5, { align: 'center', size: 7.6, noWrap: true });
   put(1, abr.city, 266, 383, 589.5, { align: 'center', size: 7.6, noWrap: true });
   put(1, abr.street, 146, 261, 589.5, { align: 'center', size: 7.4, yWrapCenter: 591.0, lineShift: 4.0, wrapSize: 7.2 });
-  put(1, s.pf_phone_abroad || s.pf_phone_il, 35, 140, 589.5, { align: 'center', noWrap: true });
+  put(1, s._isRealUser ? String(s.pf_phone_abroad || '').trim() : (s.pf_phone_abroad || s.pf_phone_il), 35, 140, 589.5, { align: 'center', noWrap: true });
 
   // Permanent address in Israel & Email — Hebrew for Israeli address, Latin for Email
   put(1, s.pf_email, 399, 558, 520.0, { align: 'left', size: 8.2, noWrap: true });

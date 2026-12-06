@@ -355,17 +355,57 @@ function toHebrewDateStr(y, m, d) {
   } catch (e) { return ""; }
 }
 
+function translitHebToLatin(str) {
+  var raw = String(str || "").replace(/[\u0591-\u05C7]/g, "").trim();
+  if (!raw) return "";
+  if (!/[\u0590-\u05FF]/.test(raw)) return raw.toUpperCase();
+  var words = raw.split(/\s+/).map(function(w) {
+    var out = "";
+    for (var i = 0; i < w.length; i++) {
+      var ch = w.charAt(i);
+      var isFirst = (i === 0);
+      var isLast = (i === w.length - 1);
+      if (ch === "א" || ch === "ע") {
+        if (isFirst && w.length > 1 && (w.charAt(1) === "ו" || w.charAt(1) === "י")) continue;
+        out += "A";
+      } else if (ch === "ב") out += "B";
+      else if (ch === "ג") out += "G";
+      else if (ch === "ד") out += "D";
+      else if (ch === "ה") out += isLast ? "A" : "H";
+      else if (ch === "ו") out += isFirst ? "V" : "U";
+      else if (ch === "ז") out += "Z";
+      else if (ch === "ח") out += "CH";
+      else if (ch === "ט" || ch === "ת") out += "T";
+      else if (ch === "י") out += isFirst ? "Y" : "I";
+      else if (ch === "כ" || ch === "ך" || ch === "ק") out += "K";
+      else if (ch === "ל") out += "L";
+      else if (ch === "מ" || ch === "ם") out += "M";
+      else if (ch === "נ" || ch === "ן") out += "N";
+      else if (ch === "ס") out += "S";
+      else if (ch === "פ") out += "P";
+      else if (ch === "ף") out += "F";
+      else if (ch === "צ" || ch === "ץ") out += "TZ";
+      else if (ch === "ר") out += "R";
+      else if (ch === "ש") out += "SH";
+      else out += ch;
+    }
+    return out;
+  });
+  return words.join(" ").toUpperCase();
+}
+
 function splitIsoDate(val, explicitHeb) {
+  var cleanHeb = String(explicitHeb || "").trim();
   var m = String(val || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (m) return { d: m[3], m: m[2], y: m[1], full: m[3] + "/" + m[2] + "/" + m[1], heb: explicitHeb || toHebrewDateStr(m[1], m[2], m[3]) };
+  if (m) return { d: m[3], m: m[2], y: m[1], full: m[3] + "/" + m[2] + "/" + m[1], heb: cleanHeb || toHebrewDateStr(m[1], m[2], m[3]) };
   var m2 = String(val || "").trim().match(/^(\d{1,2})[\/\.\-](\d{1,2})[\/\.\-](\d{4})$/);
   if (m2) {
     var dd = m2[1].padStart(2, "0"), mm = m2[2].padStart(2, "0"), yy = m2[3];
-    return { d: dd, m: mm, y: yy, full: dd + "/" + mm + "/" + yy, heb: explicitHeb || toHebrewDateStr(yy, mm, dd) };
+    return { d: dd, m: mm, y: yy, full: dd + "/" + mm + "/" + yy, heb: cleanHeb || toHebrewDateStr(yy, mm, dd) };
   }
   var now = new Date();
   var td = String(now.getDate()).padStart(2, "0"), tm = String(now.getMonth() + 1).padStart(2, "0"), ty = String(now.getFullYear());
-  return { d: "", m: "", y: "", full: String(val || ""), heb: explicitHeb || "", todayD: td, todayM: tm, todayY: ty, todayFull: td + "/" + tm + "/" + ty, todayHeb: toHebrewDateStr(ty, tm, td) };
+  return { d: "", m: "", y: "", full: String(val || "").trim(), heb: cleanHeb || "", todayD: td, todayM: tm, todayY: ty, todayFull: td + "/" + tm + "/" + ty, todayHeb: toHebrewDateStr(ty, tm, td) };
 }
 
 function parseCityStreet(ilAddr) {
@@ -558,9 +598,10 @@ async function createStamperContext(pdfFilename, rawState, loaderOpts) {
   var natHe = relParts[1] || relParts[0] || '';
   var sp = splitSpouseFullName(s);
 
-  var bcPartsHe = String(s.pf_birth_country || '').split(',').map(function(x){ return x.trim(); });
-  var abrCityHe = bcPartsHe[0] || '';
-  var abrCountryHe = bcPartsHe[bcPartsHe.length - 1] || '';
+  var bcPartsHe = String(s.pf_birth_country || '').split(',').map(function(x){ return x.trim(); }).filter(Boolean);
+  var abrHePartsCore = String(s.pf_abroad_addr_he || '').split(',').map(function(x){ return x.trim(); }).filter(Boolean);
+  var abrCityHe = (abrHePartsCore.length >= 2 ? abrHePartsCore[abrHePartsCore.length - 2] : '') || (!s._isRealUser ? (bcPartsHe[0] || '') : '');
+  var abrCountryHe = (abrHePartsCore.length >= 2 ? abrHePartsCore[abrHePartsCore.length - 1] : (abrHePartsCore[0] || '')) || (!s._isRealUser ? (bcPartsHe[bcPartsHe.length - 1] || '') : '');
 
   var spPG = String(s.pf_sp_parents_grand || '');
   var spDobParsed = splitIsoDate(s.pf_sp_dob);
@@ -612,7 +653,8 @@ async function createStamperContext(pdfFilename, rawState, loaderOpts) {
 module.exports = {
   buildRandomStressPersona: buildRandomStressPersona,
   createStamperContext: createStamperContext,
-  splitIsoDate: splitIsoDate
+  splitIsoDate: splitIsoDate,
+  translitHebToLatin: translitHebToLatin
 };
 
 
@@ -648,6 +690,20 @@ module.exports = {
 
     if (isReal && rawState) {
       // Auto-sync pf_id_num <-> pf_tz so MR/14a, MR/14b, Nespach Alef, Security CV all receive the TZ
+            // Generic guard: if pf_abroad_addr overlaps the user's Israeli address (pf_il_addr_he), do not stamp Israeli home street as Abroad Address
+      var ilNormCore = String(rawState.pf_il_addr_he || '').replace(/[,.\-]/g, ' ').trim();
+      if (ilNormCore && rawState.pf_abroad_addr && /[\u0590-\u05FF]/.test(String(rawState.pf_abroad_addr))) {
+        var abrToksCore = String(rawState.pf_abroad_addr).replace(/[,.\-]/g, ' ').trim().split(/\s+/).filter(function(t) { return t.length >= 3; });
+        var ovCore = abrToksCore.filter(function(t) { return ilNormCore.indexOf(t) !== -1; }).length;
+        if (abrToksCore.length > 0 && ovCore >= Math.ceil(abrToksCore.length / 2)) {
+          rawState.pf_abroad_addr = '';
+          if (rawState.pf_abroad_addr_he) {
+            var heToksCore = String(rawState.pf_abroad_addr_he).replace(/[,.\-]/g, ' ').trim().split(/\s+/).filter(function(t) { return t.length >= 3; });
+            var heOvCore = heToksCore.filter(function(t) { return ilNormCore.indexOf(t) !== -1; }).length;
+            if (heOvCore > 0) rawState.pf_abroad_addr_he = '';
+          }
+        }
+      }
       if (rawState.pf_tz && !rawState.pf_id_num) rawState.pf_id_num = rawState.pf_tz;
       if (rawState.pf_id_num && !rawState.pf_tz) rawState.pf_tz = rawState.pf_id_num;
       if (rawState.pf_prior_names && !rawState.pf_maiden_he) rawState.pf_maiden_he = rawState.pf_prior_names;

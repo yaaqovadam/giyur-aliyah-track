@@ -3119,6 +3119,7 @@
     if (Array.isArray(s.pf_children_rows)) {
       s.pf_children_rows.forEach(function(kr) {
         if (kr && kr.given && /[\u0590-\u05FF\u0400-\u04FF]/.test(String(kr.given))) {
+          if (!kr.given_he && /[\u0590-\u05FF]/.test(String(kr.given))) kr.given_he = kr.given;
           kr.given = '';
           changed = true;
         }

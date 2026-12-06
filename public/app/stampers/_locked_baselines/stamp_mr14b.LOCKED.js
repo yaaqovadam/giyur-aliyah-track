@@ -10,7 +10,7 @@ async function stampMr14b(rawState, loaderOpts) {
   var surHe = (s.pf_surname_he || 'לוי-אפשטיין').replace(/,/g, '');
   var givHe = (s.pf_given_he   || 'יונתן מתתיהו').replace(/,/g, '');
   var sigHe = givHe.split(/\s+/)[0] + ' ' + surHe.split(/\s+/)[0];
-  var tzNum = s.pf_tz || s.pf_sp_tz || '012345674';
+  var tzNum = s._isRealUser ? String(s.pf_tz || '').trim() : (s.pf_tz || s.pf_sp_tz || '012345674');
   var dateStr = (today && today.todayFull) || '12/11/2026';
 
   // =========================================================================

@@ -160,10 +160,14 @@ function buildRandomStressPersona() {
     pf_ll_children_count: "3",
     pf_ll_occupation: "מהנדס אזרחי ובעל נכסים",
     pf_ll_floor_a_rows: [
-      { name: "עמנואל ואביגיל לוי-גולדשמיט", father: "מתתיהו", id: "012345674", rel: "שוכרים ראשיים", date: "01/09/2026", paid_by: "העברה בנקאית" }
+      { name: "עמנואל ואביגיל לוי-גולדשמיט", father: "מתתיהו", id: "012345674", rel: "שוכרים ראשיים", date: "01/09/2026", paid_by: "העברה בנקאית" },
+      { name: "אריאל אלכסנדר גולדשמיט", father: "עמנואל", id: "FR1122334", rel: "בן השוכרת", date: "01/09/2026", paid_by: "כלול בשכ״ד" },
+      { name: "נועה גבריאלה גולדשמיט", father: "עמנואל", id: "FR2233445", rel: "בת השוכרת", date: "01/09/2026", paid_by: "כלול בשכ״ד" }
     ],
     pf_ll_floor_b_rows: [
-      { name: "ללא דיירים נוספים", father: "—", id: "—", rel: "—", date: "—", paid_by: "—" }
+      { name: "משה ושרה אהרן אלון", father: "אהרן", id: "045678909", rel: "בעלי הנכס", date: "01/01/2015", paid_by: "בעלים" },
+      { name: "יוסף חיים אהרן אלון", father: "משה", id: "312456780", rel: "בן המשכיר", date: "01/01/2015", paid_by: "סמוך על שולחנו" },
+      { name: "ללא דיירים נוספים", father: "ללא", id: "000000000", rel: "ללא", date: "01/09/2026", paid_by: "ללא" }
     ],
     pf_target_branch: 'חיפה והצפון',
     pf_phone_abroad: "+33-4-7890-1234",
@@ -177,7 +181,83 @@ function buildRandomStressPersona() {
     pf_ash6_refs: "דוד אלעזר לוי | 023456782 | חבר קהילה | רח׳ האר״י 10 חיפה | 052-765-4321\nנועה אביגיל מזרחי | 034567891 | שכנה ומכרה | רח׳ הרצל 44 חיפה | 050-987-6543\nשמואל בנימין שפירא | 045678912 | עמית לעבודה | רח׳ החלוץ 18 חיפה | 054-321-9876\nמרים אסתר הורוביץ | 056789123 | קרובת משפחה | רח׳ הנשיא 55 חיפה | 053-246-8135",
     pf_decl_clean_record: true,
     pf_police_covers_prior: true,
-    pf_has_name_change_cert: true
+    pf_has_name_change_cert: true,
+    _stressAllCheckboxes: true,
+    pf_tz: "345678912",
+    pf_id_num: "345678912",
+    pf_req_num: "2026-98412",
+    pf_visa_num: "2026-98412",
+    pf_area_id: "033214009",
+    pf_ash1_cat_he: "א/2",
+    pf_ash1_cat_en: "A/2",
+    pf_company_name_he: "מכון גיור חיפה (ע״ר)",
+    pf_sp_relation_he: "בן/בת זוג",
+    pf_prev_il_id: "ללא",
+    pf_prev_pass_num: "FR1122334",
+    pf_status_cancelled_reason: "לא — מעולם לא בוטל מעמד בישראל",
+    pf_prev_rejected_details: "ללא — מעולם לא נדחתה בקשה",
+    pf_prev_rejected_details_en: "N/A - Never rejected",
+    pf_parallel_req_details: "ללא — אין בקשה במקביל",
+    pf_parallel_req_details_en: "N/A - No parallel request",
+    pf_inst_addr_he: "רחוב הרצל 42 דירה 9 חיפה",
+    pf_laissez_passer: "no",
+    pf_sp_in_israel: "yes",
+    pf_sp_status: "permanent",
+    pf_sp_given_en: "BINYAMIN ELAZAR NECHEMIA",
+    pf_sp_surname_en: "LEVY-EPSTEIN ASHKENAZI",
+    pf_sp_dob: "15/07/1991",
+    pf_sp_occupation_he: "מהנדס מערכות מידע",
+    pf_sp_foreign_cit_details_he: "צרפתית • מלידה",
+    pf_marital_other_he: "נישואי אמת כדת וכדין",
+    pf_family_accompanying_other_he: "ללא נוספים",
+    pf_arrival_purpose_other_he: "איחוד משפחות",
+    pf_mail_recipient_he: "בנימין אלעזר נחמיה לוי-אפשטיין אשכנזי",
+    pf_mail_city_he: "חיפה",
+    pf_mail_street_he: "רחוב הרצל 42, דירה 9",
+    pf_mail_proxy_he: "עו״ד דוד כהן, חיפה",
+    pf_marriage_date: "14/06/2025",
+    pf_marriage_place_he: "ליון, צרפת",
+    pf_entry_date: "01/09/2025",
+    pf_reg_date: "15/11/2026",
+    pf_border_station_he: "נתב״ג",
+    pf_status_reason_he: "גיור / איחוד משפחות",
+    pf_maiden_he: "גולדשטיין-לוי",
+    pf_maiden_surname_he: "כהן-צדיק",
+    pf_prev_surname_he: "כהן-צדיק",
+    pf_prev_given_he: "ללא",
+    pf_birth_city_he: "ליון",
+    pf_birth_country_he: "צרפת",
+    pf_dob_heb_day: "כ״ו",
+    pf_dob_heb_mon: "בכסלו",
+    pf_dob_heb_yr: "תשנ״ה",
+    pf_father_hebrew_dob: "ט״ו בניסן תשכ״ב",
+    pf_mother_hebrew_dob: "י״א באלול תשכ״ה",
+    pf_shvut_clause_he: "סעיף 1 (גיור)",
+    pf_shvut_rel_he: "עצמי (זכאי)",
+    pf_prev_status_il_he: "ב/2 תייר",
+    pf_requested_status_he: "עולה / א/5",
+    pf_citizenship_code: "314",
+    pf_father_tz: "012345674",
+    pf_mother_tz: "023456782",
+    pf_456_add_cit_he: "שווייצרית",
+    pf_456_add_cit_date: "01/01/2020",
+    pf_456_prev_aliyah_req_he: "בקשה קודמת לאשרת לימודים א/2 בחיפה",
+    pf_456_prev_stay_years: "2025-2026",
+    pf_456_prev_stay_status_he: "תייר ב/2",
+    pf_456_sp_stay_years: "1991-2026",
+    pf_456_sp_stay_status_he: "אזרח ישראלי",
+    pf_456_self_emp_field_he: "תכנון נוף",
+    pf_456_work_ended_details_he: "סיימתי עבודה בחו״ל והתפטרתי כדין",
+    pf_456_abroad_ties_ended_he: "סגירת חשבונות בנק ומכירת רכוש בצרפת",
+    pf_456_property_brought_he: "מכולת תכולת בית מלאה ומטלטלין אישיים",
+    pf_456_housing_details_he: "דירה שכורה בחוזה ארוך טווח ברחוב הרצל 42 חיפה",
+    pf_456_kids_schools_he: "בתי ספר וגני ילדים בחיפה",
+    pf_456_il_employer_he: "משרד אדריכלים חיפה בע״מ",
+    pf_456_il_bank_he: "בנק לאומי סניף חיפה 802 חשבון משותף פעיל",
+    pf_456_medical_details_he: "ללא צורך בטיפול רפואי מיוחד — מבוטחת קופ״ח מכבי",
+    pf_456_community_ties_he: "קהילת בית הכנסת המרכזי נווה שאנן חיפה ומכון הגיור",
+    pf_456_extra_settlement_he: "מגורים משותפים בחיפה, לימודי גיור סדירים, ותמיכה משפחתית וקהילתית מלאה בישראל",
+    pf_456_shvut_rel_other_he: "נשואה לישראלי"
   };
 }
 
@@ -195,7 +275,7 @@ function buildVisualRuns(rawText, fontHeb, fontLat) {
   var clean = normalizeHebrewQuotes(rawText);
   if (!clean) return [];
   if (!/[\u0590-\u05FF]/.test(clean)) {
-    return [{ text: clean, font: fontLat }];
+    return [{ text: clean, font: /[^\x00-\x7F]/.test(clean) ? fontHeb : fontLat }];
   }
 
   var tokenRe = /[אב][\/][1-5]|4[אב][׳']?|[\u0590-\u05FF\u05F3\u05F4]+(?:-[\u0590-\u05FF\u05F3\u05F4]+)+|[\u0590-\u05FF\u05F3\u05F4]+|\d+(?:[\/\.\-:]\d+)+|[A-Za-z]+[0-9A-Za-z\-]*|[A-Za-z\u00C0-\u024F]+(?:\s+[A-Za-z\u00C0-\u024F\-]+)*|\d+|\s+|[^\s]/g;
@@ -291,17 +371,57 @@ function toHebrewDateStr(y, m, d) {
   } catch (e) { return ""; }
 }
 
+function translitHebToLatin(str) {
+  var raw = String(str || "").replace(/[\u0591-\u05C7]/g, "").trim();
+  if (!raw) return "";
+  if (!/[\u0590-\u05FF]/.test(raw)) return raw.toUpperCase();
+  var words = raw.split(/\s+/).map(function(w) {
+    var out = "";
+    for (var i = 0; i < w.length; i++) {
+      var ch = w.charAt(i);
+      var isFirst = (i === 0);
+      var isLast = (i === w.length - 1);
+      if (ch === "א" || ch === "ע") {
+        if (isFirst && w.length > 1 && (w.charAt(1) === "ו" || w.charAt(1) === "י")) continue;
+        out += "A";
+      } else if (ch === "ב") out += "B";
+      else if (ch === "ג") out += "G";
+      else if (ch === "ד") out += "D";
+      else if (ch === "ה") out += isLast ? "A" : "H";
+      else if (ch === "ו") out += isFirst ? "V" : "U";
+      else if (ch === "ז") out += "Z";
+      else if (ch === "ח") out += "CH";
+      else if (ch === "ט" || ch === "ת") out += "T";
+      else if (ch === "י") out += isFirst ? "Y" : "I";
+      else if (ch === "כ" || ch === "ך" || ch === "ק") out += "K";
+      else if (ch === "ל") out += "L";
+      else if (ch === "מ" || ch === "ם") out += "M";
+      else if (ch === "נ" || ch === "ן") out += "N";
+      else if (ch === "ס") out += "S";
+      else if (ch === "פ") out += "P";
+      else if (ch === "ף") out += "F";
+      else if (ch === "צ" || ch === "ץ") out += "TZ";
+      else if (ch === "ר") out += "R";
+      else if (ch === "ש") out += "SH";
+      else out += ch;
+    }
+    return out;
+  });
+  return words.join(" ").toUpperCase();
+}
+
 function splitIsoDate(val, explicitHeb) {
+  var cleanHeb = String(explicitHeb || "").trim();
   var m = String(val || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (m) return { d: m[3], m: m[2], y: m[1], full: m[3] + "/" + m[2] + "/" + m[1], heb: explicitHeb || toHebrewDateStr(m[1], m[2], m[3]) };
+  if (m) return { d: m[3], m: m[2], y: m[1], full: m[3] + "/" + m[2] + "/" + m[1], heb: cleanHeb || toHebrewDateStr(m[1], m[2], m[3]) };
   var m2 = String(val || "").trim().match(/^(\d{1,2})[\/\.\-](\d{1,2})[\/\.\-](\d{4})$/);
   if (m2) {
     var dd = m2[1].padStart(2, "0"), mm = m2[2].padStart(2, "0"), yy = m2[3];
-    return { d: dd, m: mm, y: yy, full: dd + "/" + mm + "/" + yy, heb: explicitHeb || toHebrewDateStr(yy, mm, dd) };
+    return { d: dd, m: mm, y: yy, full: dd + "/" + mm + "/" + yy, heb: cleanHeb || toHebrewDateStr(yy, mm, dd) };
   }
   var now = new Date();
   var td = String(now.getDate()).padStart(2, "0"), tm = String(now.getMonth() + 1).padStart(2, "0"), ty = String(now.getFullYear());
-  return { d: "", m: "", y: "", full: String(val || ""), heb: explicitHeb || "", todayD: td, todayM: tm, todayY: ty, todayFull: td + "/" + tm + "/" + ty, todayHeb: toHebrewDateStr(ty, tm, td) };
+  return { d: "", m: "", y: "", full: String(val || "").trim(), heb: cleanHeb || "", todayD: td, todayM: tm, todayY: ty, todayFull: td + "/" + tm + "/" + ty, todayHeb: toHebrewDateStr(ty, tm, td) };
 }
 
 function parseCityStreet(ilAddr) {
@@ -323,6 +443,8 @@ function parseCityStreet(ilAddr) {
     street: streetOnly || cleanStreetPart,
     streetWithNum: (streetOnly || cleanStreetPart) + (house ? ' ' + house : '') + (apt ? ', דירה ' + apt : ''),
     house: house,
+    houseNum: house,
+    entrance: '',
     apt: apt,
     zip: zip
   };
@@ -364,12 +486,8 @@ async function createStamperContext(pdfFilename, rawState, loaderOpts) {
   pdfDoc.registerFontkit(fontkit);
   var fontHebReg = await pdfDoc.embedFont(regFontBytes, { subset: false });
   var fontHebBold = await pdfDoc.embedFont(boldFontBytes, { subset: false });
-  var fontLatReg = loaderOpts.useMultiScriptFonts
-    ? await pdfDoc.embedFont(await loaderOpts.loadFontBytes('NotoSansMulti-Regular.ttf'), { subset: false })
-    : await pdfDoc.embedStandardFont(PDFLib.StandardFonts.Helvetica);
-  var fontLatBold = loaderOpts.useMultiScriptFonts
-    ? await pdfDoc.embedFont(await loaderOpts.loadFontBytes('NotoSansMulti-Bold.ttf'), { subset: false })
-    : await pdfDoc.embedStandardFont(PDFLib.StandardFonts.HelveticaBold);
+  var fontLatReg = await pdfDoc.embedStandardFont(PDFLib.StandardFonts.Helvetica);
+  var fontLatBold = await pdfDoc.embedStandardFont(PDFLib.StandardFonts.HelveticaBold);
 
   var ink = PDFLib.rgb(0.0, 0.28, 0.76);
 
@@ -496,16 +614,21 @@ async function createStamperContext(pdfFilename, rawState, loaderOpts) {
   var natHe = relParts[1] || relParts[0] || '';
   var sp = splitSpouseFullName(s);
 
-  var bcPartsHe = String(s.pf_birth_country || '').split(',').map(function(x){ return x.trim(); });
-  var abrCityHe = bcPartsHe[0] || '';
-  var abrCountryHe = bcPartsHe[bcPartsHe.length - 1] || '';
+  var bcPartsHe = String(s.pf_birth_country || '').split(',').map(function(x){ return x.trim(); }).filter(Boolean);
+  var abrHePartsCore = String(s.pf_abroad_addr_he || '').split(',').map(function(x){ return x.trim(); }).filter(Boolean);
+  var abrCityHe = (abrHePartsCore.length >= 2 ? abrHePartsCore[abrHePartsCore.length - 2] : '') || (!s._isRealUser ? (bcPartsHe[0] || '') : '');
+  var abrCountryHe = (abrHePartsCore.length >= 2 ? abrHePartsCore[abrHePartsCore.length - 1] : (abrHePartsCore[0] || '')) || (!s._isRealUser ? (bcPartsHe[bcPartsHe.length - 1] || '') : '');
 
   var spPG = String(s.pf_sp_parents_grand || '');
+  var spDobParsed = splitIsoDate(s.pf_sp_dob);
   var spDobM = spPG.match(/(\d{2})\/(\d{2})\/(\d{4})/);
-  var spDobFull = spDobM ? spDobM[0] : (s.pf_sp_dob || '');
-  var spAb = ((spPG.match(/אב:\s*([^•|]+)/) || [])[1] || '').trim();
-  var spIm = ((spPG.match(/אם:\s*([^•|]+)/) || [])[1] || '').trim();
-  var spSb = ((spPG.match(/סב:\s*([^•|]+)/) || [])[1] || '').trim();
+  if (!spDobM && spDobParsed && spDobParsed.d && spDobParsed.m && spDobParsed.y) {
+    spDobM = [spDobParsed.full, spDobParsed.d, spDobParsed.m, spDobParsed.y];
+  }
+  var spDobFull = spDobM ? spDobM[0] : (spDobParsed.full || s.pf_sp_dob || '');
+  var spAb = (((spPG.match(/אב:\s*([^•|]+)/) || [])[1] || s.pf_sp_father_he || '')).trim();
+  var spIm = (((spPG.match(/אם:\s*([^•|]+)/) || [])[1] || s.pf_sp_mother_he || '')).trim();
+  var spSb = (((spPG.match(/סב:\s*([^•|]+)/) || [])[1] || s.pf_sp_grandfather_he || '')).trim();
 
   return {
     pdfDoc: pdfDoc,
@@ -546,8 +669,124 @@ async function createStamperContext(pdfFilename, rawState, loaderOpts) {
 module.exports = {
   buildRandomStressPersona: buildRandomStressPersona,
   createStamperContext: createStamperContext,
-  splitIsoDate: splitIsoDate
+  splitIsoDate: splitIsoDate,
+  translitHebToLatin: translitHebToLatin
 };
+
+
+
+
+// === REAL-USER EXPORT INTERCEPTOR START ===
+(function() {
+  var STRESS_DEMO_STRINGS = new Set([
+    '012345674', '023456782', '034567890', '034567891', '045678909', '345678912', '*345678912*',
+    '033214009', 'FR9876543', 'FR98765432', 'FR1122334', 'FR2233445', '2026-98412',
+    'לוי-אפשטיין אשכנזי ירושלמי', 'יונתן מתתיהו רפאל שלמה', 'אברהם משה בנימין אלעזר',
+    'יעקב שלמה יצחק מנחם', 'לאה רבקה שרה רחל', 'כהן-שוורצמן אלכסנדרוני', 'עמנואל יהונתן אלעזר',
+    'רוזנצוייג-שטרנברג אברמוביץ', 'אביגיל רבקה מרגלית', 'ירמיהו זכריה שלמה אברמוביץ',
+    'אליעזר מנחם מונטפיורי', 'ברכה צפורה אלישבע אברמוביץ', 'ליכטנשטיין-מנדלסון הורוביץ',
+    'LIECHTENSTEIN-MENDELSSOHN', 'מתתיהו יחזקאל נתנאל הורוביץ', 'דבורה לאה עמנואלה',
+    'DEVORAH LEAH EMMANUELLA', 'ברכה צפורה אלישבע הורוביץ', 'כהן-צדיק', 'לוי-אפשטיין',
+    'יונתן מתתיהו', 'בנימין אלעזר', 'לוי-צדק', 'דבורה לאה', 'גולדשמיט-ברנשטיין',
+    'גולדשמיט-ברנשטיין רבינוביץ', 'GOLDSCHMIDT-BERNSTEIN', 'שמואל בנימין אלכסנדר',
+    'מרים אסתר ויקטוריה', 'גולדשטיין-לוי', 'בנימין אלעזר נחמיה', 'לוי-אפשטיין אשכנזי',
+    'משה אהרן אלון', 'עו״ד דוד כהן, חיפה', 'עו״ד רותם אברהמי', 'רותם אברהמי',
+    'מכון גיור חיפה (ע״ר)', 'CONVERSION INST.', 'RABBI DAVID LEVY', '42 HERZL ST, APT 9',
+    '42 HERZL ST, HAIFA', 'Rue de la Republique', '+33-4-7890-1234', '04-812-3456',
+    '058-765-4321', 'devorah.applicant@example.com', 'binyamin.inviter@example.co.il',
+    'facebook.com/binyamin.inviter', 'אלביט מערכות בע״מ — פארק מת״מ חיפה',
+    'אזור תעשייה עתירת מדע מת״מ דרום חיפה', 'hr.haifa@elbitsystems.co.il'
+  ]);
+
+  var origCreate = module.exports.createStamperContext;
+  module.exports.createStamperContext = async function(pdfFile, rawState, loaderOpts) {
+    var isReal = Boolean(rawState && rawState._isRealUser);
+    var userProvidedValues = new Set();
+    var hasAnyUserField = false;
+
+    if (isReal && rawState) {
+      // Auto-sync pf_id_num <-> pf_tz so MR/14a, MR/14b, Nespach Alef, Security CV all receive the TZ
+            // Generic guard: if pf_abroad_addr overlaps the user's Israeli address (pf_il_addr_he), do not stamp Israeli home street as Abroad Address
+      var ilNormCore = String(rawState.pf_il_addr_he || '').replace(/[,.\-]/g, ' ').trim();
+      if (ilNormCore && rawState.pf_abroad_addr && /[\u0590-\u05FF]/.test(String(rawState.pf_abroad_addr))) {
+        var abrToksCore = String(rawState.pf_abroad_addr).replace(/[,.\-]/g, ' ').trim().split(/\s+/).filter(function(t) { return t.length >= 3; });
+        var ovCore = abrToksCore.filter(function(t) { return ilNormCore.indexOf(t) !== -1; }).length;
+        if (abrToksCore.length > 0 && ovCore >= Math.ceil(abrToksCore.length / 2)) {
+          rawState.pf_abroad_addr = '';
+          if (rawState.pf_abroad_addr_he) {
+            var heToksCore = String(rawState.pf_abroad_addr_he).replace(/[,.\-]/g, ' ').trim().split(/\s+/).filter(function(t) { return t.length >= 3; });
+            var heOvCore = heToksCore.filter(function(t) { return ilNormCore.indexOf(t) !== -1; }).length;
+            if (heOvCore > 0) rawState.pf_abroad_addr_he = '';
+          }
+        }
+      }
+      if (rawState.pf_tz && !rawState.pf_id_num) rawState.pf_id_num = rawState.pf_tz;
+      if (rawState.pf_id_num && !rawState.pf_tz) rawState.pf_tz = rawState.pf_id_num;
+      if (rawState.pf_prior_names && !rawState.pf_maiden_he) rawState.pf_maiden_he = rawState.pf_prior_names;
+      if (rawState.pf_prior_names && !rawState.pf_maiden_surname_he) rawState.pf_maiden_surname_he = rawState.pf_prior_names;
+      if (rawState.pf_prior_names && !rawState.pf_prev_surname_he) rawState.pf_prev_surname_he = rawState.pf_prior_names;
+      if (rawState.pf_birth_country && (!rawState.pf_birth_city_he || !rawState.pf_birth_country_he)) {
+        var bParts = String(rawState.pf_birth_country).split(',').map(function(x){ return x.trim(); }).filter(Boolean);
+        if (bParts.length >= 2) {
+          if (!rawState.pf_birth_city_he) rawState.pf_birth_city_he = bParts[0];
+          if (!rawState.pf_birth_country_he) rawState.pf_birth_country_he = bParts[bParts.length - 1];
+        } else if (bParts.length === 1) {
+          if (!rawState.pf_birth_country_he) rawState.pf_birth_country_he = bParts[0];
+        }
+      }
+      if (rawState.pf_entry_date_port && !rawState.pf_entry_date) {
+        var ep = String(rawState.pf_entry_date_port).split(/[•|]/).map(function(x){ return x.trim(); });
+        if (ep[0]) rawState.pf_entry_date = ep[0];
+        if (ep[1] && !rawState.pf_border_station_he) rawState.pf_border_station_he = ep[1];
+      }
+
+      var IGNORED_DEFAULT_KEYS = { pf_active_form: 1, pf_target_branch: 1, pf_gender: 1, pf_marital: 1, pf_religion_nat: 1, pf_456_shvut: 1, pf_ash3_months: 1, pf_ash3_target_visa_he: 1, pf_ash3_target_visa_en: 1 };
+      Object.keys(rawState).forEach(function(k) {
+        if (k.indexOf('pf_') === 0) {
+          var v = rawState[k];
+          if (typeof v === 'string' && v.trim().length > 0) {
+            userProvidedValues.add(v.trim());
+            if (!IGNORED_DEFAULT_KEYS[k]) hasAnyUserField = true;
+          } else if (Array.isArray(v) && v.length > 0) {
+            hasAnyUserField = true;
+          }
+        }
+      });
+    }
+
+    var ctx = await origCreate.call(this, pdfFile, rawState, loaderOpts);
+    if (!isReal) return ctx;
+
+    var origPut = ctx.put;
+    ctx.put = function(pageIdx, text, x1, x2, y, opts) {
+      if (!hasAnyUserField) return;
+      var sVal = String(text === undefined || text === null ? '' : text).trim();
+      if (!sVal) return;
+      if (STRESS_DEMO_STRINGS.has(sVal) && !userProvidedValues.has(sVal)) return;
+      return origPut(pageIdx, text, x1, x2, y, opts);
+    };
+
+    if (ctx.putComb) {
+      var origPutComb = ctx.putComb;
+      ctx.putComb = function(pageIdx, text, x1, x2, y, numCells, padNine) {
+        if (!hasAnyUserField) return;
+        var sVal = String(text === undefined || text === null ? '' : text).trim();
+        if (!sVal) return;
+        if (STRESS_DEMO_STRINGS.has(sVal) && !userProvidedValues.has(sVal)) return;
+        return origPutComb(pageIdx, text, x1, x2, y, numCells, padNine);
+      };
+    }
+
+    var origCheck = ctx.check;
+    ctx.check = function(pageIdx, x, y, w, h, color) {
+      if (!hasAnyUserField) return;
+      return origCheck(pageIdx, x, y, w, h, color);
+    };
+
+    return ctx;
+  };
+})();
+// === REAL-USER EXPORT INTERCEPTOR END ===
 
   });
 
@@ -598,14 +837,14 @@ async function stampAsh1(rawState, loaderOpts) {
 
   // Row 4: Family Status, Passport, Gender (ALL Green — non-Yes/No selection boxes)
   if (s._stressAllCheckboxes) {
-    check(0, 548.7, 406.7, 7.1, 7.1, 'green'); // רווק/ה Single
-    check(0, 466.5, 406.7, 7.1, 7.1, 'green'); // נשוי/אה Married
-    check(0, 548.7, 391.6, 7.1, 7.1, 'green'); // גרוש/ה Divorced
-    check(0, 466.5, 391.6, 7.1, 7.1, 'green'); // אלמן/ה Widowed
-    check(0, 369.9, 432.3, 7.1, 7.1, 'green'); // דרכון Passport
-    check(0, 281.4, 432.3, 7.1, 7.1, 'green'); // תעודת מעבר Laissez-passer
-    check(0, 71.7, 410.0, 7.1, 7.1, 'green');  // זכר Male
-    check(0, 71.3, 390.5, 7.1, 7.1, 'green');  // נקבה Female
+    check(0, 548.7, 406.7, 7.1, 7.1, 'blue'); // רווק/ה Single
+    check(0, 466.5, 406.7, 7.1, 7.1, 'blue'); // נשוי/אה Married
+    check(0, 548.7, 391.6, 7.1, 7.1, 'blue'); // גרוש/ה Divorced
+    check(0, 466.5, 391.6, 7.1, 7.1, 'blue'); // אלמן/ה Widowed
+    check(0, 369.9, 432.3, 7.1, 7.1, 'blue'); // דרכון Passport
+    check(0, 281.4, 432.3, 7.1, 7.1, 'blue'); // תעודת מעבר Laissez-passer
+    check(0, 71.7, 410.0, 7.1, 7.1, 'blue');  // זכר Male
+    check(0, 71.3, 390.5, 7.1, 7.1, 'blue');  // נקבה Female
   } else {
     if (isMarried) check(0, 466.5, 406.7);
     else if (isWid) check(0, 466.5, 391.6);
@@ -652,13 +891,13 @@ async function stampAsh1(rawState, loaderOpts) {
 
   // Bottom Yes/No Checkboxes & Explanations (GREEN = YES / כן, RED = NO / לא)
   if (s._stressAllCheckboxes) {
-    check(0, 250.2, 105.7, 7.1, 7.1, 'green'); // Q1 HE כן (YES = GREEN)
+    check(0, 250.2, 105.7, 7.1, 7.1, 'blue'); // Q1 HE כן (YES = GREEN)
     check(0, 230.0, 105.7, 7.1, 7.1, 'red');   // Q1 HE לא (NO = RED)
-    check(0, 41.0, 75.0, 7.1, 7.1, 'green');   // Q1 EN YES (YES = GREEN)
+    check(0, 41.0, 75.0, 7.1, 7.1, 'blue');   // Q1 EN YES (YES = GREEN)
     check(0, 76.9, 75.0, 7.1, 7.1, 'red');     // Q1 EN NO (NO = RED)
-    check(0, 237.4, 55.9, 7.1, 7.1, 'green');  // Q2 HE כן (YES = GREEN)
+    check(0, 237.4, 55.9, 7.1, 7.1, 'blue');  // Q2 HE כן (YES = GREEN)
     check(0, 217.1, 55.9, 7.1, 7.1, 'red');    // Q2 HE לא (NO = RED)
-    check(0, 470.3, 42.7, 7.1, 7.1, 'green');  // Q2 EN YES (YES = GREEN)
+    check(0, 470.3, 42.7, 7.1, 7.1, 'blue');  // Q2 EN YES (YES = GREEN)
     check(0, 506.1, 42.7, 7.1, 7.1, 'red');    // Q2 EN NO (NO = RED)
   } else {
     check(0, 230.0, 105.7, 7.1, 7.1, 'red');
@@ -689,7 +928,7 @@ async function stampAsh1(rawState, loaderOpts) {
   put(1, abr.country, 388, 503, 589.5, { align: 'center', size: 7.6, noWrap: true });
   put(1, abr.city, 266, 383, 589.5, { align: 'center', size: 7.6, noWrap: true });
   put(1, abr.street, 146, 261, 589.5, { align: 'center', size: 7.4, yWrapCenter: 591.0, lineShift: 4.0, wrapSize: 7.2 });
-  put(1, s.pf_phone_abroad || s.pf_phone_il, 35, 140, 589.5, { align: 'center', noWrap: true });
+  put(1, s._isRealUser ? String(s.pf_phone_abroad || '').trim() : (s.pf_phone_abroad || s.pf_phone_il), 35, 140, 589.5, { align: 'center', noWrap: true });
 
   // Permanent address in Israel & Email — Hebrew for Israeli address, Latin for Email
   put(1, s.pf_email, 399, 558, 520.0, { align: 'left', size: 8.2, noWrap: true });
@@ -729,34 +968,41 @@ async function stampAsh3(rawState, loaderOpts) {
   // =========================================================================
 
   // Top Header Section: Extension of Permit / Change of Visa Category
-  var months = s.pf_ash3_months || '12';
-  var targetVisaHe = s.pf_ash3_target_visa_he || 'א/2';
-  var targetVisaEn = s.pf_ash3_target_visa_en || 'A/2';
-  var actionStr = String(s.pf_ash3_action || '');
-  var wantExtend = /הארכה|extend/i.test(actionStr) || Boolean(s.pf_ash3_months);
-  var wantChange = /החלפה|change/i.test(actionStr) || Boolean(s.pf_ash3_target_visa_he || s.pf_ash3_target_visa_en);
+  var rawMonths = String(s.pf_ash3_months || '').trim();
+  var rawTargetHe = String(s.pf_ash3_target_visa_he || '').trim();
+  var rawTargetEn = String(s.pf_ash3_target_visa_en || '').trim();
+  var actionStr = String(s.pf_ash3_action || '').trim();
+  var wantChange = /החלפה|change/i.test(actionStr) || (!(/הארכה|extend/i.test(actionStr)) && Boolean(rawTargetHe || rawTargetEn) && !rawMonths);
+  var wantExtend = /הארכה|extend/i.test(actionStr) || Boolean(rawMonths) || !wantChange;
+  var months = s._isRealUser ? rawMonths : (rawMonths || '12');
+  var targetVisaHe = s._isRealUser ? (wantChange ? rawTargetHe : '') : (rawTargetHe || 'א/2');
+  var targetVisaEn = s._isRealUser ? (wantChange ? rawTargetEn : '') : (rawTargetEn || 'A/2');
 
   if (s._stressAllCheckboxes) {
-    check(0, 552.5, 694.7, 8.9, 10.0, 'green'); // HE: בקשה להארכת תוקף רשיון ישיבה
-    check(0, 125.9, 695.7, 8.9, 10.0, 'green'); // EN: Application to extend present permit
-    check(0, 552.5, 671.4, 8.9, 10.0, 'green'); // HE: בקשה להחלפת סוג האשרה ל:
-    check(0, 125.9, 672.5, 8.9, 10.0, 'green'); // EN: Application to change visa category to:
+    check(0, 552.5, 694.7, 8.9, 10.0, 'blue'); // HE: בקשה להארכת תוקף רשיון ישיבה
+    check(0, 125.9, 695.7, 8.9, 10.0, 'blue'); // EN: Application to extend present permit
+    check(0, 552.5, 671.4, 8.9, 10.0, 'blue'); // HE: בקשה להחלפת סוג האשרה ל:
+    check(0, 125.9, 672.5, 8.9, 10.0, 'blue'); // EN: Application to change visa category to:
   } else {
     if (wantExtend) {
-      check(0, 552.5, 694.7, 8.9, 10.0, 'green');
-      check(0, 125.9, 695.7, 8.9, 10.0, 'green');
+      check(0, 552.5, 694.7, 8.9, 10.0, 'blue');
+      check(0, 125.9, 695.7, 8.9, 10.0, 'blue');
     }
     if (wantChange) {
-      check(0, 552.5, 671.4, 8.9, 10.0, 'green');
-      check(0, 125.9, 672.5, 8.9, 10.0, 'green');
+      check(0, 552.5, 671.4, 8.9, 10.0, 'blue');
+      check(0, 125.9, 672.5, 8.9, 10.0, 'blue');
     }
   }
 
   // Top Underlines: Months (HE & EN) + Target Visa Category (HE & EN)
-  put(0, months,       456, 506, 688.0, { align: 'center', size: 9.4, bold: true, noWrap: true });
-  put(0, months,       235, 298, 689.2, { align: 'center', size: 9.4, bold: true, noWrap: true });
-  put(0, String(targetVisaHe).replace(/^([אב])\/([1-5])$/, '$2/$1'), 370, 448, 674.2, { align: 'center', size: 9.4, bold: true, noWrap: true });
-  put(0, targetVisaEn, 291, 353, 675.2, { align: 'center', size: 9.4, bold: true, noWrap: true });
+  if (!s._isRealUser || (wantExtend && months)) {
+    put(0, months, 456, 506, 688.0, { align: 'center', size: 9.4, bold: true, noWrap: true });
+    put(0, months, 235, 298, 689.2, { align: 'center', size: 9.4, bold: true, noWrap: true });
+  }
+  if (!s._isRealUser || (wantChange && (targetVisaHe || targetVisaEn))) {
+    put(0, String(targetVisaHe).replace(/^([אב])\/([1-5])$/, '$2/$1'), 370, 448, 674.2, { align: 'center', size: 9.4, bold: true, noWrap: true });
+    put(0, targetVisaEn, 291, 353, 675.2, { align: 'center', size: 9.4, bold: true, noWrap: true });
+  }
 
   // Table 1: Details of the Applicant — Row 1 (בעברית y=560.5 | In English y=543.5)
   // Cols: FamilyStatus (35..208.7), PrevNames (209.2..286.6), FirstName (287.1..385.9), LastName (386.4..505.3)
@@ -764,20 +1010,24 @@ async function stampAsh3(rawState, loaderOpts) {
   put(0, s.pf_surname_en,                  388, 503, 543.5, { align: 'center', size: 7.4, yWrapCenter: 545.0, lineShift: 3.8, wrapSize: 7.2 });
   put(0, s.pf_given_he,                    289, 384, 560.5, { align: 'center', size: 7.6, yWrapCenter: 562.0, lineShift: 3.8, wrapSize: 7.2 });
   put(0, s.pf_given_en,                    289, 384, 543.5, { align: 'center', size: 7.4, yWrapCenter: 545.0, lineShift: 3.8, wrapSize: 7.2 });
-  put(0, s.pf_prior_names || 'ללא',        211, 285, 560.5, { align: 'center', size: 7.4, yWrapCenter: 562.0, lineShift: 3.8, wrapSize: 7.2 });
-  put(0, s.pf_prior_names_en || 'NONE',    211, 285, 543.5, { align: 'center', size: 7.2, yWrapCenter: 545.0, lineShift: 3.8, wrapSize: 7.0 });
+  var rawPriorHe = String(s.pf_prior_names || '').trim();
+  var rawPriorEn = String(s.pf_prior_names_en || '').trim();
+  var priorHeVal = /^(none|n\/a|-)$/i.test(rawPriorHe) ? 'ללא' : (rawPriorHe || (!s._isRealUser ? 'ללא' : (/^(none|n\/a|-)$/i.test(rawPriorEn) ? 'ללא' : '')));
+  var priorEnVal = rawPriorEn || (/^(ללא|אין|none|n\/a|-)$/i.test(rawPriorHe) ? 'NONE' : (rawPriorHe && core.translitHebToLatin ? core.translitHebToLatin(rawPriorHe) : (!s._isRealUser ? 'NONE' : '')));
+  put(0, priorHeVal,                       211, 285, 560.5, { align: 'center', size: 7.4, yWrapCenter: 562.0, lineShift: 3.8, wrapSize: 7.2 });
+  put(0, priorEnVal,                       211, 285, 543.5, { align: 'center', size: 7.2, yWrapCenter: 545.0, lineShift: 3.8, wrapSize: 7.0 });
 
   // Family Status Checkboxes (Wingdings 7.2 x 8.0 boxes)
   if (s._stressAllCheckboxes) {
-    check(0, 196.6, 558.5, 7.2, 8.0, 'green'); // רווק/ה - Single
-    check(0, 114.4, 558.5, 7.2, 8.0, 'green'); // נשוי/אה - Married
-    check(0, 196.6, 543.2, 7.2, 8.0, 'green'); // גרוש/ה - Divorced
-    check(0, 114.4, 543.2, 7.2, 8.0, 'green'); // אלמן/ה - Widowed
+    check(0, 196.6, 558.5, 7.2, 8.0, 'blue'); // רווק/ה - Single
+    check(0, 114.4, 558.5, 7.2, 8.0, 'blue'); // נשוי/אה - Married
+    check(0, 196.6, 543.2, 7.2, 8.0, 'blue'); // גרוש/ה - Divorced
+    check(0, 114.4, 543.2, 7.2, 8.0, 'blue'); // אלמן/ה - Widowed
   } else {
-    if (isMarried)  check(0, 114.4, 558.5, 7.2, 8.0, 'green');
-    else if (isWid) check(0, 114.4, 543.2, 7.2, 8.0, 'green');
-    else if (isDiv) check(0, 196.6, 543.2, 7.2, 8.0, 'green');
-    else if (mar)   check(0, 196.6, 558.5, 7.2, 8.0, 'green');
+    if (isMarried)  check(0, 114.4, 558.5, 7.2, 8.0, 'blue');
+    else if (isWid) check(0, 114.4, 543.2, 7.2, 8.0, 'blue');
+    else if (isDiv) check(0, 196.6, 543.2, 7.2, 8.0, 'blue');
+    else if (mar)   check(0, 196.6, 558.5, 7.2, 8.0, 'blue');
   }
 
   // Table 2: Country of Birth, DOB, Nationality, Religion, Citizenship (בעברית y=499.8 | In English y=482.8)
@@ -803,17 +1053,23 @@ async function stampAsh3(rawState, loaderOpts) {
   put(0, s.pf_mother_en,                   239, 334, 422.2, { align: 'center', size: 7.2, yWrapCenter: 423.7, lineShift: 3.8, wrapSize: 7.0 });
   put(0, mDob.heb || mDob.full,            140, 235, 439.2, { align: 'center', size: 7.8, noWrap: true });
   put(0, mDob.full,                        140, 235, 422.2, { align: 'center', size: 8.8, noWrap: true });
-  put(0, s.pf_mother_maiden || 'ללא',      37,  136, 439.2, { align: 'center', size: 7.4, yWrapCenter: 440.7, lineShift: 3.8, wrapSize: 7.2 });
-  put(0, s.pf_mother_maiden_en || 'NONE',  37,  136, 422.2, { align: 'center', size: 7.2, yWrapCenter: 423.7, lineShift: 3.8, wrapSize: 7.0 });
+  var rawMaidenHe = String(s.pf_mother_maiden || '').trim();
+  var rawMaidenEn = String(s.pf_mother_maiden_en || '').trim();
+  var motherEnTokens = String(s.pf_mother_en || '').trim().split(/\s+/).filter(Boolean);
+  var derivedMaidenEn = motherEnTokens.length >= 2 ? motherEnTokens[motherEnTokens.length - 1] : (rawMaidenHe && core.translitHebToLatin ? core.translitHebToLatin(rawMaidenHe) : '');
+  var maidenHeVal = /^(none|n\/a|-)$/i.test(rawMaidenHe) ? 'ללא' : (rawMaidenHe || (!s._isRealUser ? 'ללא' : ''));
+  var maidenEnVal = rawMaidenEn || (/^(ללא|אין|none|n\/a|-)$/i.test(rawMaidenHe) ? 'NONE' : (rawMaidenHe ? derivedMaidenEn : (!s._isRealUser ? 'NONE' : '')));
+  put(0, maidenHeVal,                      37,  136, 439.2, { align: 'center', size: 7.4, yWrapCenter: 440.7, lineShift: 3.8, wrapSize: 7.2 });
+  put(0, maidenEnVal,                      37,  136, 422.2, { align: 'center', size: 7.2, yWrapCenter: 423.7, lineShift: 3.8, wrapSize: 7.0 });
 
   // Table 4: E-mail & Passport / Laissez-Passer
   // Checkboxes: Passport (353.5, 394.5) | Laissez-Passer (260.7, 394.5)
   if (s._stressAllCheckboxes) {
-    check(0, 353.5, 394.5, 7.2, 8.0, 'green'); // דרכון Passport
+    check(0, 353.5, 394.5, 7.2, 8.0, 'blue'); // דרכון Passport
     check(0, 260.7, 394.5, 7.2, 8.0, 'red');   // תעודת מעבר Laissez-Passer
   } else {
-    if (s.pf_laissez_passer) check(0, 260.7, 394.5, 7.2, 8.0, 'red');
-    else if (s.pf_pass_num)  check(0, 353.5, 394.5, 7.2, 8.0, 'green');
+    if (s.pf_laissez_passer === true || String(s.pf_laissez_passer || '').trim() === 'true') check(0, 260.7, 394.5, 7.2, 8.0, 'red');
+    else if (String(s.pf_pass_num || '').trim()) check(0, 353.5, 394.5, 7.2, 8.0, 'blue');
   }
   put(0, s.pf_email,    395, 559, 368.0, { align: 'center', size: 8.2, noWrap: true });
   put(0, s.pf_pass_num, 275, 390, 359.8, { align: 'center', size: 9.0, bold: true, noWrap: true });
@@ -822,19 +1078,23 @@ async function stampAsh3(rawState, loaderOpts) {
 
   // Table 5: Permanent Address Abroad (בעברית y=304.8 | In English y=284.5 | Phone spans 277.4..318.1)
   // Cols: Phone (33.5..143.7), Street (144.1..264.2), Town (264.7..386.2), Country (386.7..506.7)
-  var abrHe = core. parseAbroadAddr ? null : null;
   var abrPartsHe = String(s.pf_abroad_addr_he || '').split(',').map(function(x){ return x.trim(); }).filter(Boolean);
-  var abrStreetHe = abrPartsHe[0] || abr.street;
-  var abrTownHe   = abrPartsHe[1] || abrCityHe || abr.city;
-  var abrCtryHe   = abrPartsHe[2] || abrCountryHe || abr.country;
+  var abrStreetHe = abrPartsHe.length >= 3 ? abrPartsHe.slice(0, -2).join(', ') : (abrPartsHe.length === 1 ? abrPartsHe[0] : (abrPartsHe[0] || (!s._isRealUser ? abr.street : '')));
+  var abrTownHe   = abrPartsHe.length >= 3 ? abrPartsHe[abrPartsHe.length - 2] : (abrPartsHe.length === 2 ? abrPartsHe[0] : (abrCityHe || (!s._isRealUser ? abr.city : '')));
+  var abrCtryHe   = abrPartsHe.length >= 3 ? abrPartsHe[abrPartsHe.length - 1] : (abrPartsHe.length === 2 ? abrPartsHe[1] : (abrCountryHe || (!s._isRealUser ? abr.country : '')));
 
-  put(0, abrCtryHe,                        389, 505, 304.8, { align: 'center', size: 8.0, noWrap: true });
-  put(0, abr.country,                      389, 505, 284.5, { align: 'center', size: 8.0, noWrap: true });
-  put(0, abrTownHe,                        267, 384, 304.8, { align: 'center', size: 8.0, noWrap: true });
-  put(0, abr.city,                         267, 384, 284.5, { align: 'center', size: 8.0, noWrap: true });
-  put(0, abrStreetHe,                      146, 262, 304.8, { align: 'center', size: 7.4, yWrapCenter: 306.3, lineShift: 3.8, wrapSize: 7.2 });
-  put(0, abr.street,                       146, 262, 284.5, { align: 'center', size: 7.4, yWrapCenter: 286.0, lineShift: 3.8, wrapSize: 7.2 });
-  put(0, s.pf_phone_abroad || s.pf_phone_il, 36, 141, 295.0, { align: 'center', size: 8.4, noWrap: true });
+  var abrStreetEnClean = /[\u0590-\u05FF]/.test(String(abr.street || '')) ? '' : (abr.street || '');
+  var abrCityEnClean   = /[\u0590-\u05FF]/.test(String(abr.city || ''))   ? '' : (abr.city || '');
+  var abrCtryEnClean   = /[\u0590-\u05FF]/.test(String(abr.country || ''))? '' : (abr.country || '');
+
+  put(0, abrCtryHe,       389, 505, 304.8, { align: 'center', size: 8.0, noWrap: true });
+  put(0, abrCtryEnClean,  389, 505, 284.5, { align: 'center', size: 8.0, noWrap: true });
+  put(0, abrTownHe,       267, 384, 304.8, { align: 'center', size: 8.0, noWrap: true });
+  put(0, abrCityEnClean,  267, 384, 284.5, { align: 'center', size: 8.0, noWrap: true });
+  put(0, abrStreetHe,     146, 262, 304.8, { align: 'center', size: 7.4, yWrapCenter: 306.3, lineShift: 3.8, wrapSize: 7.2 });
+  put(0, abrStreetEnClean,146, 262, 284.5, { align: 'center', size: 7.4, yWrapCenter: 286.0, lineShift: 3.8, wrapSize: 7.2 });
+  var phoneAbrToStamp = s._isRealUser ? String(s.pf_phone_abroad || '').trim() : (s.pf_phone_abroad || s.pf_phone_il);
+  put(0, phoneAbrToStamp, 36, 141, 295.0, { align: 'center', size: 8.4, noWrap: true });
 
   // Table 6: Address in Israel (בעברית y=236.0 | In English y=215.8 | Phone spans 208.7..249.4)
   // Cols: Phone (33.5..143.7), Street (144.1..386.2), Town (386.7..506.7)
@@ -850,19 +1110,21 @@ async function stampAsh3(rawState, loaderOpts) {
   var instNameHe    = instParts[0] || '';
   var instAmuta     = instParts[1] || '';
   var instContactHe = instParts[2] || '';
-  var instPhone     = instParts[3] || s.pf_phone_il || '';
-  var instAddrHe    = (s.pf_inst_addr_he || (il.streetWithNum ? (il.streetWithNum + ' ' + il.city) : '' )).replace(/,/g, '');
+  var instPhone     = instParts[3] || (!s._isRealUser ? (s.pf_phone_il || '') : '');
+  var instAddrHe    = (String(s.pf_inst_addr_he || '').trim() || (!s._isRealUser && il.streetWithNum ? (il.streetWithNum + ' ' + il.city) : '')).replace(/,/g, '');
 
-  put(0, instNameHe,                                438, 505, 144.2, { align: 'center', size: 7.4, yWrapCenter: 145.7, lineShift: 3.6, wrapSize: 7.0 });
-  put(0, s.pf_inst_name_en || 'CONVERSION INST.',   438, 505, 127.2, { align: 'center', size: 7.2, yWrapCenter: 128.7, lineShift: 3.6, wrapSize: 6.8 });
-  put(0, instAddrHe,                                310, 434, 144.2, { align: 'center', size: 7.4, yWrapCenter: 145.7, lineShift: 3.6, wrapSize: 7.0 });
-  put(0, s.pf_inst_addr_en || '42 HERZL ST, HAIFA', 310, 434, 127.2, { align: 'center', size: 7.2, yWrapCenter: 128.7, lineShift: 3.6, wrapSize: 6.8 });
-  put(0, instAmuta,                                 218, 306, 144.2, { align: 'center', size: 8.4, noWrap: true });
-  put(0, instAmuta,                                 218, 306, 127.2, { align: 'center', size: 8.4, noWrap: true });
-  put(0, instContactHe,                             133, 214, 144.2, { align: 'center', size: 7.4, yWrapCenter: 145.7, lineShift: 3.6, wrapSize: 7.0 });
-  put(0, s.pf_inst_contact_en || 'RABBI DAVID LEVY',133, 214, 127.2, { align: 'center', size: 7.2, yWrapCenter: 128.7, lineShift: 3.6, wrapSize: 6.8 });
-  put(0, instPhone,                                 39,  129, 144.2, { align: 'center', size: 8.4, noWrap: true });
-  put(0, instPhone,                                 39,  129, 127.2, { align: 'center', size: 8.4, noWrap: true });
+  if (!s._isRealUser || instNameHe || String(s.pf_inst_name_en || '').trim()) {
+    put(0, instNameHe,                                438, 505, 144.2, { align: 'center', size: 7.4, yWrapCenter: 145.7, lineShift: 3.6, wrapSize: 7.0 });
+    put(0, s.pf_inst_name_en || 'CONVERSION INST.',   438, 505, 127.2, { align: 'center', size: 7.2, yWrapCenter: 128.7, lineShift: 3.6, wrapSize: 6.8 });
+    put(0, instAddrHe,                                310, 434, 144.2, { align: 'center', size: 7.4, yWrapCenter: 145.7, lineShift: 3.6, wrapSize: 7.0 });
+    put(0, s.pf_inst_addr_en || '42 HERZL ST, HAIFA', 310, 434, 127.2, { align: 'center', size: 7.2, yWrapCenter: 128.7, lineShift: 3.6, wrapSize: 6.8 });
+    put(0, instAmuta,                                 218, 306, 144.2, { align: 'center', size: 8.4, noWrap: true });
+    put(0, instAmuta,                                 218, 306, 127.2, { align: 'center', size: 8.4, noWrap: true });
+    put(0, instContactHe,                             133, 214, 144.2, { align: 'center', size: 7.4, yWrapCenter: 145.7, lineShift: 3.6, wrapSize: 7.0 });
+    put(0, s.pf_inst_contact_en || 'RABBI DAVID LEVY',133, 214, 127.2, { align: 'center', size: 7.2, yWrapCenter: 128.7, lineShift: 3.6, wrapSize: 6.8 });
+    put(0, instPhone,                                 39,  129, 144.2, { align: 'center', size: 8.4, noWrap: true });
+    put(0, instPhone,                                 39,  129, 127.2, { align: 'center', size: 8.4, noWrap: true });
+  }
 
   // =========================================================================
   // Page 2 (index 1)
@@ -884,27 +1146,30 @@ async function stampAsh3(rawState, loaderOpts) {
 
   // Spouse Checkboxes: In Israel (Yes / No) + Status (Visitor / Temporary / Permanent)
   if (s._stressAllCheckboxes) {
-    check(1, 389.8, 595.7, 8.9, 10.0, 'green'); // נמצא/ת בישראל: כן - Yes
+    check(1, 389.8, 595.7, 8.9, 10.0, 'blue'); // נמצא/ת בישראל: כן - Yes
     check(1, 389.8, 584.5, 8.9, 10.0, 'red');   // נמצא/ת בישראל: לא - No (RED)
-    check(1, 330.4, 599.7, 8.9, 10.0, 'green'); // מבקר - Visitor
-    check(1, 330.4, 590.7, 8.9, 10.0, 'green'); // ארעי - Temporary Resident
-    check(1, 330.4, 581.7, 8.9, 10.0, 'green'); // קבע - Permanent Resident
+    check(1, 330.4, 599.7, 8.9, 10.0, 'blue'); // מבקר - Visitor
+    check(1, 330.4, 590.7, 8.9, 10.0, 'blue'); // ארעי - Temporary Resident
+    check(1, 330.4, 581.7, 8.9, 10.0, 'blue'); // קבע - Permanent Resident
   } else if (spFullHe || s.pf_sp_tz) {
     var spNotInIl = s.pf_sp_in_israel === false || /לא|no/i.test(String(s.pf_sp_in_israel || ''));
     if (spNotInIl) {
       check(1, 389.8, 584.5, 8.9, 10.0, 'red');
     } else {
-      check(1, 389.8, 595.7, 8.9, 10.0, 'green');
+      check(1, 389.8, 595.7, 8.9, 10.0, 'blue');
     }
     var spSt = String(s.pf_sp_status || 'קבע').toLowerCase();
-    if (/מבקר|visitor/.test(spSt))        check(1, 330.4, 599.7, 8.9, 10.0, 'green');
-    else if (/ארעי|temp/.test(spSt))      check(1, 330.4, 590.7, 8.9, 10.0, 'green');
-    else                                  check(1, 330.4, 581.7, 8.9, 10.0, 'green');
+    if (/מבקר|visitor/.test(spSt))        check(1, 330.4, 599.7, 8.9, 10.0, 'blue');
+    else if (/ארעי|temp/.test(spSt))      check(1, 330.4, 590.7, 8.9, 10.0, 'blue');
+    else                                  check(1, 330.4, 581.7, 8.9, 10.0, 'blue');
   }
 
   // Spouse 9-Digit Identity / Passport Comb (9 cells from x=107.66 to 222.41, step=12.75pt, y=585.2)
-  if (s.pf_sp_tz) {
-    putComb(1, s.pf_sp_tz, 107.66, 12.75, 585.2, 9, true);
+  if (String(s.pf_sp_tz || '').trim()) {
+    var is9DigitTz = /^\d{5,9}$/.test(String(s.pf_sp_tz).trim());
+    putComb(1, s.pf_sp_tz, 107.66, 12.75, 585.2, 9, is9DigitTz);
+  } else if (String(s.pf_sp_pass_num || '').trim()) {
+    putComb(1, s.pf_sp_pass_num, 107.66, 12.75, 585.2, 9, false);
   }
 
   // Table 3: Children Under the Age of 18 (3 rows: y = 505.3, 491.1, 476.9)
@@ -916,10 +1181,21 @@ async function stampAsh3(rawState, loaderOpts) {
     if (!k) continue;
     var ky = kidY[ki];
     var kDob = core.splitIsoDate(k.dob);
-    put(1, k.given_he || k.given,          472, 554, ky, { align: 'center', size: 7.4, noWrap: true });
-    put(1, k.given,                        387, 469, ky, { align: 'center', size: 7.0, noWrap: true });
-    put(1, String(k.country || '').replace(/,/g, ' -'), 302, 384, ky, { align: 'center', size: 7.4, noWrap: true });
-    put(1, k.country_en || 'FRANCE',       217, 299, ky, { align: 'center', size: 7.2, noWrap: true });
+    var kidNameHe = String(k.given_he || k.given || '').trim();
+    var rawKidEn  = String(k.given_en || k.given || '').trim();
+    var kidNameEn = (rawKidEn && !/[\u0590-\u05FF]/.test(rawKidEn))
+      ? rawKidEn
+      : (core.translitHebToLatin ? core.translitHebToLatin(kidNameHe) : rawKidEn);
+    var kidCtryHe = String(k.country || '').replace(/,/g, ' -').trim();
+    var rawCtryEn = String(k.country_en || '').trim();
+    var kidCtryEn = (rawCtryEn && !/[\u0590-\u05FF]/.test(rawCtryEn))
+      ? rawCtryEn
+      : (core.translitHebToLatin ? core.translitHebToLatin(kidCtryHe) : (s._isRealUser ? '' : 'FRANCE'));
+
+    put(1, kidNameHe,                      472, 554, ky, { align: 'center', size: 7.4, noWrap: true });
+    put(1, kidNameEn,                      387, 469, ky, { align: 'center', size: 7.0, noWrap: true });
+    put(1, kidCtryHe,                      302, 384, ky, { align: 'center', size: 7.4, noWrap: true });
+    put(1, kidCtryEn,                      217, 299, ky, { align: 'center', size: 7.2, noWrap: true });
     put(1, kDob.heb || kDob.full || k.dob, 132, 214, ky, { align: 'center', size: 7.4, noWrap: true });
     put(1, kDob.full || k.dob,             47,  129, ky, { align: 'center', size: 8.4, noWrap: true });
   }
@@ -933,7 +1209,6 @@ async function stampAsh3(rawState, loaderOpts) {
 
 module.exports = { stampAsh3: stampAsh3 };
 
-// Allow direct CLI execution for instant proof & ruler generation
   });
 
   __define('stamp_ash456.js', function(module, exports, require) {
@@ -1112,7 +1387,11 @@ async function stampAsh456(rawState, loaderOpts) {
   // Section 1.ב: פרטי בן הזוג
   put(0, spSurHe || s.pf_sp_surname_en, 484, 556, 82.5, { align: 'center', bold: true, size: 8.2, yWrapCenter: 84.0, lineShift: 3.8, wrapSize: 7.4 });
   put(0, spGivenHe || s.pf_sp_given_en, 398, 479, 82.5, { align: 'center', bold: true, size: 8.2, yWrapCenter: 84.0, lineShift: 3.8, wrapSize: 7.4 });
-  putComb(0, s.pf_sp_tz || '012345674', 269.2, 14.35, 82.5, 9, true);
+  if (s.pf_sp_tz || !s._isRealUser) {
+    putComb(0, s.pf_sp_tz || '012345674', 269.2, 14.35, 82.5, 9, true);
+  } else if (s.pf_sp_pass_num) {
+    putComb(0, s.pf_sp_pass_num, 269.2, 14.35, 82.5, 9, false);
+  }
   put(0, s.pf_sp_pass_exp || '14/07/2031', 182, 260, 82.5, { align: 'center', size: 8.0, bold: true, noWrap: true });
   put(0, s.pf_sp_citizenship_he || 'ישראלית', 110, 178, 82.5, { align: 'center', bold: true, size: 8.2, yWrapCenter: 84.0, lineShift: 3.6, wrapSize: 7.4 });
   put(0, spDobFull || '15/07/1991', 38, 105, 82.5, { align: 'center', size: 8.0, bold: true, noWrap: true });
@@ -1444,7 +1723,7 @@ async function stampMr14b(rawState, loaderOpts) {
   var surHe = (s.pf_surname_he || 'לוי-אפשטיין').replace(/,/g, '');
   var givHe = (s.pf_given_he   || 'יונתן מתתיהו').replace(/,/g, '');
   var sigHe = givHe.split(/\s+/)[0] + ' ' + surHe.split(/\s+/)[0];
-  var tzNum = s.pf_tz || s.pf_sp_tz || '012345674';
+  var tzNum = s._isRealUser ? String(s.pf_tz || '').trim() : (s.pf_tz || s.pf_sp_tz || '012345674');
   var dateStr = (today && today.todayFull) || '12/11/2026';
 
   // =========================================================================
@@ -1512,6 +1791,38 @@ async function stampMr14b(rawState, loaderOpts) {
 }
 
 module.exports = { stampMr14b: stampMr14b };
+
+if (require.main === module) {
+  (async function() {
+    var fs = require('fs');
+    var path = require('path');
+    var PDFLib = require('../vendor/pdf-lib.min.js');
+    var fontkit = require('../vendor/fontkit.umd.min.js');
+    var root = path.resolve(__dirname, '../../..');
+    var outDir = '/Users/shaliach/Desktop/PIBA_Filled_Proofs';
+    var persona = Object.assign(core.buildRandomStressPersona(), { _stressAllCheckboxes: true });
+
+    var bytes = await stampMr14b(persona, {
+      PDFLib: PDFLib,
+      fontkit: fontkit,
+      loadPdfBytes: function(f) { return fs.readFileSync(path.join(root, 'public/forms/gov-pdfs', f)); },
+      loadFontBytes: function(f) {
+        var candidates = [
+          path.join(root, 'public/app/vendor', f),
+          path.join(root, 'public/app/fonts', f),
+          path.join(root, 'public/fonts', f)
+        ];
+        return fs.readFileSync(candidates.find(function(p) { return fs.existsSync(p); }));
+      }
+    });
+
+    fs.mkdirSync(outDir, { recursive: true });
+    var outPath = path.join(outDir, 'mr14b_registry_notice_FILLED.pdf');
+    fs.writeFileSync(outPath, bytes);
+    console.log('✅ Saved FILLED:', outPath);
+  })().catch(function(e) { console.error(e); process.exit(1); });
+}
+
   });
 
   __define('stamp_nespach_alef.js', function(module, exports, require) {
@@ -1532,7 +1843,7 @@ async function stampNespachAlef(rawState, loaderOpts) {
   var apFullHe  = (apGivenHe + ' ' + apSurHe).trim();
 
   var tzNum   = s.pf_sp_tz || s.pf_tz || '012345674';
-  var passNum = s.pf_pass_num || 'FR9876543';
+  var passNum = s._isRealUser ? String(s.pf_pass_num || '').trim() : ((s.pf_pass_num || s.pf_tz) || 'FR9876543');
   var dateStr = (today && today.todayFull) || '12/11/2026';
 
   put(0, 'ללא הסתייגויות — כל הפרטים לעיל נכונים ומדויקים במלואם, ואנו עומדים בכל תנאי התצהיר.', 43.2, 546.1, 263.7, { align: 'center', size: 8.2, bold: true, noWrap: true });
@@ -1559,6 +1870,38 @@ async function stampNespachAlef(rawState, loaderOpts) {
 }
 
 module.exports = { stampNespachAlef: stampNespachAlef };
+
+if (require.main === module) {
+  (async function() {
+    var fs = require('fs');
+    var path = require('path');
+    var PDFLib = require('../vendor/pdf-lib.min.js');
+    var fontkit = require('../vendor/fontkit.umd.min.js');
+    var root = path.resolve(__dirname, '../../..');
+    var outDir = '/Users/shaliach/Desktop/PIBA_Filled_Proofs';
+    var persona = Object.assign(core.buildRandomStressPersona(), { _stressAllCheckboxes: true });
+
+    var bytes = await stampNespachAlef(persona, {
+      PDFLib: PDFLib,
+      fontkit: fontkit,
+      loadPdfBytes: function(f) { return fs.readFileSync(path.join(root, 'public/forms/gov-pdfs', f)); },
+      loadFontBytes: function(f) {
+        var candidates = [
+          path.join(root, 'public/app/vendor', f),
+          path.join(root, 'public/app/fonts', f),
+          path.join(root, 'public/fonts', f)
+        ];
+        return fs.readFileSync(candidates.find(function(p) { return fs.existsSync(p); }));
+      }
+    });
+
+    fs.mkdirSync(outDir, { recursive: true });
+    var outPath = path.join(outDir, 'nespach_alef_affidavit_FILLED.pdf');
+    fs.writeFileSync(outPath, bytes);
+    console.log('Saved FILLED:', outPath);
+  })().catch(function(e) { console.error(e); process.exit(1); });
+}
+
   });
 
   __define('stamp_ash6.js', function(module, exports, require) {
@@ -1570,7 +1913,7 @@ async function stampAsh6(rawState, loaderOpts) {
   var ctx = await core.createStamperContext('ash6_spousal_status.pdf', rawState, loaderOpts);
   var s = ctx.s;
   var put = ctx.put;
-  var check = ctx.check;
+  var check = function(p, x, y, w, h, c) { if (s._isRealUser && p >= 3) return; if (s._isRealUser && p === 1 && y < 440 && y !== 350.8 && y !== 318.2) return; return ctx.check(p, x, y, w, h, c); };
   var dob = ctx.dob;
   var pExp = ctx.pExp;
   var today = ctx.today;
@@ -1584,6 +1927,7 @@ async function stampAsh6(rawState, loaderOpts) {
 
   // Exact cell-by-cell comb helper using true PDF vertical divider coordinates
   function putExactComb(pageIdx, strVal, vLines, y, padZeros) {
+    if (s._isRealUser && (!strVal || !String(strVal).trim() || ['012345674','FR98765432','000412330'].includes(String(strVal).trim()))) return;
     var numCells = vLines.length - 1;
     var clean = padZeros
       ? String(strVal || '').replace(/\D/g, '').padStart(numCells, '0').slice(0, numCells)
@@ -1621,9 +1965,9 @@ async function stampAsh6(rawState, loaderOpts) {
 
   var p1RowsY = [487.5, 467.0, 446.5, 426.0, 405.5, 385.0, 364.5, 344.5, 324.0, 303.5, 283.0, 262.5, 242.0, 221.5, 201.0, 180.5];
   var p1LeftBoxSkip = { 446.5: true, 385.0: true, 364.5: true, 324.0: true };
-  p1RowsY.forEach(function(ry) {
-    check(0, 509.5, ry, 7.1, 7.1, 'green');
-    if (!p1LeftBoxSkip[ry]) check(0, 461.2, ry, 7.1, 7.1, 'green');
+  if (s._stressAllCheckboxes) p1RowsY.forEach(function(ry) {
+    check(0, 509.5, ry, 7.1, 7.1, 'blue');
+    if (!p1LeftBoxSkip[ry]) check(0, 461.2, ry, 7.1, 7.1, 'blue');
   });
 
   put(0, '01/09/2025', 106, 152, 281.5, { align: 'center', size: 8.2, bold: true, noWrap: true });
@@ -1636,12 +1980,12 @@ async function stampAsh6(rawState, loaderOpts) {
   put(1, s.pf_req_num || '2026-98412', 37.7, 109.9, 692.0, { align: 'center', size: 8.4, bold: true, noWrap: true });
 
   // Top Request Type Checkboxes
-  check(1, 495.7, 650.6, 7.1, 7.1, 'green');
-  if (s._stressAllCheckboxes) check(1, 277.9, 650.6, 7.1, 7.1, 'green');
+  check(1, 495.7, 650.6, 7.1, 7.1, 'blue');
+  if (s._stressAllCheckboxes) check(1, 277.9, 650.6, 7.1, 7.1, 'blue');
 
   // Inviter Status Checkboxes
-  check(1, 318.4, 612.5, 7.1, 7.1, 'green');
-  if (s._stressAllCheckboxes) check(1, 265.4, 612.5, 7.1, 7.1, 'green');
+  check(1, 318.4, 612.5, 7.1, 7.1, 'blue');
+  if (s._stressAllCheckboxes) check(1, 265.4, 612.5, 7.1, 7.1, 'blue');
 
   // Inviter Row 1: 9-Cell ID Comb + 5 Multi-Row Name Boxes (Y = 561.0 .. 585.0)
   putExactComb(1, s.pf_sp_tz || '012345674', p2InviterTzLines, 565.0, true);
@@ -1657,15 +2001,15 @@ async function stampAsh6(rawState, loaderOpts) {
   put(1, spDobM ? spDobM[1] : '15',   475.4, 505.3, 524.5, { align: 'center', size: 8.0, noWrap: true });
 
   if (s._stressAllCheckboxes) {
-    check(1, 460.5, 535.3, 7.1, 7.1, 'green');
-    check(1, 460.5, 524.9, 7.1, 7.1, 'green');
-    check(1, 416.8, 535.3, 7.1, 7.1, 'green');
-    check(1, 416.8, 524.9, 7.1, 7.1, 'green');
-    check(1, 380.8, 535.3, 7.1, 7.1, 'green');
-    check(1, 380.8, 524.9, 7.1, 7.1, 'green');
+    check(1, 460.5, 535.3, 7.1, 7.1, 'blue');
+    check(1, 460.5, 524.9, 7.1, 7.1, 'blue');
+    check(1, 416.8, 535.3, 7.1, 7.1, 'blue');
+    check(1, 416.8, 524.9, 7.1, 7.1, 'blue');
+    check(1, 380.8, 535.3, 7.1, 7.1, 'blue');
+    check(1, 380.8, 524.9, 7.1, 7.1, 'blue');
   } else {
-    check(1, 460.5, ctx.isFemale ? 535.3 : 524.9, 7.1, 7.1, 'green');
-    check(1, 416.8, 524.9, 7.1, 7.1, 'green');
+    check(1, 460.5, ctx.isFemale ? 535.3 : 524.9, 7.1, 7.1, 'blue');
+    check(1, 416.8, 524.9, 7.1, 7.1, 'blue');
   }
 
   var marDateFmt = core.splitIsoDate(s.pf_marriage_date || (String(s.pf_marriage_details || '').split(/[•|]/)[0] || '').trim()).full;
@@ -1708,18 +2052,18 @@ async function stampAsh6(rawState, loaderOpts) {
   put(1, dob.d || '23',    72.6, 101.9, 353.0, { align: 'center', size: 7.8, noWrap: true });
 
   if (s._stressAllCheckboxes) {
-    check(1, 57.7, 362.7, 7.1, 7.1, 'green');
-    check(1, 57.7, 352.3, 7.1, 7.1, 'green');
-    check(1, 551.0, 321.3, 7.1, 7.1, 'green');
-    check(1, 551.0, 310.9, 7.1, 7.1, 'green');
-    check(1, 519.8, 321.3, 7.1, 7.1, 'green');
-    check(1, 519.8, 310.9, 7.1, 7.1, 'green');
+    check(1, 57.7, 362.7, 7.1, 7.1, 'blue');
+    check(1, 57.7, 352.3, 7.1, 7.1, 'blue');
+    check(1, 551.0, 321.3, 7.1, 7.1, 'blue');
+    check(1, 551.0, 310.9, 7.1, 7.1, 'blue');
+    check(1, 519.8, 321.3, 7.1, 7.1, 'blue');
+    check(1, 519.8, 310.9, 7.1, 7.1, 'blue');
   } else {
-    check(1, 57.7, ctx.isFemale ? 352.3 : 362.7, 7.1, 7.1, 'green');
-    if (ctx.isMarried) check(1, 551.0, 310.9, 7.1, 7.1, 'green');
-    else if (ctx.isDiv) check(1, 519.8, 321.3, 7.1, 7.1, 'green');
-    else if (ctx.isWid) check(1, 519.8, 310.9, 7.1, 7.1, 'green');
-    else check(1, 551.0, 321.3, 7.1, 7.1, 'green');
+    check(1, 57.7, ctx.isFemale ? 352.3 : 362.7, 7.1, 7.1, 'blue');
+    if (ctx.isMarried) check(1, 551.0, 310.9, 7.1, 7.1, 'blue');
+    else if (ctx.isDiv) check(1, 519.8, 321.3, 7.1, 7.1, 'blue');
+    else if (ctx.isWid) check(1, 519.8, 310.9, 7.1, 7.1, 'blue');
+    else check(1, 551.0, 321.3, 7.1, 7.1, 'blue');
   }
 
   var ent6 = String(s.pf_entry_date_port || '').split(/[•|]/).map(function(x){ return x.trim(); });
@@ -1760,19 +2104,19 @@ async function stampAsh6(rawState, loaderOpts) {
     put(1, cDob.m || (s._stressAllCheckboxes ? '05' : ''),   162.6, 189.6, band.y, { align: 'center', size: 7.6, noWrap: true });
     put(1, cDob.d || (s._stressAllCheckboxes ? '14' : ''),   135.6, 162.6, band.y, { align: 'center', size: 7.6, noWrap: true });
     if (s._stressAllCheckboxes) {
-      check(1, 120.7, band.chkM, 7.1, 7.1, 'green');
-      check(1, 120.7, band.chkF, 7.1, 7.1, 'green');
+      check(1, 120.7, band.chkM, 7.1, 7.1, 'blue');
+      check(1, 120.7, band.chkF, 7.1, 7.1, 'blue');
     } else if (/נקבה|F/i.test(String(cr.gender || ''))) {
-      check(1, 120.7, band.chkF, 7.1, 7.1, 'green');
+      check(1, 120.7, band.chkF, 7.1, 7.1, 'blue');
     } else {
-      check(1, 120.7, band.chkM, 7.1, 7.1, 'green');
+      check(1, 120.7, band.chkM, 7.1, 7.1, 'blue');
     }
     put(1, cr.entry_date || ent6[0] || (s._stressAllCheckboxes ? '01/09/2026' : ''), 31.7, 86.5, band.y, { align: 'center', size: 7.4, noWrap: true });
   });
 
   // Bottom Consent Line (הוצגה הסכמת הורה שני — Y = 72.7 .. 81.7, All 3 Checkboxes Checked)
-  check(1, 423.3, 74.6, 7.1, 7.1, 'green');
-  check(1, 204.7, 74.6, 7.1, 7.1, 'green');
+  check(1, 423.3, 74.6, 7.1, 7.1, 'blue');
+  check(1, 204.7, 74.6, 7.1, 7.1, 'blue');
   check(1, 171.9, 74.6, 7.1, 7.1, 'red');
   put(1, s.pf_ash6_minor_consent_reason || 'אפוטרופסות משותפת של שני ההורים המבקשים', 32.5, 142.8, 75.5, { align: 'right', size: 7.4, wrapSize: 7.0, yWrapCenter: 78.5, lineShift: 3.8 });
 
@@ -1806,7 +2150,7 @@ async function stampAsh6(rawState, loaderOpts) {
   // Page 4 (index 3) — נספח אש 6 דף 4
   // =========================================================================
   put(3, s.pf_req_num || '2026-98412', 55, 135, 664.0, { align: 'center', size: 8.4, bold: true, noWrap: true });
-  [654.7, 624.7, 594.7, 546.7, 516.7].forEach(function(cy) { check(3, 532.2, cy, 7.1, 7.1, 'green'); });
+  [654.7, 624.7, 594.7, 546.7, 516.7].forEach(function(cy) { check(3, 532.2, cy, 7.1, 7.1, 'blue'); });
   put(3, s.pf_ash6_decl_exception_he || 'ללא הסתייגויות — כל סעיפי ההצהרה לעיל מתקיימים במלואם וללא יוצא מן הכלל.', 60, 535, 472.5, { align: 'right', size: 7.6, noWrap: true });
   put(3, branchCity, 385, 455, 270.5, { align: 'right', size: 9.0, bold: true, noWrap: true });
   put(3, today.todayFull, 265, 330, 270.5, { align: 'center', size: 9.0, bold: true, noWrap: true });
@@ -1818,7 +2162,7 @@ async function stampAsh6(rawState, loaderOpts) {
   put(4, s.pf_surname_he, 245, 344, 688.5, { align: 'right', size: 7.6, bold: true, noWrap: true });
   put(4, s.pf_pass_num, 125, 221, 688.5, { align: 'center', size: 9.0, bold: true, noWrap: true });
   [665.2, 621.3, 602.6, 583.9, 565.4, 533.9, 515.4, 484.0, 460.0, 436.0, 412.0, 393.2, 374.7].forEach(function(cy) {
-    check(4, 534.8, cy, 7.1, 7.1, 'green');
+    check(4, 534.8, cy, 7.1, 7.1, 'blue');
   });
   put(4, s.pf_ash6_decl_exception_he || 'ללא הסתייגויות — כל סעיפי ההצהרה לעיל מתקיימים במלואם וללא יוצא מן הכלל.', 60, 535, 341.0, { align: 'right', size: 7.6, noWrap: true });
   put(4, branchCity, 395, 470, 214.0, { align: 'right', size: 9.0, bold: true, noWrap: true });
@@ -1898,8 +2242,8 @@ async function stampAsh6(rawState, loaderOpts) {
 
     // Section ו: Utility Checkboxes (חשמל, מים, טלפון, ארנונה)
     [313.0, 297.0, 281.0, 265.0].forEach(function(uy) {
-      if (s._stressAllCheckboxes) check(5, 391.85, uy, 7.1, 7.1, 'green');
-      check(5, 276.0,  uy, 7.1, 7.1, 'green');
+      if (s._stressAllCheckboxes) check(5, 391.85, uy, 7.1, 7.1, 'blue');
+      check(5, 276.0,  uy, 7.1, 7.1, 'blue');
     });
 
     // Section ז: התשלום מתבצע כדלקמן
@@ -1953,7 +2297,7 @@ async function stampSecurityCv(rawState, loaderOpts) {
   var maidenHe  = (s.pf_maiden_he  || 'גולדשטיין-לוי').replace(/,/g, '');
 
   var tzNum     = s.pf_sp_tz || s.pf_tz || '012345674';
-  var passNum   = s.pf_pass_num || 'FR9876543';
+  var passNum   = s._isRealUser ? String(s.pf_pass_num || '').trim() : ((s.pf_pass_num || s.pf_tz) || 'FR9876543');
   var dobStr    = (dob && dob.full) || '23/11/1994';
   var spDobStr = core.splitIsoDate(ctx.spDobFull || s.pf_sp_dob).full || '15/07/1991';
   var marDate = core.splitIsoDate(s.pf_marriage_date).full || '14/06/2025';
@@ -2109,7 +2453,7 @@ async function stampSecurityCv(rawState, loaderOpts) {
   //   Cell 1 is 96.1pt tall (y = 299.1..395.2)!
   //   We pass 5 distinct lines so Hebrew & English NEVER mix and English is 2 full-size 9.5pt BOLD rows!
   // =========================================================================
-  [623.8, 590.2, 556.5, 522.9].forEach(function(y) { check(0, 524.7, y, 7.1, 7.1, 'green'); });
+  [623.8, 590.2, 556.5, 522.9].forEach(function(y) { check(0, 524.7, y, 7.1, 7.1, 'blue'); });
 
   putBox(0, [
     apGivenHe + ' ' + apSurHe,
@@ -2479,6 +2823,23 @@ async function stampSecurityCv(rawState, loaderOpts) {
 }
 
 module.exports = { stampSecurityCv: stampSecurityCv };
+
+if (require.main === module) {
+  (async function() {
+    var fs = require('fs'), path = require('path'), PDFLib = require('../vendor/pdf-lib.min.js'), fontkit = require('../vendor/fontkit.umd.min.js');
+    var root = path.resolve(__dirname, '../../..'), outDir = '/Users/shaliach/Desktop/PIBA_Filled_Proofs';
+    var persona = Object.assign(core.buildRandomStressPersona(), { _stressAllCheckboxes: true });
+    var bytes = await stampSecurityCv(persona, {
+      PDFLib: PDFLib, fontkit: fontkit,
+      loadPdfBytes: function(f) { return fs.readFileSync(path.join(root, 'public/forms/gov-pdfs', f)); },
+      loadFontBytes: function(f) { return fs.readFileSync([path.join(root, 'public/app/vendor', f), path.join(root, 'public/app/fonts', f), path.join(root, 'public/fonts', f)].find(function(p) { return fs.existsSync(p); })); }
+    });
+    fs.mkdirSync(outDir, { recursive: true });
+    var outPath = path.join(outDir, 'security_cv_form_FILLED.pdf');
+    fs.writeFileSync(outPath, bytes);
+    console.log('Saved FILLED:', outPath);
+  })().catch(function(e) { console.error(e); process.exit(1); });
+}
   });
 
   var core = __require('stamper_core.js');
@@ -2558,10 +2919,37 @@ module.exports = { stampSecurityCv: stampSecurityCv };
       d.pf_children_rows = d.pf_children_rows.map(function(kr) {
         if (!kr) return kr;
         var copyKr = Object.assign({}, kr);
-        if (copyKr.given && fenceRx.test(String(copyKr.given))) copyKr.given = ' ';
-        if (copyKr.country_en && fenceRx.test(String(copyKr.country_en))) copyKr.country_en = ' ';
+        if (copyKr.given && /[\u0590-\u05FF]/.test(String(copyKr.given))) {
+          if (!copyKr.given_he) copyKr.given_he = copyKr.given;
+          copyKr.given = core.translitHebToLatin ? core.translitHebToLatin(copyKr.given_he) : ' ';
+        } else if (copyKr.given && fenceRx.test(String(copyKr.given))) {
+          copyKr.given = ' ';
+        }
+        if ((!copyKr.given || !String(copyKr.given).trim()) && copyKr.given_he && core.translitHebToLatin) {
+          copyKr.given = core.translitHebToLatin(copyKr.given_he);
+        }
+        if (copyKr.country_en && fenceRx.test(String(copyKr.country_en))) {
+          copyKr.country_en = core.translitHebToLatin ? core.translitHebToLatin(copyKr.country_en) : ' ';
+        }
+        if ((!copyKr.country_en || !String(copyKr.country_en).trim()) && copyKr.country && core.translitHebToLatin) {
+          copyKr.country_en = core.translitHebToLatin(copyKr.country);
+        }
         return copyKr;
       });
+    }
+
+    var ilCheckStr = String(d.pf_il_addr_he || '').replace(/[,.\-]/g, ' ').trim();
+    if (d.pf_abroad_addr && /[\u0590-\u05FF]/.test(String(d.pf_abroad_addr)) && !/[A-Za-z]/.test(String(d.pf_abroad_addr))) {
+      var abrTokens = String(d.pf_abroad_addr).replace(/[,.\-]/g, ' ').trim().split(/\s+/).filter(function(t) { return t.length >= 3; });
+      var overlapCount = abrTokens.filter(function(t) { return ilCheckStr.indexOf(t) !== -1; }).length;
+      if (ilCheckStr && abrTokens.length > 0 && overlapCount >= Math.ceil(abrTokens.length / 2)) {
+        delete d.pf_abroad_addr;
+        if (d.pf_abroad_addr_he) {
+          var abrHeTokens = String(d.pf_abroad_addr_he).replace(/[,.\-]/g, ' ').trim().split(/\s+/).filter(function(t) { return t.length >= 3; });
+          var heOverlap = abrHeTokens.filter(function(t) { return ilCheckStr.indexOf(t) !== -1; }).length;
+          if (heOverlap > 0) delete d.pf_abroad_addr_he;
+        }
+      }
     }
 
     if (!d.pf_tz && d.pf_id_num) d.pf_tz = d.pf_id_num;

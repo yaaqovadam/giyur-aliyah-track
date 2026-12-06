@@ -16,12 +16,15 @@ async function stampAsh3(rawState, loaderOpts) {
   // =========================================================================
 
   // Top Header Section: Extension of Permit / Change of Visa Category
-  var months = s.pf_ash3_months || '12';
-  var targetVisaHe = s.pf_ash3_target_visa_he || 'א/2';
-  var targetVisaEn = s.pf_ash3_target_visa_en || 'A/2';
-  var actionStr = String(s.pf_ash3_action || '');
-  var wantExtend = /הארכה|extend/i.test(actionStr) || Boolean(s.pf_ash3_months);
-  var wantChange = /החלפה|change/i.test(actionStr) || Boolean(s.pf_ash3_target_visa_he || s.pf_ash3_target_visa_en);
+  var rawMonths = String(s.pf_ash3_months || '').trim();
+  var rawTargetHe = String(s.pf_ash3_target_visa_he || '').trim();
+  var rawTargetEn = String(s.pf_ash3_target_visa_en || '').trim();
+  var actionStr = String(s.pf_ash3_action || '').trim();
+  var wantChange = /החלפה|change/i.test(actionStr) || (!(/הארכה|extend/i.test(actionStr)) && Boolean(rawTargetHe || rawTargetEn) && !rawMonths);
+  var wantExtend = /הארכה|extend/i.test(actionStr) || Boolean(rawMonths) || !wantChange;
+  var months = s._isRealUser ? rawMonths : (rawMonths || '12');
+  var targetVisaHe = s._isRealUser ? (wantChange ? rawTargetHe : '') : (rawTargetHe || 'א/2');
+  var targetVisaEn = s._isRealUser ? (wantChange ? rawTargetEn : '') : (rawTargetEn || 'A/2');
 
   if (s._stressAllCheckboxes) {
     check(0, 552.5, 694.7, 8.9, 10.0, 'blue'); // HE: בקשה להארכת תוקף רשיון ישיבה
@@ -40,10 +43,14 @@ async function stampAsh3(rawState, loaderOpts) {
   }
 
   // Top Underlines: Months (HE & EN) + Target Visa Category (HE & EN)
-  put(0, months,       456, 506, 688.0, { align: 'center', size: 9.4, bold: true, noWrap: true });
-  put(0, months,       235, 298, 689.2, { align: 'center', size: 9.4, bold: true, noWrap: true });
-  put(0, String(targetVisaHe).replace(/^([אב])\/([1-5])$/, '$2/$1'), 370, 448, 674.2, { align: 'center', size: 9.4, bold: true, noWrap: true });
-  put(0, targetVisaEn, 291, 353, 675.2, { align: 'center', size: 9.4, bold: true, noWrap: true });
+  if (!s._isRealUser || (wantExtend && months)) {
+    put(0, months, 456, 506, 688.0, { align: 'center', size: 9.4, bold: true, noWrap: true });
+    put(0, months, 235, 298, 689.2, { align: 'center', size: 9.4, bold: true, noWrap: true });
+  }
+  if (!s._isRealUser || (wantChange && (targetVisaHe || targetVisaEn))) {
+    put(0, String(targetVisaHe).replace(/^([אב])\/([1-5])$/, '$2/$1'), 370, 448, 674.2, { align: 'center', size: 9.4, bold: true, noWrap: true });
+    put(0, targetVisaEn, 291, 353, 675.2, { align: 'center', size: 9.4, bold: true, noWrap: true });
+  }
 
   // Table 1: Details of the Applicant — Row 1 (בעברית y=560.5 | In English y=543.5)
   // Cols: FamilyStatus (35..208.7), PrevNames (209.2..286.6), FirstName (287.1..385.9), LastName (386.4..505.3)
@@ -51,8 +58,12 @@ async function stampAsh3(rawState, loaderOpts) {
   put(0, s.pf_surname_en,                  388, 503, 543.5, { align: 'center', size: 7.4, yWrapCenter: 545.0, lineShift: 3.8, wrapSize: 7.2 });
   put(0, s.pf_given_he,                    289, 384, 560.5, { align: 'center', size: 7.6, yWrapCenter: 562.0, lineShift: 3.8, wrapSize: 7.2 });
   put(0, s.pf_given_en,                    289, 384, 543.5, { align: 'center', size: 7.4, yWrapCenter: 545.0, lineShift: 3.8, wrapSize: 7.2 });
-  put(0, s.pf_prior_names || 'ללא',        211, 285, 560.5, { align: 'center', size: 7.4, yWrapCenter: 562.0, lineShift: 3.8, wrapSize: 7.2 });
-  put(0, s.pf_prior_names_en || 'NONE',    211, 285, 543.5, { align: 'center', size: 7.2, yWrapCenter: 545.0, lineShift: 3.8, wrapSize: 7.0 });
+  var rawPriorHe = String(s.pf_prior_names || '').trim();
+  var rawPriorEn = String(s.pf_prior_names_en || '').trim();
+  var priorHeVal = /^(none|n\/a|-)$/i.test(rawPriorHe) ? 'ללא' : (rawPriorHe || (!s._isRealUser ? 'ללא' : (/^(none|n\/a|-)$/i.test(rawPriorEn) ? 'ללא' : '')));
+  var priorEnVal = rawPriorEn || (/^(ללא|אין|none|n\/a|-)$/i.test(rawPriorHe) ? 'NONE' : (rawPriorHe && core.translitHebToLatin ? core.translitHebToLatin(rawPriorHe) : (!s._isRealUser ? 'NONE' : '')));
+  put(0, priorHeVal,                       211, 285, 560.5, { align: 'center', size: 7.4, yWrapCenter: 562.0, lineShift: 3.8, wrapSize: 7.2 });
+  put(0, priorEnVal,                       211, 285, 543.5, { align: 'center', size: 7.2, yWrapCenter: 545.0, lineShift: 3.8, wrapSize: 7.0 });
 
   // Family Status Checkboxes (Wingdings 7.2 x 8.0 boxes)
   if (s._stressAllCheckboxes) {
@@ -90,8 +101,14 @@ async function stampAsh3(rawState, loaderOpts) {
   put(0, s.pf_mother_en,                   239, 334, 422.2, { align: 'center', size: 7.2, yWrapCenter: 423.7, lineShift: 3.8, wrapSize: 7.0 });
   put(0, mDob.heb || mDob.full,            140, 235, 439.2, { align: 'center', size: 7.8, noWrap: true });
   put(0, mDob.full,                        140, 235, 422.2, { align: 'center', size: 8.8, noWrap: true });
-  put(0, s.pf_mother_maiden || 'ללא',      37,  136, 439.2, { align: 'center', size: 7.4, yWrapCenter: 440.7, lineShift: 3.8, wrapSize: 7.2 });
-  put(0, s.pf_mother_maiden_en || 'NONE',  37,  136, 422.2, { align: 'center', size: 7.2, yWrapCenter: 423.7, lineShift: 3.8, wrapSize: 7.0 });
+  var rawMaidenHe = String(s.pf_mother_maiden || '').trim();
+  var rawMaidenEn = String(s.pf_mother_maiden_en || '').trim();
+  var motherEnTokens = String(s.pf_mother_en || '').trim().split(/\s+/).filter(Boolean);
+  var derivedMaidenEn = motherEnTokens.length >= 2 ? motherEnTokens[motherEnTokens.length - 1] : (rawMaidenHe && core.translitHebToLatin ? core.translitHebToLatin(rawMaidenHe) : '');
+  var maidenHeVal = /^(none|n\/a|-)$/i.test(rawMaidenHe) ? 'ללא' : (rawMaidenHe || (!s._isRealUser ? 'ללא' : ''));
+  var maidenEnVal = rawMaidenEn || (/^(ללא|אין|none|n\/a|-)$/i.test(rawMaidenHe) ? 'NONE' : (rawMaidenHe ? derivedMaidenEn : (!s._isRealUser ? 'NONE' : '')));
+  put(0, maidenHeVal,                      37,  136, 439.2, { align: 'center', size: 7.4, yWrapCenter: 440.7, lineShift: 3.8, wrapSize: 7.2 });
+  put(0, maidenEnVal,                      37,  136, 422.2, { align: 'center', size: 7.2, yWrapCenter: 423.7, lineShift: 3.8, wrapSize: 7.0 });
 
   // Table 4: E-mail & Passport / Laissez-Passer
   // Checkboxes: Passport (353.5, 394.5) | Laissez-Passer (260.7, 394.5)
@@ -99,8 +116,8 @@ async function stampAsh3(rawState, loaderOpts) {
     check(0, 353.5, 394.5, 7.2, 8.0, 'blue'); // דרכון Passport
     check(0, 260.7, 394.5, 7.2, 8.0, 'red');   // תעודת מעבר Laissez-Passer
   } else {
-    if (s.pf_laissez_passer) check(0, 260.7, 394.5, 7.2, 8.0, 'red');
-    else if (s.pf_pass_num)  check(0, 353.5, 394.5, 7.2, 8.0, 'blue');
+    if (s.pf_laissez_passer === true || String(s.pf_laissez_passer || '').trim() === 'true') check(0, 260.7, 394.5, 7.2, 8.0, 'red');
+    else if (String(s.pf_pass_num || '').trim()) check(0, 353.5, 394.5, 7.2, 8.0, 'blue');
   }
   put(0, s.pf_email,    395, 559, 368.0, { align: 'center', size: 8.2, noWrap: true });
   put(0, s.pf_pass_num, 275, 390, 359.8, { align: 'center', size: 9.0, bold: true, noWrap: true });
@@ -109,19 +126,23 @@ async function stampAsh3(rawState, loaderOpts) {
 
   // Table 5: Permanent Address Abroad (בעברית y=304.8 | In English y=284.5 | Phone spans 277.4..318.1)
   // Cols: Phone (33.5..143.7), Street (144.1..264.2), Town (264.7..386.2), Country (386.7..506.7)
-  var abrHe = core. parseAbroadAddr ? null : null;
   var abrPartsHe = String(s.pf_abroad_addr_he || '').split(',').map(function(x){ return x.trim(); }).filter(Boolean);
-  var abrStreetHe = abrPartsHe[0] || abr.street;
-  var abrTownHe   = abrPartsHe[1] || abrCityHe || abr.city;
-  var abrCtryHe   = abrPartsHe[2] || abrCountryHe || abr.country;
+  var abrStreetHe = abrPartsHe.length >= 3 ? abrPartsHe.slice(0, -2).join(', ') : (abrPartsHe.length === 1 ? abrPartsHe[0] : (abrPartsHe[0] || (!s._isRealUser ? abr.street : '')));
+  var abrTownHe   = abrPartsHe.length >= 3 ? abrPartsHe[abrPartsHe.length - 2] : (abrPartsHe.length === 2 ? abrPartsHe[0] : (abrCityHe || (!s._isRealUser ? abr.city : '')));
+  var abrCtryHe   = abrPartsHe.length >= 3 ? abrPartsHe[abrPartsHe.length - 1] : (abrPartsHe.length === 2 ? abrPartsHe[1] : (abrCountryHe || (!s._isRealUser ? abr.country : '')));
 
-  put(0, abrCtryHe,                        389, 505, 304.8, { align: 'center', size: 8.0, noWrap: true });
-  put(0, abr.country,                      389, 505, 284.5, { align: 'center', size: 8.0, noWrap: true });
-  put(0, abrTownHe,                        267, 384, 304.8, { align: 'center', size: 8.0, noWrap: true });
-  put(0, abr.city,                         267, 384, 284.5, { align: 'center', size: 8.0, noWrap: true });
-  put(0, abrStreetHe,                      146, 262, 304.8, { align: 'center', size: 7.4, yWrapCenter: 306.3, lineShift: 3.8, wrapSize: 7.2 });
-  put(0, abr.street,                       146, 262, 284.5, { align: 'center', size: 7.4, yWrapCenter: 286.0, lineShift: 3.8, wrapSize: 7.2 });
-  put(0, s.pf_phone_abroad || s.pf_phone_il, 36, 141, 295.0, { align: 'center', size: 8.4, noWrap: true });
+  var abrStreetEnClean = /[\u0590-\u05FF]/.test(String(abr.street || '')) ? '' : (abr.street || '');
+  var abrCityEnClean   = /[\u0590-\u05FF]/.test(String(abr.city || ''))   ? '' : (abr.city || '');
+  var abrCtryEnClean   = /[\u0590-\u05FF]/.test(String(abr.country || ''))? '' : (abr.country || '');
+
+  put(0, abrCtryHe,       389, 505, 304.8, { align: 'center', size: 8.0, noWrap: true });
+  put(0, abrCtryEnClean,  389, 505, 284.5, { align: 'center', size: 8.0, noWrap: true });
+  put(0, abrTownHe,       267, 384, 304.8, { align: 'center', size: 8.0, noWrap: true });
+  put(0, abrCityEnClean,  267, 384, 284.5, { align: 'center', size: 8.0, noWrap: true });
+  put(0, abrStreetHe,     146, 262, 304.8, { align: 'center', size: 7.4, yWrapCenter: 306.3, lineShift: 3.8, wrapSize: 7.2 });
+  put(0, abrStreetEnClean,146, 262, 284.5, { align: 'center', size: 7.4, yWrapCenter: 286.0, lineShift: 3.8, wrapSize: 7.2 });
+  var phoneAbrToStamp = s._isRealUser ? String(s.pf_phone_abroad || '').trim() : (s.pf_phone_abroad || s.pf_phone_il);
+  put(0, phoneAbrToStamp, 36, 141, 295.0, { align: 'center', size: 8.4, noWrap: true });
 
   // Table 6: Address in Israel (בעברית y=236.0 | In English y=215.8 | Phone spans 208.7..249.4)
   // Cols: Phone (33.5..143.7), Street (144.1..386.2), Town (386.7..506.7)
@@ -137,19 +158,21 @@ async function stampAsh3(rawState, loaderOpts) {
   var instNameHe    = instParts[0] || '';
   var instAmuta     = instParts[1] || '';
   var instContactHe = instParts[2] || '';
-  var instPhone     = instParts[3] || s.pf_phone_il || '';
-  var instAddrHe    = (s.pf_inst_addr_he || (il.streetWithNum ? (il.streetWithNum + ' ' + il.city) : '' )).replace(/,/g, '');
+  var instPhone     = instParts[3] || (!s._isRealUser ? (s.pf_phone_il || '') : '');
+  var instAddrHe    = (String(s.pf_inst_addr_he || '').trim() || (!s._isRealUser && il.streetWithNum ? (il.streetWithNum + ' ' + il.city) : '')).replace(/,/g, '');
 
-  put(0, instNameHe,                                438, 505, 144.2, { align: 'center', size: 7.4, yWrapCenter: 145.7, lineShift: 3.6, wrapSize: 7.0 });
-  put(0, s.pf_inst_name_en || 'CONVERSION INST.',   438, 505, 127.2, { align: 'center', size: 7.2, yWrapCenter: 128.7, lineShift: 3.6, wrapSize: 6.8 });
-  put(0, instAddrHe,                                310, 434, 144.2, { align: 'center', size: 7.4, yWrapCenter: 145.7, lineShift: 3.6, wrapSize: 7.0 });
-  put(0, s.pf_inst_addr_en || '42 HERZL ST, HAIFA', 310, 434, 127.2, { align: 'center', size: 7.2, yWrapCenter: 128.7, lineShift: 3.6, wrapSize: 6.8 });
-  put(0, instAmuta,                                 218, 306, 144.2, { align: 'center', size: 8.4, noWrap: true });
-  put(0, instAmuta,                                 218, 306, 127.2, { align: 'center', size: 8.4, noWrap: true });
-  put(0, instContactHe,                             133, 214, 144.2, { align: 'center', size: 7.4, yWrapCenter: 145.7, lineShift: 3.6, wrapSize: 7.0 });
-  put(0, s.pf_inst_contact_en || 'RABBI DAVID LEVY',133, 214, 127.2, { align: 'center', size: 7.2, yWrapCenter: 128.7, lineShift: 3.6, wrapSize: 6.8 });
-  put(0, instPhone,                                 39,  129, 144.2, { align: 'center', size: 8.4, noWrap: true });
-  put(0, instPhone,                                 39,  129, 127.2, { align: 'center', size: 8.4, noWrap: true });
+  if (!s._isRealUser || instNameHe || String(s.pf_inst_name_en || '').trim()) {
+    put(0, instNameHe,                                438, 505, 144.2, { align: 'center', size: 7.4, yWrapCenter: 145.7, lineShift: 3.6, wrapSize: 7.0 });
+    put(0, s.pf_inst_name_en || 'CONVERSION INST.',   438, 505, 127.2, { align: 'center', size: 7.2, yWrapCenter: 128.7, lineShift: 3.6, wrapSize: 6.8 });
+    put(0, instAddrHe,                                310, 434, 144.2, { align: 'center', size: 7.4, yWrapCenter: 145.7, lineShift: 3.6, wrapSize: 7.0 });
+    put(0, s.pf_inst_addr_en || '42 HERZL ST, HAIFA', 310, 434, 127.2, { align: 'center', size: 7.2, yWrapCenter: 128.7, lineShift: 3.6, wrapSize: 6.8 });
+    put(0, instAmuta,                                 218, 306, 144.2, { align: 'center', size: 8.4, noWrap: true });
+    put(0, instAmuta,                                 218, 306, 127.2, { align: 'center', size: 8.4, noWrap: true });
+    put(0, instContactHe,                             133, 214, 144.2, { align: 'center', size: 7.4, yWrapCenter: 145.7, lineShift: 3.6, wrapSize: 7.0 });
+    put(0, s.pf_inst_contact_en || 'RABBI DAVID LEVY',133, 214, 127.2, { align: 'center', size: 7.2, yWrapCenter: 128.7, lineShift: 3.6, wrapSize: 6.8 });
+    put(0, instPhone,                                 39,  129, 144.2, { align: 'center', size: 8.4, noWrap: true });
+    put(0, instPhone,                                 39,  129, 127.2, { align: 'center', size: 8.4, noWrap: true });
+  }
 
   // =========================================================================
   // Page 2 (index 1)
@@ -190,10 +213,10 @@ async function stampAsh3(rawState, loaderOpts) {
   }
 
   // Spouse 9-Digit Identity / Passport Comb (9 cells from x=107.66 to 222.41, step=12.75pt, y=585.2)
-  if (s.pf_sp_tz) {
+  if (String(s.pf_sp_tz || '').trim()) {
     var is9DigitTz = /^\d{5,9}$/.test(String(s.pf_sp_tz).trim());
     putComb(1, s.pf_sp_tz, 107.66, 12.75, 585.2, 9, is9DigitTz);
-  } else if (s.pf_sp_pass_num) {
+  } else if (String(s.pf_sp_pass_num || '').trim()) {
     putComb(1, s.pf_sp_pass_num, 107.66, 12.75, 585.2, 9, false);
   }
 
@@ -206,10 +229,21 @@ async function stampAsh3(rawState, loaderOpts) {
     if (!k) continue;
     var ky = kidY[ki];
     var kDob = core.splitIsoDate(k.dob);
-    put(1, k.given_he || k.given,          472, 554, ky, { align: 'center', size: 7.4, noWrap: true });
-    put(1, k.given,                        387, 469, ky, { align: 'center', size: 7.0, noWrap: true });
-    put(1, String(k.country || '').replace(/,/g, ' -'), 302, 384, ky, { align: 'center', size: 7.4, noWrap: true });
-    put(1, k.country_en || 'FRANCE',       217, 299, ky, { align: 'center', size: 7.2, noWrap: true });
+    var kidNameHe = String(k.given_he || k.given || '').trim();
+    var rawKidEn  = String(k.given_en || k.given || '').trim();
+    var kidNameEn = (rawKidEn && !/[\u0590-\u05FF]/.test(rawKidEn))
+      ? rawKidEn
+      : (core.translitHebToLatin ? core.translitHebToLatin(kidNameHe) : rawKidEn);
+    var kidCtryHe = String(k.country || '').replace(/,/g, ' -').trim();
+    var rawCtryEn = String(k.country_en || '').trim();
+    var kidCtryEn = (rawCtryEn && !/[\u0590-\u05FF]/.test(rawCtryEn))
+      ? rawCtryEn
+      : (core.translitHebToLatin ? core.translitHebToLatin(kidCtryHe) : (s._isRealUser ? '' : 'FRANCE'));
+
+    put(1, kidNameHe,                      472, 554, ky, { align: 'center', size: 7.4, noWrap: true });
+    put(1, kidNameEn,                      387, 469, ky, { align: 'center', size: 7.0, noWrap: true });
+    put(1, kidCtryHe,                      302, 384, ky, { align: 'center', size: 7.4, noWrap: true });
+    put(1, kidCtryEn,                      217, 299, ky, { align: 'center', size: 7.2, noWrap: true });
     put(1, kDob.heb || kDob.full || k.dob, 132, 214, ky, { align: 'center', size: 7.4, noWrap: true });
     put(1, kDob.full || k.dob,             47,  129, ky, { align: 'center', size: 8.4, noWrap: true });
   }
