@@ -582,8 +582,8 @@ async function createStamperContext(pdfFilename, rawState, loaderOpts) {
   var dob = splitIsoDate(s.pf_dob, s.pf_hebrew_dob);
   var fDob = splitIsoDate(s.pf_father_dob, s.pf_father_hebrew_dob);
   var mDob = splitIsoDate(s.pf_mother_dob, s.pf_mother_hebrew_dob);
-  var pIss = splitIsoDate(s.pf_pass_issue_date);
-  var pExp = splitIsoDate(s.pf_pass_exp_date);
+  var pIss = splitIsoDate(s.pf_pass_issue_date || s.pf_pass_issue || s.pf_passport_issue_date);
+  var pExp = splitIsoDate(s.pf_pass_exp_date || s.pf_pass_expiry || s.pf_passport_expiry_date);
   var today = splitIsoDate('');
   var il = parseCityStreet(s.pf_il_addr_he);
   var abr = parseAbroadAddr(s.pf_abroad_addr);
@@ -594,8 +594,8 @@ async function createStamperContext(pdfFilename, rawState, loaderOpts) {
   var isDiv = /גרוש|Divorced/i.test(mar);
   var isWid = /אלמן|Widowed/i.test(mar);
   var relParts = String(s.pf_religion_nat || '').split(/[•\/,]/).map(function(x){ return x.trim(); });
-  var relHe = relParts[0] || '';
-  var natHe = relParts[1] || relParts[0] || '';
+  var relHe = relParts[0] || s.pf_religion_he || '';
+  var natHe = relParts[1] || s.pf_nationality_he || relParts[0] || s.pf_religion_he || '';
   var sp = splitSpouseFullName(s);
 
   var bcPartsHe = String(s.pf_birth_country || '').split(',').map(function(x){ return x.trim(); }).filter(Boolean);
@@ -663,7 +663,7 @@ module.exports = {
 // === REAL-USER EXPORT INTERCEPTOR START ===
 (function() {
   var STRESS_DEMO_STRINGS = new Set([
-    '012345674', '023456782', '034567890', '034567891', '045678909', '345678912', '*345678912*',
+    '314',     'העברה בנקאית חודשית',     'חיפה',     'שדרות הרצל',     'רחוב הרצל',     'מהנדס מערכות מידע ותוכנה',     'מהנדס אזרחי ובעל נכסים',     'תכנון נוף',     '14/06/2026',     '14/06/2025',     '09/03/2034',     '10/03/2024',     '23/11/1994',     '14/08/2022',     '01/01/2020',     '01/09/2025',     'נתב״ג טרמינל 3',     'נתב״ג',     'נתב"ג',     '3321400',     'Lyon',     'France',     'צרפתית מלידה',     'צרפתית ושוויצרית',     'שווייצרית',     'צרפת',     'הרצל 42',     'רחוב הרצל 42',     'שווייץ',     'ליון',     'רחוב דה לה רפובליק 25',     '20/09/2026',     '01/12/2026',     '01/09/2026',     '15/07/1991',     '14/07/2031',     '012345674', '023456782', '034567890', '034567891', '045678909', '345678912', '*345678912*',
     '033214009', 'FR9876543', 'FR98765432', 'FR1122334', 'FR2233445', '2026-98412',
     'לוי-אפשטיין אשכנזי ירושלמי', 'יונתן מתתיהו רפאל שלמה', 'אברהם משה בנימין אלעזר',
     'יעקב שלמה יצחק מנחם', 'לאה רבקה שרה רחל', 'כהן-שוורצמן אלכסנדרוני', 'עמנואל יהונתן אלעזר',
@@ -689,6 +689,84 @@ module.exports = {
     var hasAnyUserField = false;
 
     if (isReal && rawState) {
+      // === UNIVERSAL REAL-USER KEY ALIAS NORMALIZATION ===
+      var aliasPairs = [
+        ['pf_pass_num', 'pf_passport_num'],
+        ['pf_pass_issue', 'pf_passport_issue_date'],
+        ['pf_pass_issue_date', 'pf_pass_issue'],
+        ['pf_pass_issue_date', 'pf_passport_issue_date'],
+        ['pf_pass_expiry', 'pf_passport_expiry_date'],
+        ['pf_pass_exp_date', 'pf_pass_expiry'],
+        ['pf_pass_exp_date', 'pf_passport_expiry_date'],
+        ['pf_sp_tz', 'pf_spouse_id'],
+        ['pf_sp_tz', 'pf_israeli_id'],
+        ['pf_sp_given_he', 'pf_spouse_given_he'],
+        ['pf_sp_surname_he', 'pf_spouse_surname_he'],
+        ['pf_sp_dob', 'pf_spouse_dob'],
+        ['pf_sp_father_he', 'pf_spouse_father_he'],
+        ['pf_sp_mother_he', 'pf_spouse_mother_he'],
+        ['pf_sp_grandfather_he', 'pf_spouse_grandfather_he'],
+        ['pf_sp_citizenship_he', 'pf_spouse_citizenship_he'],
+        ['pf_sp_occupation_he', 'pf_spouse_occupation_he'],
+        ['pf_sp_birth_country_he', 'pf_spouse_birth_country_he'],
+        ['pf_sp_birth_city_he', 'pf_spouse_birth_city_he'],
+        ['pf_sp_prior_he', 'pf_spouse_prev_surname_he'],
+        ['pf_sp_prior_given_he', 'pf_spouse_prev_given_he'],
+        ['pf_sp_relation_he', 'pf_inviter_relation_he'],
+        ['pf_sp_phone_home', 'pf_spouse_phone_home'],
+        ['pf_sp_email', 'pf_spouse_email'],
+        ['pf_phone_il', 'pf_israeli_phone'],
+        ['pf_phone_il', 'pf_phone'],
+        ['pf_phone_il', 'pf_mobile'],
+        ['pf_phone_abroad', 'pf_abroad_phone'],
+        ['pf_citizenship', 'pf_citizenship_he'],
+        ['pf_mother_maiden', 'pf_mother_maiden_en'],
+        ['pf_mother_maiden', 'pf_mother_maiden_he'],
+        ['pf_prior_names', 'pf_prev_surname_he'],
+        ['pf_prior_names_en', 'pf_prev_surname_en'],
+        ['pf_prev_pass_num', 'pf_prev_passport_num'],
+        ['pf_maiden_he', 'pf_maiden_name_he']
+      ];
+      aliasPairs.forEach(function(pair) {
+        var k1 = pair[0], k2 = pair[1];
+        if (!rawState[k1] && rawState[k2]) rawState[k1] = rawState[k2];
+        if (!rawState[k2] && rawState[k1]) rawState[k2] = rawState[k1];
+      });
+      if (!rawState.pf_birth_country && (rawState.pf_birth_city_he || rawState.pf_birth_country_he)) {
+        rawState.pf_birth_country = [rawState.pf_birth_city_he, rawState.pf_birth_country_he].filter(Boolean).join(', ');
+      }
+      if (!rawState.pf_il_addr_he && (rawState.pf_street_he || rawState.pf_city_he)) {
+        var stPart = String(rawState.pf_street_he || '').trim();
+        if (rawState.pf_house_num && stPart.indexOf(String(rawState.pf_house_num)) === -1) stPart += ' ' + rawState.pf_house_num;
+        if (rawState.pf_apt_num && stPart.indexOf('דירה') === -1) stPart += ' דירה ' + rawState.pf_apt_num;
+        rawState.pf_il_addr_he = [stPart, rawState.pf_city_he, rawState.pf_zip].filter(Boolean).join(', ');
+      }
+      if (!rawState.pf_abroad_addr && (rawState.pf_abroad_city_en || rawState.pf_abroad_country_en)) {
+        rawState.pf_abroad_addr = [rawState.pf_abroad_street_en, rawState.pf_abroad_city_en, rawState.pf_abroad_country_en].filter(Boolean).join(', ');
+      }
+      if (!rawState.pf_abroad_addr_he && (rawState.pf_abroad_city_he || rawState.pf_abroad_country_he)) {
+        rawState.pf_abroad_addr_he = [rawState.pf_abroad_city_he, rawState.pf_abroad_country_he].filter(Boolean).join(', ');
+      }
+      if (!rawState.pf_entry_date_port && rawState.pf_entry_date) {
+        var eDateFmt = splitIsoDate(rawState.pf_entry_date).full || rawState.pf_entry_date;
+        var vExpFmt  = splitIsoDate(rawState.pf_visa_expiry_date).full || rawState.pf_visa_expiry_date || '';
+        rawState.pf_entry_date_port = [eDateFmt, rawState.pf_entry_port_he || 'נתב"ג', rawState.pf_current_visa_type || 'ב/2 תייר', vExpFmt].filter(Boolean).join(' • ');
+      }
+      if (!Array.isArray(rawState.pf_children_rows) && rawState.pf_child1_given_he) {
+        rawState.pf_children_rows = [{
+          id_num: rawState.pf_child1_id || '',
+          surname_he: rawState.pf_child1_surname_he || rawState.pf_sp_surname_he || rawState.pf_surname_he || '',
+          given_he: rawState.pf_child1_given_he,
+          given: rawState.pf_child1_given_he,
+          given_en: rawState.pf_child1_given_en || '',
+          other_parent_he: [rawState.pf_sp_given_he, rawState.pf_sp_surname_he].filter(Boolean).join(' '),
+          country: rawState.pf_child1_birth_country_he || 'ישראל',
+          dob: splitIsoDate(rawState.pf_child1_dob).full || rawState.pf_child1_dob || '',
+          gender: rawState.pf_child1_gender || 'נקבה',
+          entry_date: 'לידה בישראל'
+        }];
+      }
+
       // Auto-sync pf_id_num <-> pf_tz so MR/14a, MR/14b, Nespach Alef, Security CV all receive the TZ
             // Generic guard: if pf_abroad_addr overlaps the user's Israeli address (pf_il_addr_he), do not stamp Israeli home street as Abroad Address
       var ilNormCore = String(rawState.pf_il_addr_he || '').replace(/[,.\-]/g, ' ').trim();

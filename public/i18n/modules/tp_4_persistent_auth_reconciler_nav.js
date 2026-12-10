@@ -1247,7 +1247,7 @@ try {
     scrollBody.appendChild(box);
   }
 
-  const obs = new MutationObserver(function() { injectProfileAccountButtons(); });
+  let _pfT = null; const obs = new MutationObserver(function() { if (!document.getElementById('gat-profile-modal') || _pfT) return; _pfT = setTimeout(function(){ _pfT = null; injectProfileAccountButtons(); }, 300); });
   if (document.body) {
     obs.observe(document.body, { childList: true, subtree: true });
   } else {
@@ -3539,13 +3539,17 @@ try {
     };
 
     if (typeof MutationObserver !== "undefined" && document.body) {
+      let _slT = null;
       const obs = new MutationObserver(function() {
-        window.upgradeGatRenderedSalesPills();
+        const d = document.getElementById('gat-hd-drawer');
+        if ((!d || !d.classList.contains('open')) && location.pathname.indexOf('/pricing') === -1) return;
+        if (_slT) return;
+        _slT = setTimeout(function(){ _slT = null; window.upgradeGatRenderedSalesPills(); }, 350);
       });
       obs.observe(document.body, { childList: true, subtree: true });
     }
     if (typeof setInterval === "function") {
-      setInterval(window.upgradeGatRenderedSalesPills, 900);
+      setInterval(function(){ const d = document.getElementById('gat-hd-drawer'); if ((d && d.classList.contains('open')) || location.pathname.indexOf('/pricing') !== -1) window.upgradeGatRenderedSalesPills(); }, 2500);
     }
   })();
 } catch (_gatBlkErr_39) {
@@ -4031,7 +4035,8 @@ try {
     if (_spokSyncTimer) return;
     _spokSyncTimer = setTimeout(function() {
       _spokSyncTimer = null;
-      window.syncSpokBrandingAndGreeting();
+      const _d = document.getElementById('gat-hd-drawer');
+      if (_d && _d.classList.contains('open')) window.syncSpokBrandingAndGreeting();
     }, 150);
   });
   if (document.body) obs.observe(document.body, { childList: true, subtree: true });
@@ -4100,6 +4105,7 @@ try {
           if (curPath !== "/app" && curPath.indexOf("/app/") !== 0) {
             var targetUrl = getTargetUrlForLang(hit);
             var curFull = curPath + window.location.search + window.location.hash;
+            if (typeof window.gatSwitchLangInstant === 'function') { window.gatSwitchLangInstant(hit, ev); return; }
             if (targetUrl && targetUrl !== curFull) {
               window.location.href = targetUrl;
             }

@@ -28,7 +28,7 @@ try {
       openFormsBtn: "📄 Open PIBA Forms Engine & PDF Stamper →",
       secAccount: "🔑 3. Account, Pass Tier & Device Sync",
       tierLbl: "Current Pass Status:",
-      passCodeLbl: "Permanent 6-Char Pass Code:",
+      passCodeLbl: "Permanent Pass Code:",
       syncBtn: "📲 Sync Devices / Log In / Recovery",
       upgradeBtn: "💎 View All 23 Passes & Concierge Pricing",
       secSettings: "⚙️ 4. Settings, Language & Support",
@@ -82,7 +82,7 @@ try {
       openFormsBtn: "📄 פתיחת מנוע 8 טפסי משרד הפנים ←",
       secAccount: "🔑 3. חשבון, סוג מנוי וסנכרון מכשירים",
       tierLbl: "סטטוס גישה נוכחי:",
-      passCodeLbl: "קוד גישה קבוע (6 תווים):",
+      passCodeLbl: "קוד גישה קבוע:",
       syncBtn: "📲 סנכרון מכשירים / התחברות / שחזור",
       upgradeBtn: "💎 כל 23 המסלולים והמחירים",
       secSettings: "⚙️ 4. הגדרות, שפה ותמיכה",
@@ -136,7 +136,7 @@ try {
       openFormsBtn: "📄 Ouvrir le Moteur des 8 Formulaires PIBA →",
       secAccount: "🔑 3. Compte, Pass & Synchronisation",
       tierLbl: "Statut du Pass :",
-      passCodeLbl: "Code Permanent (6 caractères) :",
+      passCodeLbl: "Code d'Accès Permanent :",
       syncBtn: "📲 Synchroniser les Appareils / Connexion",
       upgradeBtn: "💎 Voir les 23 Services & Tarifs",
       secSettings: "⚙️ 4. Paramètres, Langue & Support",
@@ -190,7 +190,7 @@ try {
       openFormsBtn: "📄 Abrir Motor de 8 Formularios PIBA →",
       secAccount: "🔑 3. Cuenta, Pase y Sincronización",
       tierLbl: "Estado de su Pase:",
-      passCodeLbl: "Código Permanente (6 caracteres):",
+      passCodeLbl: "Código de Acceso Permanente:",
       syncBtn: "📲 Sincronizar Dispositivos / Iniciar Sesión",
       upgradeBtn: "💎 Ver los 23 Servicios y Precios",
       secSettings: "⚙️ 4. Ajustes, Idioma y Soporte",
@@ -244,7 +244,7 @@ try {
       openFormsBtn: "📄 8-Formulare-Engine & PDF-Stamper öffnen →",
       secAccount: "🔑 3. Konto, Pass-Status & Geräte-Sync",
       tierLbl: "Aktueller Pass-Status:",
-      passCodeLbl: "Permanenter 6-stelliger Pass-Code:",
+      passCodeLbl: "Permanenter Pass-Code:",
       syncBtn: "📲 Geräte synchronisieren / Login",
       upgradeBtn: "💎 Alle 23 Services & Preise ansehen",
       secSettings: "⚙️ 4. Einstellungen, Sprache & Support",
@@ -298,7 +298,7 @@ try {
       openFormsBtn: "📄 Открыть генератор 8 анкет МВД →",
       secAccount: "🔑 3. Аккаунт, тариф и синхронизация устройств",
       tierLbl: "Текущий статус доступа:",
-      passCodeLbl: "Постоянный 6-значный код доступа:",
+      passCodeLbl: "Постоянный код доступа:",
       syncBtn: "📲 Синхронизация устройств / Вход",
       upgradeBtn: "💎 Все 23 сервиса и тарифы",
       secSettings: "⚙️ 4. Настройки, язык и поддержка",
@@ -1254,7 +1254,7 @@ try {
 
       '<div style="margin-top:10px;padding-top:10px;border-top:1px solid #e2e8f0;display:flex;flex-direction:column;gap:7px;">' +
         '<button type="button" onclick="window.toggleDrawer(false); if(typeof window.shareExactCurrentPage===\'function\') window.shareExactCurrentPage(event);" style="width:100%;background:#e0f2fe;color:#0284c7;border:1.5px solid #38bdf8;padding:11px;border-radius:11px;font-size:0.84rem;font-weight:900;cursor:pointer;">🔗 ' + (t.hamShare || t.shareTitle || ({en:"Share This Exact Page",he:"שתפו עמוד זה בדיוק",fr:"Partager cette page exacte",es:"Compartir esta página exacta",de:"Genau diese Seite teilen",ru:"Поделиться этой страницей"})[l] || "Share This Exact Page") + '</button>' +
-        '<button type="button" class="btn-install-navy" onclick="alert(\'To install GiyurAliyahTrack on your phone: Tap Share in Safari/Chrome and select Add to Home Screen.\')">' + t.hamInstall + '</button>' +
+        '<button type="button" class="btn-install-navy" onclick="window.gatTriggerInstallApp(event)">' + t.hamInstall + '</button>' +
       '</div>';
   };
 
@@ -2195,12 +2195,12 @@ try {
       primary: "sync|modal",
       backups: ["profile|vault", "pricing|", "hebrew-engine|ash6"],
       reply: {
-        "en": "📲 **Opening Device Sync & Pass Code Recovery!**\n\nLink your WhatsApp number or enter your 6-character Permanent Pass Code (or Passport Number) to sync your unlocked passes, form drafts, and uploaded documents across all your devices.",
-        "he": "📲 **פותח את חלון סנכרון המכשירים ושחזור קוד הגישה!**\n\nחברו את מספר הוואטסאפ שלכם או הזינו את קוד הגישה הקבוע בן 6 התווים (או מספר דרכון) לסנכרון מלא של הטפסים והמסמכים בין כל המכשירים.",
-        "fr": "📲 **Ouverture de la synchronisation des appareils et de la récupération du code d'accès !**\n\nAssociez votre numéro WhatsApp ou saisissez votre code d'accès permanent à 6 caractères (ou votre numéro de passeport) pour synchroniser vos pass débloqués, vos brouillons de formulaires et vos documents téléchargés sur tous vos appareils.",
-        "es": "📲 **¡Abriendo la sincronización de dispositivos y recuperación del código de acceso!**\n\nVincula tu número de WhatsApp o introduce tu código de acceso permanente de 6 caracteres (o número de pasaporte) para sincronizar tus pases desbloqueados, borradores de formularios y documentos subidos en todos tus dispositivos.",
-        "de": "📲 **Öffnen der Gerätesynchronisierung & Passcode-Wiederherstellung!**\n\nVerknüpfen Sie Ihre WhatsApp-Nummer oder geben Sie Ihren 6-stelligen permanenten Passcode (oder Ihre Reisepassnummer) ein, um Ihre freigeschalteten Pässe, Formular-Entwürfe und hochgeladenen Dokumente auf all Ihren Geräten zu synchronisieren.",
-        "ru": "📲 **Открываем окно синхронизации устройств и восстановления постоянного кода доступа!**\n\nПривяжите свой номер WhatsApp или введите ваш 6-значный постоянный код доступа (или номер загранпаспорта) для синхронизации открытых доступов, черновиков анкет и загруженных документов между всеми вашими устройствами."
+        "en": "📲 **Opening Device Sync & Pass Code Recovery!**\n\nLink your WhatsApp number or enter your Permanent Pass Code (or Passport Number) to sync your unlocked passes, form drafts, and uploaded documents across all your devices.",
+        "he": "📲 **פותח את חלון סנכרון המכשירים ושחזור קוד הגישה!**\n\nחברו את מספר הוואטסאפ שלכם או הזינו את קוד הגישה הקבוע (או מספר דרכון) לסנכרון מלא של הטפסים והמסמכים בין כל המכשירים.",
+        "fr": "📲 **Ouverture de la synchronisation des appareils et de la récupération du code d'accès !**\n\nAssociez votre numéro WhatsApp ou saisissez votre code d'accès permanent (ou votre numéro de passeport) pour synchroniser vos pass débloqués, vos brouillons de formulaires et vos documents téléchargés sur tous vos appareils.",
+        "es": "📲 **¡Abriendo la sincronización de dispositivos y recuperación del código de acceso!**\n\nVincula tu número de WhatsApp o introduce tu código de acceso permanente (o número de pasaporte) para sincronizar tus pases desbloqueados, borradores de formularios y documentos subidos en todos tus dispositivos.",
+        "de": "📲 **Öffnen der Gerätesynchronisierung & Passcode-Wiederherstellung!**\n\nVerknüpfen Sie Ihre WhatsApp-Nummer oder geben Sie Ihren permanenten Pass-Code (oder Ihre Reisepassnummer) ein, um Ihre freigeschalteten Pässe, Formular-Entwürfe und hochgeladenen Dokumente auf all Ihren Geräten zu synchronisieren.",
+        "ru": "📲 **Открываем окно синхронизации устройств и восстановления постоянного кода доступа!**\n\nПривяжите свой номер WhatsApp или введите ваш постоянный код доступа (или номер загранпаспорта) для синхронизации открытых доступов, черновиков анкет и загруженных документов между всеми вашими устройствами."
 }
     }
   ];
@@ -3289,7 +3289,57 @@ try {
     if (m) window.openGatProfileModal();
   };
 
-  // Inline WhatsApp Send OTP inside Profile Modal
+  // Inline WhatsApp Send/Verify OTP & PassCode (Dead-Socket-Proof XHR + Auto-Retry + Non-Blocking Token)
+  function postGatAuthXhr(url, payload, timeoutMs) {
+    return new Promise(function(resolve, reject) {
+      var xhr = new XMLHttpRequest();
+      xhr.open("POST", url + (url.indexOf("?") === -1 ? "?" : "&") + "_ts=" + Date.now(), true);
+      xhr.setRequestHeader("Content-Type", "application/json");
+      xhr.setRequestHeader("Cache-Control", "no-cache");
+      xhr.timeout = timeoutMs || 8000;
+      xhr.onload = function() {
+        var d = null;
+        try { d = JSON.parse(xhr.responseText || "{}"); } catch (e) {}
+        if (!d) return reject(new Error("Server error (HTTP " + xhr.status + ")"));
+        resolve({ okHttp: xhr.status >= 200 && xhr.status < 300, data: d });
+      };
+      xhr.onerror = function() { reject(new Error("Network connection interrupted")); };
+      xhr.ontimeout = function() { reject(new Error("Connection timed out")); };
+      xhr.send(JSON.stringify(payload));
+    });
+  }
+
+  async function postGatAuthReliable(payload) {
+    var url = getApiUrl();
+    try { return await postGatAuthXhr(url, payload, 7000); }
+    catch (e1) { return await postGatAuthXhr(url, payload, 9500); }
+  }
+
+  function applyVerifiedLoginNow(rec, uData, customToken) {
+    window.__gatExplicitLogout = false;
+    window.__gatLoginWriteAllowed = true;
+    try { sessionStorage.removeItem("gat_wa_otp_pending_v1"); } catch (e) {}
+    try { localStorage.removeItem("gat_explicit_logged_out"); } catch (e) {}
+    try { localStorage.removeItem("gat_deleted_vault_slots_v1"); } catch (e) {}
+    if (typeof window.persistGatAuthVault === "function") window.persistGatAuthVault(rec);
+    if (typeof window.syncAllGatAuthStorageKeys === "function") window.syncAllGatAuthStorageKeys(rec);
+    if (uData && typeof window.applyMergedServerDossierToLocal === "function") {
+      try { window.applyMergedServerDossierToLocal(uData); } catch (e) {}
+    }
+    if (uData && uData.trackBlueprint && typeof window.applyServerTrackBlueprint === "function") {
+      try { window.applyServerTrackBlueprint(uData.trackBlueprint); } catch (e) {}
+    }
+    if (typeof window.refreshAllGatAuthIndicators === "function") window.refreshAllGatAuthIndicators();
+    if (typeof window.gatSyncTopNavbarAuthDot === "function") window.gatSyncTopNavbarAuthDot();
+    if (customToken && typeof firebase !== "undefined" && firebase.auth) {
+      Promise.race([
+        firebase.auth().signInWithCustomToken(customToken),
+        new Promise(function(r) { setTimeout(r, 2500); })
+      ]).catch(function() {});
+    }
+    setTimeout(function() { window.__gatLoginWriteAllowed = false; }, 10000);
+  }
+
   window.gatProfSendWaOtp = async function() {
     const inp = document.getElementById("gat-prof-wa-inp");
     const btn = document.getElementById("gat-prof-wa-send-btn");
@@ -3298,172 +3348,115 @@ try {
     const rawPhone = inp ? inp.value.trim() : "";
     const digits = normWaDigits(rawPhone);
     if (!digits || digits.length < 8) {
-      if (msg) {
-        msg.style.display = "block";
-        msg.style.color = "#b91c1c";
-        msg.textContent = "⚠️ Please enter your WhatsApp number (e.g. 052-123-4567 or +1-...).";
-      }
+      if (msg) { msg.style.display = "block"; msg.style.color = "#b91c1c"; try { msg.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch(e){} msg.textContent = "⚠️ Please enter your WhatsApp number."; }
       if (inp) inp.focus();
       return;
     }
+    window.__gatLoginWriteAllowed = true;
     if (btn) { btn.disabled = true; btn.textContent = "⏳ Sending 4-Digit Code to WhatsApp..."; }
     try {
-      const res = await fetch(getApiUrl(), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode: "wa_send_login", phone: digits, lang: (typeof window.getUnifiedGatLang === "function" ? window.getUnifiedGatLang() : getLangCode()) })
-      });
-      const data = await res.json();
-      if (!res.ok || !data.ok) throw new Error((data && data.error) || "Could not send WhatsApp code");
+      const r = await postGatAuthReliable({ mode: "wa_send_login", phone: digits, lang: (typeof window.getUnifiedGatLang === "function" ? window.getUnifiedGatLang() : getLangCode()) });
+      const data = r.data || {};
+      if (!r.okHttp || !data.ok) throw new Error(data.error || "Could not send WhatsApp code");
       if (otpBox) otpBox.style.display = "block";
       try { sessionStorage.setItem("gat_wa_otp_pending_v1", JSON.stringify({ phone: rawPhone, masked: data.maskedPhone || ("+" + digits), modal: "profile", ts: Date.now() })); } catch (e) {}
       const codeInp = document.getElementById("gat-prof-wa-code-inp");
-      if (codeInp && !("ontouchstart" in window) && !(navigator.maxTouchPoints > 0)) codeInp.focus();
+      if (codeInp) { codeInp.value = ""; if (!("ontouchstart" in window) && !(navigator.maxTouchPoints > 0)) codeInp.focus(); }
       if (msg) {
-        msg.style.display = "block";
-        msg.style.color = "#047857";
-        msg.innerHTML = "✅ Sent to your WhatsApp (<b>" + (data.maskedPhone || ("+" + digits)) + "</b>)! Enter the 4-digit code below (or tap the 1-Click Magic Link in your WhatsApp):";
+        msg.style.display = "block"; msg.style.color = "#047857";
+        msg.innerHTML = "✅ Sent to your WhatsApp (<b>" + (data.maskedPhone || ("+" + digits)) + "</b>)! Enter the 4-digit code below (or tap the 1-Click Magic Link):";
       }
       if (btn) { btn.disabled = false; btn.textContent = "↺ Re-Send Code to WhatsApp"; }
     } catch (err) {
       if (btn) { btn.disabled = false; btn.textContent = "📲 Send 4-Digit Login Code to My WhatsApp →"; }
-      if (msg) {
-        msg.style.display = "block";
-        msg.style.color = "#b91c1c";
-        msg.textContent = "⚠️ " + (err.message || "Error sending code");
-      }
+      if (msg) { msg.style.display = "block"; msg.style.color = "#b91c1c"; try { msg.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch(e){} msg.textContent = "⚠️ " + (err.message || "Error sending code"); }
     }
   };
 
-  // Inline WhatsApp Verify OTP inside Profile Modal
+  let _profOtpInFlight = false;
   window.gatProfVerifyWaOtp = async function() {
+    if (_profOtpInFlight) return;
     const inp = document.getElementById("gat-prof-wa-inp");
     const codeInp = document.getElementById("gat-prof-wa-code-inp");
     const btn = document.getElementById("gat-prof-wa-verify-btn");
     const msg = document.getElementById("gat-prof-login-msg");
-    const digits = normWaDigits(inp ? inp.value : "");
+    let rawPhone = inp ? inp.value : "";
+    if (!rawPhone) {
+      try { const p = JSON.parse(sessionStorage.getItem("gat_wa_otp_pending_v1") || "null"); if (p && p.phone) { rawPhone = p.phone; if (inp) inp.value = rawPhone; } } catch (e) {}
+    }
+    const digits = normWaDigits(rawPhone);
     const code = codeInp ? codeInp.value.trim().replace(/\D/g, "") : "";
     if (!digits || code.length < 4) {
-      if (msg) {
-        msg.style.display = "block";
-        msg.style.color = "#b91c1c";
-        msg.textContent = "⚠️ Please enter the 4-digit code sent to your WhatsApp.";
-      }
+      if (msg) { msg.style.display = "block"; msg.style.color = "#b91c1c"; try { msg.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch(e){} msg.textContent = "⚠️ Please enter the 4-digit code sent to your WhatsApp."; }
       return;
     }
+    _profOtpInFlight = true;
+    window.__gatLoginWriteAllowed = true;
+    if (codeInp) codeInp.blur();
     if (btn) { btn.disabled = true; btn.textContent = "⏳ Verifying & Loading Your Profile..."; }
     try {
-      const res = await fetch(getApiUrl(), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          mode: "wa_verify_login",
-          phone: digits,
-          code: code,
-          prevAnonUid: window.gatUid || localStorage.getItem("gat_uid") || "",
-          lang: (typeof window.getUnifiedGatLang === "function" ? window.getUnifiedGatLang() : getLangCode())
-        })
+      const r = await postGatAuthReliable({
+        mode: "wa_verify_login", phone: digits, code: code,
+        prevAnonUid: window.gatUid || localStorage.getItem("gat_uid") || "",
+        lang: (typeof window.getUnifiedGatLang === "function" ? window.getUnifiedGatLang() : getLangCode())
       });
-      const data = await res.json();
-      if (!res.ok || !data.ok) throw new Error((data && data.error) || "Invalid code");
-
-      try { sessionStorage.removeItem("gat_wa_otp_pending_v1"); } catch (e) {}
-      localStorage.removeItem("gat_explicit_logged_out");
+      const data = r.data || {};
+      if (!r.okHttp || !data.ok) throw new Error(data.error || "Invalid or expired code — tap Re-Send Code above");
       const uData = data.userData || {};
-      if (typeof window.syncAllGatAuthStorageKeys === "function") {
-        window.syncAllGatAuthStorageKeys({
-          uid: data.masterUid || ("wa_" + digits),
-          waPhone: data.whatsappDigits || digits,
-          passCode: uData.permanentPassCode || "",
-          customToken: data.customToken || "",
-          deviceAuthToken: data.deviceAuthToken || "",
-          unlocked: data.unlocked !== undefined ? data.unlocked : uData.unlocked,
-          tier: data.tier || uData.tier,
-          entitlementsMap: data.entitlementsMap || uData.entitlementsMap || null
-        });
-        try { localStorage.removeItem("gat_deleted_vault_slots_v1"); } catch (e) {}
-      }
-      if (data.customToken && typeof firebase !== "undefined" && firebase.auth) {
-        try { await firebase.auth().signInWithCustomToken(data.customToken); } catch (e) {}
-      }
-      if (uData && typeof window.applyMergedServerDossierToLocal === "function") {
-        window.applyMergedServerDossierToLocal(uData);
-      }
-      if (typeof window.refreshAllGatAuthIndicators === "function") window.refreshAllGatAuthIndicators();
-      // Immediately re-open Profile Modal in Full Logged-In Member Mode!
+      applyVerifiedLoginNow({
+        uid: data.masterUid || ("wa_" + digits),
+        waPhone: data.whatsappDigits || digits,
+        passCode: data.permanentPassCode || data.passCode || uData.permanentPassCode || "",
+        customToken: data.customToken || "",
+        deviceAuthToken: data.deviceAuthToken || "",
+        adminSessionToken: data.adminSessionToken || "",
+        unlocked: data.unlocked !== undefined ? data.unlocked : uData.unlocked,
+        tier: data.tier || uData.tier || "",
+        entitlementsMap: data.entitlementsMap || uData.entitlementsMap || null
+      }, uData, data.customToken);
       window.openGatProfileModal();
     } catch (err) {
       if (btn) { btn.disabled = false; btn.textContent = "✅ Verify Code & Open My Profile →"; }
-      if (msg) {
-        msg.style.display = "block";
-        msg.style.color = "#b91c1c";
-        msg.textContent = "⚠️ " + (err.message || "Verification failed");
-      }
+      if (msg) { msg.style.display = "block"; msg.style.color = "#b91c1c"; try { msg.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch(e){} msg.textContent = "⚠️ " + (err.message || "Verification failed — tap Verify again"); }
+    } finally {
+      _profOtpInFlight = false;
     }
   };
 
-  // Inline 6-Character Pass Code Claim inside Profile Modal
+  let _profPassInFlight = false;
   window.gatProfClaimPassCode = async function() {
+    if (_profPassInFlight) return;
     const inp = document.getElementById("gat-prof-passcode-inp");
     const btn = document.getElementById("gat-prof-passcode-btn");
     const msg = document.getElementById("gat-prof-login-msg");
     const clean = String((inp && inp.value) || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
     if (clean.length < 5) {
-      if (msg) {
-        msg.style.display = "block";
-        msg.style.color = "#b91c1c";
-        msg.textContent = "⚠️ Please enter your 6-character Pass Code.";
-      }
+      if (msg) { msg.style.display = "block"; msg.style.color = "#b91c1c"; try { msg.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch(e){} msg.textContent = "⚠️ Please enter your Permanent Pass Code."; }
       if (inp) inp.focus();
       return;
     }
+    _profPassInFlight = true;
+    window.__gatLoginWriteAllowed = true;
     if (btn) { btn.disabled = true; btn.textContent = "⏳ Connecting Profile..."; }
     try {
-      const res = await fetch(getApiUrl(), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          mode: "claim_pass",
-          passCode: clean,
-          targetUid: window.gatUid || localStorage.getItem("gat_uid") || ""
-        })
-      });
-      const data = await res.json();
-      if (!res.ok || !data.ok) throw new Error((data && data.error) || "Invalid Pass Code");
-
-      try { sessionStorage.removeItem("gat_wa_otp_pending_v1"); } catch (e) {}
-      localStorage.removeItem("gat_explicit_logged_out");
+      const r = await postGatAuthReliable({ mode: "claim_pass", passCode: clean, targetUid: window.gatUid || localStorage.getItem("gat_uid") || "" });
+      const data = r.data || {};
+      if (!r.okHttp || !data.ok) throw new Error(data.error || "Invalid Pass Code");
       const uData = data.userData || data.mergedData || {};
       const mUid = data.masterUid || uData.uid || "";
-      const waDig = uData.whatsappDigits || (mUid.indexOf("wa_") === 0 ? mUid.slice(3) : "");
-      if (typeof window.syncAllGatAuthStorageKeys === "function") {
-        window.syncAllGatAuthStorageKeys({
-          uid: mUid,
-          waPhone: waDig,
-          passCode: clean,
-          customToken: data.customToken || "",
-          deviceAuthToken: data.deviceAuthToken || "",
-          unlocked: data.unlocked !== undefined ? data.unlocked : uData.unlocked,
-          tier: data.tier || uData.tier,
-          entitlementsMap: data.entitlementsMap || uData.entitlementsMap || null
-        });
-        try { localStorage.removeItem("gat_deleted_vault_slots_v1"); } catch (e) {}
-      }
-      if (data.customToken && typeof firebase !== "undefined" && firebase.auth) {
-        try { await firebase.auth().signInWithCustomToken(data.customToken); } catch (e) {}
-      }
-      if (uData && typeof window.applyMergedServerDossierToLocal === "function") {
-        window.applyMergedServerDossierToLocal(uData);
-      }
-      if (typeof window.refreshAllGatAuthIndicators === "function") window.refreshAllGatAuthIndicators();
+      const waDig = data.whatsappDigits || uData.whatsappDigits || (mUid.indexOf("wa_") === 0 ? mUid.slice(3) : "");
+      applyVerifiedLoginNow({
+        uid: mUid, waPhone: waDig, passCode: clean,
+        customToken: data.customToken || "", deviceAuthToken: data.deviceAuthToken || "", adminSessionToken: data.adminSessionToken || "",
+        unlocked: data.unlocked !== undefined ? data.unlocked : uData.unlocked,
+        tier: data.tier || uData.tier || "", entitlementsMap: data.entitlementsMap || uData.entitlementsMap || null
+      }, uData, data.customToken);
       window.openGatProfileModal();
     } catch (err) {
-      if (btn) { btn.disabled = false; btn.textContent = "🔑 Connect with Pass Code →"; }
-      if (msg) {
-        msg.style.display = "block";
-        msg.style.color = "#b91c1c";
-        msg.textContent = "⚠️ " + (err.message || "Could not verify Pass Code");
-      }
+      if (btn) { btn.disabled = false; btn.textContent = "🔑 Connect →"; }
+      if (msg) { msg.style.display = "block"; msg.style.color = "#b91c1c"; try { msg.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch(e){} msg.textContent = "⚠️ " + (err.message || "Could not verify Pass Code"); }
+    } finally {
+      _profPassInFlight = false;
     }
   };
 
@@ -3510,7 +3503,7 @@ try {
     const titleTxt = l === "he" ? "👤 התחברות / יצירת פרופיל אישי" : "👤 Log In or Create Your Profile";
     const subTxt = l === "he"
       ? "התחברו באמצעות וואטסאפ או קוד גישה כדי לפתוח את הפרופיל האישי, כספת המסמכים שהועלו ו-8 טפסי משרד הפנים שלכם:"
-      : "Log in with your WhatsApp or 6-Character Pass Code to access your Personal Profile, Uploaded Documents Vault, and 8 Stamped PIBA Forms:";
+      : "Log in with your WhatsApp or Permanent Pass Code to access your Personal Profile, Uploaded Documents Vault, and 8 Stamped PIBA Forms:";
 
     modal.innerHTML =
       '<div style="width:100%;max-width:500px;max-height:90dvh;background:#ffffff;border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -12px 40px rgba(8,37,72,0.4);">' +
@@ -3539,10 +3532,10 @@ try {
 
           // Option 2: 6-Character Permanent Pass Code
           '<div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:14px;padding:14px;">' +
-            '<div style="font-weight:900;font-size:0.88rem;color:#082548;margin-bottom:4px;">🔑 2. Have a 6-Character Pass Code?</div>' +
+            '<div style="font-weight:900;font-size:0.88rem;color:#082548;margin-bottom:4px;">🔑 2. Have a Permanent Pass Code?</div>' +
             '<div style="font-size:0.75rem;color:#475569;margin-bottom:8px;font-weight:600;">Enter your Permanent Pass Code from your other phone or computer:</div>' +
             '<div style="display:flex;gap:7px;">' +
-              '<input type="text" id="gat-prof-passcode-inp" maxlength="8" placeholder="e.g. K7M9P4" style="flex:1;padding:9px 11px;border-radius:10px;border:1.5px solid #94a3b8;background:#ffffff;font-family:monospace;font-size:16px;font-weight:900;text-transform:uppercase;letter-spacing:0.12em;color:#082548;" />' +
+              '<input type="text" id="gat-prof-passcode-inp" maxlength="8" placeholder="e.g. K7M-9P4" style="flex:1;padding:9px 11px;border-radius:10px;border:1.5px solid #94a3b8;background:#ffffff;font-family:monospace;font-size:16px;font-weight:900;text-transform:uppercase;letter-spacing:0.12em;color:#082548;" />' +
               '<button type="button" id="gat-prof-passcode-btn" onclick="window.gatProfClaimPassCode()" style="background:#082548;color:#ffffff;border:none;border-radius:10px;padding:9px 14px;font-size:0.82rem;font-weight:900;cursor:pointer;white-space:nowrap;">🔑 Connect →</button>' +
             '</div>' +
           '</div>' +
@@ -3576,7 +3569,7 @@ try {
     en: {
       title: "👤 Log In or Create Your Profile",
       notLoggedSub: "🟠 Not Logged In — Sign in below to unlock your profile",
-      lead: "Log in with your WhatsApp or 6-Character Pass Code to access your Personal Profile, Uploaded Documents Vault, and 8 Stamped PIBA Forms:",
+      lead: "Log in with your WhatsApp or Permanent Pass Code to access your Personal Profile, Uploaded Documents Vault, and 8 Stamped PIBA Forms:",
       waHead: "📲 1. Log In or Create Profile with WhatsApp",
       waSub: "We'll send a 4-digit code & 1-Tap Magic Link to your WhatsApp to sync your forms and documents across all devices:",
       waPh: "e.g. 052-123-4567 or +1-555-234-5678",
@@ -3586,9 +3579,9 @@ try {
       otpPh: "Enter 4-Digit Code",
       otpBtn: "✅ Verify Code & Open My Profile →",
       otpVerifying: "⏳ Verifying & Loading Your Profile...",
-      passHead: "🔑 2. Have a 6-Character Pass Code?",
+      passHead: "🔑 2. Have a Permanent Pass Code?",
       passSub: "Enter your Permanent Pass Code from your other phone or computer:",
-      passPh: "e.g. K7M9P4",
+      passPh: "e.g. K7M-9P4",
       passBtn: "🔑 Connect →",
       passConnecting: "⏳ Connecting Profile...",
       signedInLbl: "🟢 Signed In & Cloud Synced",
@@ -3596,7 +3589,7 @@ try {
       logOutConfirm: "Log out of your account on this device?",
       errPhone: "⚠️ Please enter a valid WhatsApp number.",
       errOtp: "⚠️ Please enter the 4-digit code sent to your WhatsApp.",
-      errPass: "⚠️ Please enter your 6-character Pass Code.",
+      errPass: "⚠️ Please enter your Permanent Pass Code.",
       sentWa: "✅ Sent to your WhatsApp ({p})! Enter the 4-digit code below (or tap the 1-Click Magic Link in your WhatsApp):",
       sec4Title: "⚙️ 4. Settings & Smart Navigator",
       sec4NavBtn: "✨ Ask 24/7 Smart Site Navigator & Helpdesk"
@@ -3604,7 +3597,7 @@ try {
     he: {
       title: "👤 התחברות / יצירת פרופיל אישי",
       notLoggedSub: "🟠 לא מחובר — התחברו למטה לפתיחת הפרופיל האישי",
-      lead: "התחברו באמצעות וואטסאפ או קוד גישה (6 תווים) כדי לפתוח את הפרופיל האישי, כספת המסמכים שהועלו ו-8 טפסי משרד הפנים שלכם:",
+      lead: "התחברו באמצעות וואטסאפ או קוד גישה קבוע כדי לפתוח את הפרופיל האישי, כספת המסמכים שהועלו ו-8 טפסי משרד הפנים שלכם:",
       waHead: "📲 1. התחברות או יצירת פרופיל באמצעות וואטסאפ",
       waSub: "נשלח קוד בן 4 ספרות וקישור מהיר לוואטסאפ שלכם לסנכרון מלא של הטפסים והמסמכים בין כל המכשירים:",
       waPh: "לדוגמה: 052-123-4567",
@@ -3614,9 +3607,9 @@ try {
       otpPh: "הזינו קוד בן 4 ספרות",
       otpBtn: "✅ אימות קוד ופתיחת הפרופיל שלי ←",
       otpVerifying: "⏳ מאמת וטוען את הפרופיל...",
-      passHead: "🔑 2. יש לכם קוד גישה קבוע (6 תווים)?",
+      passHead: "🔑 2. יש לכם קוד גישה קבוע?",
       passSub: "הזינו את קוד הגישה הקבוע מהטלפון או מהמחשב השני שלכם:",
-      passPh: "למשל K7M9P4",
+      passPh: "למשל K7M-9P4",
       passBtn: "🔑 התחבר ←",
       passConnecting: "⏳ מתחבר לפרופיל...",
       signedInLbl: "🟢 מחובר ומסונכרן בענן",
@@ -3624,7 +3617,7 @@ try {
       logOutConfirm: "האם להתנתק מהחשבון במכשיר זה?",
       errPhone: "⚠️ נא להזין מספר וואטסאפ תקין.",
       errOtp: "⚠️ נא להזין את הקוד בן 4 הספרות שנשלח לוואטסאפ.",
-      errPass: "⚠️ נא להזין קוד גישה בן 6 תווים.",
+      errPass: "⚠️ נא להזין קוד גישה קבוע (למשל K7M-9P4).",
       sentWa: "✅ נשלח לוואטסאפ שלך ({p})! הזינו את הקוד בן 4 הספרות למטה (או לחצו על הקישור הישיר בהודעה):",
       sec4Title: "⚙️ 4. הגדרות וניווט חכם",
       sec4NavBtn: "✨ פתיחת עוזר הניווט והתמיכה 24/7"
@@ -3632,7 +3625,7 @@ try {
     fr: {
       title: "👤 Connexion / Créer Votre Profil",
       notLoggedSub: "🟠 Non connecté — Connectez-vous ci-dessous pour débloquer votre profil",
-      lead: "Connectez-vous avec votre WhatsApp ou votre Code Permanent (6 caractères) pour accéder à votre Profil, votre Coffre de Documents et vos 8 Formulaires PIBA :",
+      lead: "Connectez-vous avec votre WhatsApp ou votre Code d'Accès Permanent pour accéder à votre Profil, votre Coffre de Documents et vos 8 Formulaires PIBA :",
       waHead: "📲 1. Connexion ou Création de Profil via WhatsApp",
       waSub: "Nous vous enverrons un code à 4 chiffres et un lien direct sur WhatsApp pour synchroniser vos formulaires et documents :",
       waPh: "ex. +33-6-12-34-56-78 ou 052-123-4567",
@@ -3642,9 +3635,9 @@ try {
       otpPh: "Code à 4 chiffres",
       otpBtn: "✅ Valider & Ouvrir Mon Profil →",
       otpVerifying: "⏳ Vérification en cours...",
-      passHead: "🔑 2. Vous avez un Code Permanent (6 caractères) ?",
+      passHead: "🔑 2. Vous avez un Code d'Accès Permanent ?",
       passSub: "Entrez le code permanent depuis votre autre téléphone ou ordinateur :",
-      passPh: "ex. K7M9P4",
+      passPh: "ex. K7M-9P4",
       passBtn: "🔑 Connecter →",
       passConnecting: "⏳ Connexion...",
       signedInLbl: "🟢 Connecté & Synchronisé",
@@ -3652,7 +3645,7 @@ try {
       logOutConfirm: "Se déconnecter de cet appareil ?",
       errPhone: "⚠️ Veuillez entrer un numéro WhatsApp valide.",
       errOtp: "⚠️ Veuillez entrer le code à 4 chiffres reçu sur WhatsApp.",
-      errPass: "⚠️ Veuillez entrer votre code à 6 caractères.",
+      errPass: "⚠️ Veuillez entrer votre Code Permanent (ex. K7M-9P4).",
       sentWa: "✅ Envoyé sur votre WhatsApp ({p}) ! Entrez le code à 4 chiffres ci-dessous :",
       sec4Title: "⚙️ 4. Paramètres & Navigateur Intelligent",
       sec4NavBtn: "✨ Ouvrir le Navigateur & Assistance 24/7"
@@ -3660,7 +3653,7 @@ try {
     es: {
       title: "👤 Iniciar Sesión / Crear su Perfil",
       notLoggedSub: "🟠 Sin sesión — Inicie sesión abajo para abrir su perfil",
-      lead: "Inicie sesión con su WhatsApp o Código Permanente (6 caracteres) para acceder a su Perfil, Bóveda de Documentos y 8 Formularios PIBA:",
+      lead: "Inicie sesión con su WhatsApp o Código de Acceso Permanente para acceder a su Perfil, Bóveda de Documentos y 8 Formularios PIBA:",
       waHead: "📲 1. Iniciar Sesión o Crear Perfil con WhatsApp",
       waSub: "Le enviaremos un código de 4 dígitos y un enlace directo a su WhatsApp para sincronizar sus formularios y documentos:",
       waPh: "ej. +34-600-000-000 o 052-123-4567",
@@ -3670,9 +3663,9 @@ try {
       otpPh: "Código de 4 dígitos",
       otpBtn: "✅ Verificar Código y Abrir Mi Perfil →",
       otpVerifying: "⏳ Verificando...",
-      passHead: "🔑 2. ¿Tiene un Código Permanente (6 caracteres)?",
+      passHead: "🔑 2. ¿Tiene un Código de Acceso Permanente?",
       passSub: "Ingrese su Código Permanente desde su otro teléfono u ordenador:",
-      passPh: "ej. K7M9P4",
+      passPh: "ej. K7M-9P4",
       passBtn: "🔑 Conectar →",
       passConnecting: "⏳ Conectando...",
       signedInLbl: "🟢 Conectado y Sincronizado",
@@ -3680,7 +3673,7 @@ try {
       logOutConfirm: "¿Cerrar sesión en este dispositivo?",
       errPhone: "⚠️ Ingrese un número de WhatsApp válido.",
       errOtp: "⚠️ Ingrese el código de 4 dígitos enviado a su WhatsApp.",
-      errPass: "⚠️ Ingrese su código de 6 caracteres.",
+      errPass: "⚠️ Ingrese su Código Permanente (ej. K7M-9P4).",
       sentWa: "✅ ¡Enviado a su WhatsApp ({p})! Ingrese el código de 4 dígitos abajo:",
       sec4Title: "⚙️ 4. Ajustes y Navegador Inteligente",
       sec4NavBtn: "✨ Abrir Navegador y Asistencia 24/7"
@@ -3688,7 +3681,7 @@ try {
     de: {
       title: "👤 Anmelden / Profil Erstellen",
       notLoggedSub: "🟠 Nicht angemeldet — Unten anmelden, um Ihr Profil zu öffnen",
-      lead: "Melden Sie sich mit WhatsApp oder Ihrem 6-stelligen Pass-Code an, um auf Ihr Profil, Ihren Dokumenten-Tresor und alle 8 PIBA-Formulare zuzugreifen:",
+      lead: "Melden Sie sich mit WhatsApp oder Ihrem permanenten Pass-Code an, um auf Ihr Profil, Ihren Dokumenten-Tresor und alle 8 PIBA-Formulare zuzugreifen:",
       waHead: "📲 1. Mit WhatsApp Anmelden oder Profil Erstellen",
       waSub: "Wir senden Ihnen einen 4-stelligen Code & Direktlink per WhatsApp, um Ihre Formulare und Dokumente zu synchronisieren:",
       waPh: "z.B. +49-170-1234567 oder 052-123-4567",
@@ -3698,9 +3691,9 @@ try {
       otpPh: "4-stelliger Code",
       otpBtn: "✅ Code bestätigen & Profil öffnen →",
       otpVerifying: "⏳ Wird überprüft...",
-      passHead: "🔑 2. Haben Sie einen 6-stelligen Pass-Code?",
+      passHead: "🔑 2. Haben Sie einen permanenten Pass-Code?",
       passSub: "Geben Sie Ihren Pass-Code von Ihrem anderen Handy oder PC ein:",
-      passPh: "z.B. K7M9P4",
+      passPh: "z.B. K7M-9P4",
       passBtn: "🔑 Verbinden →",
       passConnecting: "⏳ Verbinde...",
       signedInLbl: "🟢 Angemeldet & Cloud-Synchronisiert",
@@ -3708,7 +3701,7 @@ try {
       logOutConfirm: "Auf diesem Gerät abmelden?",
       errPhone: "⚠️ Bitte geben Sie eine gültige WhatsApp-Nummer ein.",
       errOtp: "⚠️ Bitte geben Sie den 4-stelligen WhatsApp-Code ein.",
-      errPass: "⚠️ Bitte geben Sie Ihren 6-stelligen Pass-Code ein.",
+      errPass: "⚠️ Bitte geben Sie Ihren permanenten Pass-Code ein.",
       sentWa: "✅ An Ihr WhatsApp ({p}) gesendet! Geben Sie unten den 4-stelligen Code ein:",
       sec4Title: "⚙️ 4. Einstellungen & Smart-Navigator",
       sec4NavBtn: "✨ 24/7 Smart-Navigator & Hilfe öffnen"
@@ -3716,7 +3709,7 @@ try {
     ru: {
       title: "👤 Вход / Создание личного профиля",
       notLoggedSub: "🟠 Вы не вошли — авторизуйтесь ниже для доступа к профилю",
-      lead: "Войдите через WhatsApp или по 6-значному коду доступа, чтобы открыть ваш профиль, сейф загруженных документов и 8 анкет МВД (PIBA):",
+      lead: "Войдите через WhatsApp или по постоянному коду доступа, чтобы открыть ваш профиль, сейф загруженных документов и 8 анкет МВД (PIBA):",
       waHead: "📲 1. Войти или создать профиль через WhatsApp",
       waSub: "Мы отправим 4-значный код и быструю ссылку в ваш WhatsApp для синхронизации анкет и документов на всех устройствах:",
       waPh: "напр. 052-123-4567 или +7-...",
@@ -3726,9 +3719,9 @@ try {
       otpPh: "Введите 4-значный код",
       otpBtn: "✅ Подтвердить код и открыть профиль →",
       otpVerifying: "⏳ Проверка и загрузка...",
-      passHead: "🔑 2. Есть постоянный 6-значный код доступа?",
+      passHead: "🔑 2. Есть постоянный постоянный код доступа?",
       passSub: "Введите ваш постоянный код с другого телефона или компьютера:",
-      passPh: "напр. K7M9P4",
+      passPh: "напр. K7M-9P4",
       passBtn: "🔑 Подключить →",
       passConnecting: "⏳ Подключение...",
       signedInLbl: "🟢 Вход выполнен (Синхронизировано в облаке)",
@@ -3736,7 +3729,7 @@ try {
       logOutConfirm: "Выйти из аккаунта на этом устройстве?",
       errPhone: "⚠️ Пожалуйста, введите корректный номер WhatsApp.",
       errOtp: "⚠️ Введите 4-значный код, отправленный в ваш WhatsApp.",
-      errPass: "⚠️ Введите ваш 6-значный код доступа.",
+      errPass: "⚠️ Введите ваш постоянный код доступа.",
       sentWa: "✅ Отправлено в ваш WhatsApp ({p})! Введите 4-значный код ниже:",
       sec4Title: "⚙️ 4. Настройки и умный навигатор",
       sec4NavBtn: "✨ Открыть навигатор по сайту и помощь 24/7"
@@ -4239,3 +4232,65 @@ try {
   console.error('[GAT Block 26 Runtime Boundary Caught Error]:', _gatBlkErr_26);
 }
 
+
+/* === GAT_SMART_PWA_INSTALL_V1 === */
+try {
+(function() {
+  if (window.__gatSmartPwaV1) return;
+  window.__gatSmartPwaV1 = true;
+  window.addEventListener("beforeinstallprompt", function(e) { e.preventDefault(); window.__gatDeferredPwa = e; });
+  window.addEventListener("appinstalled", function() { window.__gatDeferredPwa = null; var m = document.getElementById("gat-pwa-modal"); if (m) m.remove(); });
+  try {
+    var _iosSw=/iPad|iPhone|iPod/i.test(navigator.userAgent||"")||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1); if ("serviceWorker" in navigator && _iosSw) { navigator.serviceWorker.getRegistrations().then(function(rs){for(var i=0;i<rs.length;i++)rs[i].unregister();}).catch(function(){}); } else if ("serviceWorker" in navigator && /^(giyuraliyahtrack\.com|www\.giyuraliyahtrack\.com|giyur-aliyah-track\.web\.app|localhost|127\.0\.0\.1)$/i.test(location.hostname)) {
+      navigator.serviceWorker.register("/pwa-sw.js", { scope: "/" }).catch(function(){});
+    }
+  } catch (e) {}
+
+  var L = {
+    en: ["📲 Add App Icon to Home Screen", "In your browser's URL / address bar:", "1. Tap the <strong>Share icon</strong> in your <strong>URL bar</strong> <em>(if you see <strong>⋯</strong>, tap <strong>⋯</strong> → <strong>Share</strong>)</em>.", "2. <strong>Scroll down</strong> the menu and tap <strong>“Add to Home Screen ➕”</strong>.", "3. Tap <strong>“Add”</strong> in the top-right corner.", "1. Tap the <strong>⋮ menu</strong> (3 dots) in Chrome.", "2. Tap <strong>“Install app”</strong> or <strong>“Add to Home screen”</strong>.", "✅ Already installed on your Home Screen!", "Got It"],
+    he: ["📲 הוספת אייקון למסך הבית", "משורת הכתובת (URL) בדפדפן:", "1. לחצו על <strong>כפתור השיתוף</strong> בשורת הכתובת <em>(אם מופיעות <strong>⋯</strong>, לחצו על <strong>⋯</strong> ואז <strong>שיתוף / Share</strong>)</em>.", "2. <strong>גללו למטה</strong> בתפריט ולחצו על <strong>״הוספה למסך הבית ➕״</strong>.", "3. לחצו על <strong>״הוסף״ (Add)</strong> בפינה העליונה.", "1. לחצו על <strong>תפריט ⋮</strong> בפינה העליונה ב-Chrome.", "2. בחרו ב-<strong>״התקנת אפליקציה״</strong> או <strong>״הוספה למסך הבית״</strong>.", "✅ האפליקציה כבר מותקנת במסך הבית!", "הבנתי"],
+    fr: ["📲 Ajouter l’icône à l’écran d’accueil", "Depuis la barre d’adresse (URL) :", "1. Appuyez sur l’<strong>icône Partager</strong> dans la <strong>barre URL</strong> <em>(ou <strong>⋯</strong> → <strong>Partager</strong>)</em>.", "2. <strong>Faites défiler vers le bas</strong> et appuyez sur <strong>« Sur l’écran d’accueil ➕ »</strong>.", "3. Appuyez sur <strong>« Ajouter »</strong> en haut à droite.", "1. Appuyez sur le <strong>menu ⋮</strong> en haut à droite de Chrome.", "2. Sélectionnez <strong>« Installer l’application »</strong>.", "✅ Déjà installée sur votre écran d’accueil !", "Compris"],
+    es: ["📲 Añadir icono a la pantalla de inicio", "Desde la barra de direcciones (URL):", "1. Pulsa el <strong>icono Compartir</strong> en la <strong>barra URL</strong> <em>(o <strong>⋯</strong> → <strong>Compartir</strong>)</em>.", "2. <strong>Desplázate hacia abajo</strong> y pulsa <strong>«Añadir a pantalla de inicio ➕»</strong>.", "3. Pulsa <strong>«Añadir»</strong> arriba a la derecha.", "1. Pulsa el <strong>menú ⋮</strong> arriba a la derecha en Chrome.", "2. Selecciona <strong>«Instalar aplicación»</strong>.", "✅ ¡Ya está instalada en tu pantalla de inicio!", "Entendido"],
+    de: ["📲 App-Icon zum Home-Bildschirm", "Über die URL-/Adressleiste:", "1. Tippen Sie auf das <strong>Teilen-Symbol</strong> in der <strong>URL-Leiste</strong> <em>(oder <strong>⋯</strong> → <strong>Teilen</strong>)</em>.", "2. <strong>Scrollen Sie nach unten</strong> und wählen Sie <strong>„Zum Home-Bildschirm ➕“</strong>.", "3. Tippen Sie oben rechts auf <strong>„Hinzufügen“</strong>.", "1. Tippen Sie oben rechts in Chrome auf <strong>⋮</strong>.", "2. Wählen Sie <strong>„App installieren“</strong>.", "✅ Bereits auf Ihrem Startbildschirm installiert!", "Verstanden"],
+    ru: ["📲 Добавить иконку на экран «Домой»", "Из адресной строки (URL) браузера:", "1. Нажмите <strong>«Поделиться»</strong> в <strong>адресной строке URL</strong> <em>(или <strong>⋯</strong> → <strong>Поделиться</strong>)</em>.", "2. <strong>Прокрутите меню вниз</strong> и нажмите <strong>«На экран «Домой» ➕»</strong>.", "3. Нажмите <strong>«Добавить»</strong> в правом верхнем углу.", "1. Нажмите <strong>меню ⋮</strong> в правом верхнем углу Chrome.", "2. Выберите <strong>«Установить приложение»</strong>.", "✅ Уже установлено на вашем главном экране!", "Понятно"]
+  };
+
+  window.gatTriggerInstallApp = async function(ev) {
+    if (ev) { if (ev.preventDefault) ev.preventDefault(); if (ev.stopPropagation) ev.stopPropagation(); }
+    if (typeof window.toggleDrawer === "function") window.toggleDrawer(false);
+    ["app-drawer", "left-drawer"].forEach(function(id) { var d = document.getElementById(id); if (d) d.classList.remove("open"); });
+
+    if (window.__gatDeferredPwa) {
+      try { var p = window.__gatDeferredPwa; window.__gatDeferredPwa = null; await p.prompt(); return; } catch (e) {}
+    }
+
+    var mPath = (location.pathname || "/").match(/^\/(he|fr|es|de|ru)(?:\/|$)/i);
+    var lg = (mPath && mPath[1].toLowerCase()) || (localStorage.getItem("gat_lang") || document.documentElement.lang || "en").slice(0, 2).toLowerCase();
+    var t = L[lg] || L.en;
+    var rtl = (lg === "he");
+    var ua = navigator.userAgent || "";
+    var isIos = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    var isStandalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || Boolean(navigator.standalone);
+
+    var old = document.getElementById("gat-pwa-modal"); if (old) old.remove();
+    var ico = '<span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;background:#e0f2fe;border:1.5px solid #38bdf8;vertical-align:middle;margin:0 4px;"><svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:#0284c7;stroke-width:2.3;fill:none;stroke-linecap:round;stroke-linejoin:round;"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg></span>';
+    var box = function(s) { return '<div style="background:#f8fafc;border:1.5px solid #bae6fd;border-radius:12px;padding:10px 12px;font-size:0.85rem;color:#0f172a;line-height:1.45;">' + s + '</div>'; };
+    var body = isStandalone
+      ? '<div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:12px;padding:13px;font-weight:800;color:#166534;">' + t[7] + '</div>'
+      : '<p style="margin:0 0 10px;font-size:0.83rem;color:#475569;font-weight:700;">' + t[1] + '</p><div style="display:flex;flex-direction:column;gap:9px;">' + (isIos ? (box(ico + " " + t[2]) + box(t[3]) + box(t[4])) : (box(t[5]) + box(t[6]))) + '</div>';
+
+    var md = document.createElement("div");
+    md.id = "gat-pwa-modal";
+    md.dir = rtl ? "rtl" : "ltr";
+    md.style.cssText = "position:fixed;inset:0;z-index:2147483646;background:rgba(8,37,72,0.72);display:flex;align-items:flex-end;justify-content:center;padding:12px;";
+    md.onclick = function(e) { if (e.target === md) md.remove(); };
+    md.innerHTML = '<div style="width:100%;max-width:430px;background:#fff;border:2px solid #03A9F4;border-radius:20px;padding:17px 16px;box-shadow:0 20px 50px rgba(8,37,72,0.45);margin-bottom:env(safe-area-inset-bottom,6px);text-align:' + (rtl ? "right" : "left") + ';"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;"><div style="font-size:1rem;font-weight:900;color:#082548;">' + t[0] + '</div><button type="button" onclick="document.getElementById(\'gat-pwa-modal\').remove()" style="background:#f1f5f9;border:1px solid #cbd5e1;border-radius:8px;width:30px;height:30px;font-weight:900;cursor:pointer;color:#0f172a;">✕</button></div>' + body + '<button type="button" onclick="document.getElementById(\'gat-pwa-modal\').remove()" style="margin-top:13px;width:100%;background:linear-gradient(135deg,#082548 0%,#03A9F4 100%);color:#fff;border:1.5px solid #38bdf8;border-radius:12px;padding:12px;font-size:0.92rem;font-weight:900;cursor:pointer;">' + t[8] + '</button></div>';
+    document.body.appendChild(md);
+  };
+
+  document.addEventListener("click", function(ev) {
+    var b = ev.target && ev.target.closest && ev.target.closest(".btn-install-navy");
+    if (b) { ev.preventDefault(); ev.stopPropagation(); if (ev.stopImmediatePropagation) ev.stopImmediatePropagation(); window.gatTriggerInstallApp(ev); }
+  }, true);
+})();
+} catch (e) {}

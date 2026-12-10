@@ -3040,7 +3040,7 @@ try {
   };
 
   if (typeof MutationObserver !== "undefined") {
-    const obs = new MutationObserver(function() { ensureCopyAndDragControls(); });
+    let _cpT = null; const obs = new MutationObserver(function() { const d = document.getElementById('gat-hd-drawer'); if (!d || !d.classList.contains('open') || _cpT) return; _cpT = setTimeout(function(){ _cpT = null; ensureCopyAndDragControls(); }, 260); });
     if (document.body) obs.observe(document.body, { childList: true, subtree: true });
     else document.addEventListener("DOMContentLoaded", function() { obs.observe(document.body, { childList: true, subtree: true }); });
   }

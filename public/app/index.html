@@ -54,7 +54,7 @@
   <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png?v=1796250000">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png?v=1796250000">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=1796250000">
-  <link rel="manifest" href="/site.webmanifest?v=1796049987">
+  <link rel="manifest" href="/site.webmanifest?v=202612081134">
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="en_US" />
   <meta property="og:site_name" content="Giyur Aliyah Track" />
@@ -1173,10 +1173,10 @@ a.gat-royal-grad-btn,
   <script src="/app/bd_vault.js?v=1795349235"></script>
   <script src="/app/cp_vault.js?v=1795349235"></script>
   <script src="/app/songs_vault.js?v=1795349235"></script>
-  <script src="/app/app.js?v=1796186470"></script>
+  <script src="/app/app.js?v=20261208121825"></script>
   <script src="/app/vendor/pdf-lib.min.js?v=1795349235"></script>
   <script src="/app/vendor/fontkit.umd.min.js?v=1795349235"></script>
-  <script src="/app/stampers/gat_modular_stampers_bundle.js?v=1796507192"></script>
+  <script src="/app/stampers/gat_modular_stampers_bundle.js?v=1796532095"></script>
   <script src="/app/forms_vault.js?v=1796506994"></script>
   <script src="/app/piba_dossier_pro.js?v=1796096432"></script>
   <script src="/app/ref_letters_vault.js?v=1795349235"></script>
@@ -1257,15 +1257,15 @@ a.gat-royal-grad-btn,
     <a href="/pricing/" class="gat-ld-item" style="color:#0288D1;">🔓 View Passes &amp; Pricing</a>
   </nav>
 </div>
-  <script src="/i18n/onboarding_trajectory.js?v=1796211240"></script>
+  <script src="/i18n/onboarding_trajectory.js?v=20261208115003"></script>
   <!-- GAT_MODULAR_TP_START -->
-<script src="/i18n/modules/tp_1_boot_helpdesk_drawers.js?v=202612031215"></script>
-<script src="/i18n/modules/tp_2_shell_preai_auth_i18n.js?v=202612031215"></script>
-<script src="/i18n/modules/tp_3_doc_vault_consultative_v5.js?v=202612031215"></script>
-<script src="/i18n/modules/tp_4_persistent_auth_reconciler_nav.js?v=202612031215"></script>
-<script src="/i18n/modules/tp_5_onboarding_9box_master_vault.js?v=202612031215"></script>
-<script src="/i18n/modules/tp_6_itemized_tracker_logout_router.js?v=202612031215"></script>
-<script src="/i18n/modules/tp_7_spok_drag_seo_search_dir.js?v=202612031215"></script>
+<script src="/i18n/modules/tp_1_boot_helpdesk_drawers.js?v=20261210182253"></script>
+<script src="/i18n/modules/tp_2_shell_preai_auth_i18n.js?v=20261208121825"></script>
+<script src="/i18n/modules/tp_3_doc_vault_consultative_v5.js?v=20261208115003"></script>
+<script src="/i18n/modules/tp_4_persistent_auth_reconciler_nav.js?v=20261210182253"></script>
+<script src="/i18n/modules/tp_5_onboarding_9box_master_vault.js?v=20261208115003"></script>
+<script src="/i18n/modules/tp_6_itemized_tracker_logout_router.js?v=20261208120424"></script>
+<script src="/i18n/modules/tp_7_spok_drag_seo_search_dir.js?v=20261210182253"></script>
 <!-- GAT_MODULAR_TP_END -->
   <img src="/api/auditDoc?mode=pixel&amp;lang=en&amp;path=/app/" alt="" width="1" height="1" loading="eager" decoding="async" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0;" />
 <!-- === GAT 6-LANG APPBAR ROUTER & WHITE FAQ CONTROLLER === -->
@@ -1292,8 +1292,9 @@ a.gat-royal-grad-btn,
     return dest + cleanSearch + window.location.hash;
   }
 
-  window.gatNavigateToLang = function(lg) {
+  window.gatNavigateToLang = function(lg, ev) {
     if (!lg) return;
+    if (typeof window.gatSwitchLangInstant === 'function') return window.gatSwitchLangInstant(lg, ev);
     lg = String(lg).toLowerCase().trim();
     if (VALID.indexOf(lg) === -1) return;
     try {
@@ -1610,8 +1611,6 @@ a.gat-royal-grad-btn,
       if (window.__gatShowRawHeroCover || window.__gatInChangeTrackMode) return false;
       var _activeSt = window.__gatWizardState || window.__gatWizState;
       if (_activeSt && (_activeSt.forceRetake || ['intro_q1','q2','q2b','q3','q4','em1','em2'].indexOf(_activeSt.mode) !== -1)) return false;
-      if (localStorage.getItem('gat_onboarding_completed_v3') === '1') return true;
-      if (typeof document !== 'undefined' && document.cookie && document.cookie.indexOf('perm_gat_onboard_v3=1') !== -1) return true;
       if (Boolean(window.__gatActiveBlueprint && window.__gatActiveBlueprint.trackId)) return true;
       var bpRaw = localStorage.getItem('gat_track_blueprint_v1');
       if (Boolean(bpRaw && bpRaw.indexOf('"trackId"') !== -1)) return true;
@@ -1807,7 +1806,8 @@ a.gat-royal-grad-btn,
       btn.textContent = onboarded ? mText.tracker : mText.start;
     }
 
-    // 2. Sync the 9 outer cards 1:1 with the popup array
+    // 2. Sync the 9 outer cards 1:1 with the popup array (skip if tp_5 categorized v14 grid is mounted)
+    if (document.getElementById('gat-master-9boxes-container')) return;
     var obsArr = window.__GAT_LIVE_OBSTACLES || (window.OBS_I18N && window.OBS_I18N[lg]) || window.OBSTACLES;
     if (Array.isArray(obsArr) && obsArr.length >= 9) {
       for (var idx = 0; idx < 9; idx++) {
@@ -1843,7 +1843,7 @@ a.gat-royal-grad-btn,
   syncModalCtaAndBoxes();
   document.addEventListener('DOMContentLoaded', syncModalCtaAndBoxes);
   window.addEventListener('load', syncModalCtaAndBoxes);
-  setInterval(syncModalCtaAndBoxes, 400);
+  setInterval(syncModalCtaAndBoxes, 2200);
 })();
 </script>
 </body>

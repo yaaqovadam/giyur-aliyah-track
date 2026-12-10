@@ -42,7 +42,7 @@
   }
 })();</script>
 <!-- GAT ANTI-FLASH START -->
-<script>(function(){try{if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){for(var i=0;i<rs.length;i++){rs[i].unregister();}});}}catch(e){}})();</script>
+<script>(function(){try{var ios=/iPad|iPhone|iPod/i.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){for(var i=0;i<rs.length;i++){var u=(rs[i].active&&rs[i].active.scriptURL)||(rs[i].installing&&rs[i].installing.scriptURL)||'';if(ios||u.indexOf('/pwa-sw.js')===-1)rs[i].unregister();}});}}catch(e){}})();</script>
 <style>html.gat-pre-curtain,html.gat-pre-curtain body{background:#082548!important}html.gat-pre-curtain .app-shell{opacity:0!important}
     .exodus-alert { background: linear-gradient(135deg, #450a0a 0%, #7f1d1d 100%); border: 2px solid #ef4444; border-radius: 16px; padding: 14px 16px; margin-bottom: 16px; color: #fff; cursor: pointer; box-shadow: 0 8px 22px rgba(185, 28, 28, 0.25); transition: transform 0.16s ease, box-shadow 0.16s ease; display: flex; flex-direction: column; gap: 6px; }
     .exodus-alert:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(185, 28, 28, 0.35); }
@@ -331,7 +331,7 @@
   <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png?v=1796250000">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png?v=1796250000">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=1796250000">
-  <link rel="manifest" href="/site.webmanifest?v=1796049987">
+  <link rel="manifest" href="/site.webmanifest?v=202612081134">
   <meta name="yandex-verification" content="80b2cde709a35b2f" />
   <meta name="description" content="Form Ash/3 (טופס אש/3) — B/2 Visa Extension &amp; Change of Status English-to-Hebrew Auto-Filler. Filing Form Ash/3 to extend a B/2 tourist visa without." />
   <link rel="canonical" href="https://giyuraliyahtrack.com/forms/form-ash3-visa-extension-change-of-status-israel/" />
@@ -1353,9 +1353,7 @@
     try {
       var ua = (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent : '';
       var isBot = /(googlebot|bingbot|yandex|baiduspider|duckduckbot|slurp|facebot|ia_archiver|applebot|twitterbot|linkedinbot|whatsapp|telegrambot|Lighthouse|Google-InspectionTool|Storebot-Google|GoogleOther)/i.test(ua);
-      var done = (localStorage.getItem('gat_track_undone_v1') !== '1') && (localStorage.getItem('gat_onboarding_completed_v3') === '1' ||
-                 (document.cookie && document.cookie.indexOf('perm_gat_onboard_v3=1') !== -1) ||
-                 Boolean(localStorage.getItem('gat_track_blueprint_v1') && localStorage.getItem('gat_track_blueprint_v1').indexOf('"trackId"') !== -1));
+      var done = (localStorage.getItem('gat_track_undone_v1') !== '1') && Boolean(localStorage.getItem('gat_track_blueprint_v1') && localStorage.getItem('gat_track_blueprint_v1').indexOf('"trackId"') !== -1);
       function applyBodyFlags() {
         if (!document.body) return;
         if (done) {
@@ -2480,7 +2478,7 @@ a.gat-royal-grad-btn,
     </div>
 
     <div>
-      <button class="btn-install-navy" onclick="alert('To install GiyurAliyahTrack on your phone: Tap Share in Safari/Chrome and select Add to Home Screen.')">📲 Install App</button>
+      <button class="btn-install-navy" onclick="window.gatTriggerInstallApp(event)">📲 Install App</button>
     </div>
   </aside>
 </div>
@@ -3175,6 +3173,7 @@ html[dir="rtl"] .enemy-card, html[dir="rtl"] .track-card, html[dir="rtl"] .sub-i
   }
 
   window.selectLangDirect = async function(l, ev) {
+    if (typeof window.gatSwitchLangInstant === 'function') return window.gatSwitchLangInstant(l, ev);
     if (ev) { ev.preventDefault(); ev.stopPropagation(); }
     localStorage.setItem('gat_lang', l);
     localStorage.setItem('zehut_lang', l);
@@ -3468,15 +3467,15 @@ html[dir="rtl"] .enemy-card, html[dir="rtl"] .track-card, html[dir="rtl"] .sub-i
   window.addEventListener('pageshow', restoreOnLoad);
 })();
 </script>
-  <script src="/i18n/onboarding_trajectory.js?v=1796211240"></script>
+  <script src="/i18n/onboarding_trajectory.js?v=20261208115003"></script>
   <!-- GAT_MODULAR_TP_START -->
-<script src="/i18n/modules/tp_1_boot_helpdesk_drawers.js?v=202612031215"></script>
-<script src="/i18n/modules/tp_2_shell_preai_auth_i18n.js?v=202612031215"></script>
-<script src="/i18n/modules/tp_3_doc_vault_consultative_v5.js?v=202612031215"></script>
-<script src="/i18n/modules/tp_4_persistent_auth_reconciler_nav.js?v=202612031215"></script>
-<script src="/i18n/modules/tp_5_onboarding_9box_master_vault.js?v=202612031215"></script>
-<script src="/i18n/modules/tp_6_itemized_tracker_logout_router.js?v=202612031215"></script>
-<script src="/i18n/modules/tp_7_spok_drag_seo_search_dir.js?v=202612031215"></script>
+<script src="/i18n/modules/tp_1_boot_helpdesk_drawers.js?v=20261210182253"></script>
+<script src="/i18n/modules/tp_2_shell_preai_auth_i18n.js?v=20261208121825"></script>
+<script src="/i18n/modules/tp_3_doc_vault_consultative_v5.js?v=20261208115003"></script>
+<script src="/i18n/modules/tp_4_persistent_auth_reconciler_nav.js?v=20261210182253"></script>
+<script src="/i18n/modules/tp_5_onboarding_9box_master_vault.js?v=20261208115003"></script>
+<script src="/i18n/modules/tp_6_itemized_tracker_logout_router.js?v=20261208120424"></script>
+<script src="/i18n/modules/tp_7_spok_drag_seo_search_dir.js?v=20261210182253"></script>
 <!-- GAT_MODULAR_TP_END -->
 <!-- === GAT 6-LANG APPBAR ROUTER & WHITE FAQ CONTROLLER === -->
 <script id="gat-spok-and-lang-controller">
@@ -3502,8 +3501,9 @@ html[dir="rtl"] .enemy-card, html[dir="rtl"] .track-card, html[dir="rtl"] .sub-i
     return dest + cleanSearch + window.location.hash;
   }
 
-  window.gatNavigateToLang = function(lg) {
+  window.gatNavigateToLang = function(lg, ev) {
     if (!lg) return;
+    if (typeof window.gatSwitchLangInstant === 'function') return window.gatSwitchLangInstant(lg, ev);
     lg = String(lg).toLowerCase().trim();
     if (VALID.indexOf(lg) === -1) return;
     try {
@@ -3820,8 +3820,6 @@ html[dir="rtl"] .enemy-card, html[dir="rtl"] .track-card, html[dir="rtl"] .sub-i
       if (window.__gatShowRawHeroCover || window.__gatInChangeTrackMode) return false;
       var _activeSt = window.__gatWizardState || window.__gatWizState;
       if (_activeSt && (_activeSt.forceRetake || ['intro_q1','q2','q2b','q3','q4','em1','em2'].indexOf(_activeSt.mode) !== -1)) return false;
-      if (localStorage.getItem('gat_onboarding_completed_v3') === '1') return true;
-      if (typeof document !== 'undefined' && document.cookie && document.cookie.indexOf('perm_gat_onboard_v3=1') !== -1) return true;
       if (Boolean(window.__gatActiveBlueprint && window.__gatActiveBlueprint.trackId)) return true;
       var bpRaw = localStorage.getItem('gat_track_blueprint_v1');
       if (Boolean(bpRaw && bpRaw.indexOf('"trackId"') !== -1)) return true;
@@ -4017,7 +4015,8 @@ html[dir="rtl"] .enemy-card, html[dir="rtl"] .track-card, html[dir="rtl"] .sub-i
       btn.textContent = onboarded ? mText.tracker : mText.start;
     }
 
-    // 2. Sync the 9 outer cards 1:1 with the popup array
+    // 2. Sync the 9 outer cards 1:1 with the popup array (skip if tp_5 categorized v14 grid is mounted)
+    if (document.getElementById('gat-master-9boxes-container')) return;
     var obsArr = window.__GAT_LIVE_OBSTACLES || (window.OBS_I18N && window.OBS_I18N[lg]) || window.OBSTACLES;
     if (Array.isArray(obsArr) && obsArr.length >= 9) {
       for (var idx = 0; idx < 9; idx++) {
@@ -4053,7 +4052,7 @@ html[dir="rtl"] .enemy-card, html[dir="rtl"] .track-card, html[dir="rtl"] .sub-i
   syncModalCtaAndBoxes();
   document.addEventListener('DOMContentLoaded', syncModalCtaAndBoxes);
   window.addEventListener('load', syncModalCtaAndBoxes);
-  setInterval(syncModalCtaAndBoxes, 400);
+  setInterval(syncModalCtaAndBoxes, 2200);
 })();
 </script>
 <noscript><img src="/api/auditDoc?mode=pixel&lang=en&path=/forms/form-ash3-visa-extension-change-of-status-israel/" width="1" height="1" alt="" /></noscript>

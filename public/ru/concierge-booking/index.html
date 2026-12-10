@@ -2488,13 +2488,13 @@ a.gat-royal-grad-btn,
   </script>
 
   <!-- GAT_MODULAR_TP_START -->
-<script src="/i18n/modules/tp_1_boot_helpdesk_drawers.js?v=202612031215"></script>
-<script src="/i18n/modules/tp_2_shell_preai_auth_i18n.js?v=202612031215"></script>
-<script src="/i18n/modules/tp_3_doc_vault_consultative_v5.js?v=202612031215"></script>
-<script src="/i18n/modules/tp_4_persistent_auth_reconciler_nav.js?v=202612031215"></script>
-<script src="/i18n/modules/tp_5_onboarding_9box_master_vault.js?v=202612031215"></script>
-<script src="/i18n/modules/tp_6_itemized_tracker_logout_router.js?v=202612031215"></script>
-<script src="/i18n/modules/tp_7_spok_drag_seo_search_dir.js?v=202612031215"></script>
+<script src="/i18n/modules/tp_1_boot_helpdesk_drawers.js?v=20261210182253"></script>
+<script src="/i18n/modules/tp_2_shell_preai_auth_i18n.js?v=20261208121825"></script>
+<script src="/i18n/modules/tp_3_doc_vault_consultative_v5.js?v=20261208115003"></script>
+<script src="/i18n/modules/tp_4_persistent_auth_reconciler_nav.js?v=20261210182253"></script>
+<script src="/i18n/modules/tp_5_onboarding_9box_master_vault.js?v=20261208115003"></script>
+<script src="/i18n/modules/tp_6_itemized_tracker_logout_router.js?v=20261208120424"></script>
+<script src="/i18n/modules/tp_7_spok_drag_seo_search_dir.js?v=20261210182253"></script>
 <!-- GAT_MODULAR_TP_END -->
 <!-- SLIDE-OUT HAMBURGER DRAWER (EXACT ZEHUT 2026 STYLE FROM INDEX.HTML) -->
 <style id="gat-pricing-zehut-drawer-css">
@@ -2771,8 +2771,9 @@ a.gat-royal-grad-btn,
     return dest + cleanSearch + window.location.hash;
   }
 
-  window.gatNavigateToLang = function(lg) {
+  window.gatNavigateToLang = function(lg, ev) {
     if (!lg) return;
+    if (typeof window.gatSwitchLangInstant === 'function') return window.gatSwitchLangInstant(lg, ev);
     lg = String(lg).toLowerCase().trim();
     if (VALID.indexOf(lg) === -1) return;
     try {
@@ -3089,8 +3090,6 @@ a.gat-royal-grad-btn,
       if (window.__gatShowRawHeroCover || window.__gatInChangeTrackMode) return false;
       var _activeSt = window.__gatWizardState || window.__gatWizState;
       if (_activeSt && (_activeSt.forceRetake || ['intro_q1','q2','q2b','q3','q4','em1','em2'].indexOf(_activeSt.mode) !== -1)) return false;
-      if (localStorage.getItem('gat_onboarding_completed_v3') === '1') return true;
-      if (typeof document !== 'undefined' && document.cookie && document.cookie.indexOf('perm_gat_onboard_v3=1') !== -1) return true;
       if (Boolean(window.__gatActiveBlueprint && window.__gatActiveBlueprint.trackId)) return true;
       var bpRaw = localStorage.getItem('gat_track_blueprint_v1');
       if (Boolean(bpRaw && bpRaw.indexOf('"trackId"') !== -1)) return true;
@@ -3286,7 +3285,8 @@ a.gat-royal-grad-btn,
       btn.textContent = onboarded ? mText.tracker : mText.start;
     }
 
-    // 2. Sync the 9 outer cards 1:1 with the popup array
+    // 2. Sync the 9 outer cards 1:1 with the popup array (skip if tp_5 categorized v14 grid is mounted)
+    if (document.getElementById('gat-master-9boxes-container')) return;
     var obsArr = window.__GAT_LIVE_OBSTACLES || (window.OBS_I18N && window.OBS_I18N[lg]) || window.OBSTACLES;
     if (Array.isArray(obsArr) && obsArr.length >= 9) {
       for (var idx = 0; idx < 9; idx++) {
@@ -3322,7 +3322,7 @@ a.gat-royal-grad-btn,
   syncModalCtaAndBoxes();
   document.addEventListener('DOMContentLoaded', syncModalCtaAndBoxes);
   window.addEventListener('load', syncModalCtaAndBoxes);
-  setInterval(syncModalCtaAndBoxes, 400);
+  setInterval(syncModalCtaAndBoxes, 2200);
 })();
 </script>
 <!-- === GAT UNIVERSAL 6-LANGUAGE GLOBE SWITCHER & APPBAR CONTROLLER === -->

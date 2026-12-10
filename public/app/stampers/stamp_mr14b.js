@@ -10,7 +10,7 @@ async function stampMr14b(rawState, loaderOpts) {
   var surHe = (s.pf_surname_he || 'לוי-אפשטיין').replace(/,/g, '');
   var givHe = (s.pf_given_he   || 'יונתן מתתיהו').replace(/,/g, '');
   var sigHe = givHe.split(/\s+/)[0] + ' ' + surHe.split(/\s+/)[0];
-  var tzNum = s._isRealUser ? String(s.pf_tz || '').trim() : (s.pf_tz || s.pf_sp_tz || '012345674');
+  var tzNum = s._isRealUser ? String(s.pf_tz || s.pf_id_num || s.pf_pass_num || '').trim() : (s.pf_tz || s.pf_sp_tz || '012345674');
   var dateStr = (today && today.todayFull) || '12/11/2026';
 
   // =========================================================================
@@ -21,7 +21,7 @@ async function stampMr14b(rawState, loaderOpts) {
   put(0, givHe,   342.0, 448.1, yUnderline, { align: 'center', size: 8.8, bold: true, noWrap: true });
   put(0, dateStr, 245.3, 336.7, yUnderline, { align: 'center', size: 8.8, bold: true, noWrap: true });
   put(0, tzNum,   139.9, 240.0, yUnderline, { align: 'center', size: 9.0, bold: true, noWrap: true });
-  put(0, sigHe,    31.8, 132.6, yUnderline, { align: 'center', size: 8.6, bold: true, noWrap: true });
+  if (s._stressAllCheckboxes) put(0, sigHe, 31.8, 132.6, yUnderline, { align: 'center', size: 8.6, bold: true, noWrap: true });
 
   // =========================================================================
   // 2. Table 1: תיקונים ושינויים בפרטי המרשם (5 Data Rows — Lifted +7.5pt)
@@ -30,7 +30,7 @@ async function stampMr14b(rawState, loaderOpts) {
   var changes = [
     { item: 'המצב האישי',   from: 'רווק',                to: 'נשוי',                                                    date: '14/08/2022' },
     { item: 'שם המשפחה',    from: 'גולדשטיין-לוי',        to: surHe,                                                     date: '14/08/2022' },
-    { item: 'המען בישראל',  from: 'רחוב יפו 18 ירושלים',  to: ((il.streetWithNum || 'רחוב הרצל 42') + ' ' + (il.city || 'חיפה')).replace(/,/g, ''), date: '01/09/2025' },
+    { item: 'המען בישראל',  from: s._isRealUser ? String(s.pf_prev_il_addr_he || '').trim() : 'רחוב יפו 18 ירושלים',  to: ((il.streetWithNum || (!s._isRealUser ? 'רחוב הרצל 42' : '')) + ' ' + (il.city || (!s._isRealUser ? 'חיפה' : ''))).replace(/,/g, '').trim(), date: s._isRealUser ? dateStr : '01/09/2025' },
     { item: 'הדת והלאום',   from: 'ללא סיווג',            to: (relHe || 'יהודית') + ' - ' + (natHe || 'יהודייה'),          date: dateStr },
     { item: 'המעמד בישראל', from: 'א/2 תייר בהליך גיור',  to: 'עולה לפי חוק השבות',                                      date: dateStr }
   ];
@@ -69,7 +69,7 @@ async function stampMr14b(rawState, loaderOpts) {
   if (s._stressAllCheckboxes) {
     put(0, 'לשכת רשות האוכלוסין והגירה',             37.8, 216.1, dotYs[1], { align: 'center', size: 8.2, bold: true, noWrap: true });
     put(0, 'סניף: ' + (branchCity || 'חיפה והצפון'),  37.8, 216.1, dotYs[2], { align: 'center', size: 8.0, noWrap: true });
-    put(0, 'מספר תיק: ' + (s.pf_req_num || '2026-98412'), 37.8, 216.1, dotYs[4], { align: 'center', size: 8.0, bold: true, noWrap: true });
+    if (!s._isRealUser || String(s.pf_req_num || '').trim()) put(0, 'מספר תיק: ' + (s.pf_req_num || '2026-98412'), 37.8, 216.1, dotYs[4], { align: 'center', size: 8.0, bold: true, noWrap: true });
     put(0, 'תאריך אימות: ' + dateStr,                 37.8, 216.1, dotYs[5], { align: 'center', size: 8.0, noWrap: true });
     put(0, 'אומת ונבדק ע״י פקיד הרישום',              37.8, 216.1, dotYs[7], { align: 'center', size: 7.8, noWrap: true });
   }

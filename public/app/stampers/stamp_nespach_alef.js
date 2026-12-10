@@ -6,15 +6,15 @@ async function stampNespachAlef(rawState, loaderOpts) {
   var s = ctx.s, put = ctx.put;
   var today = ctx.today, branchCity = ctx.branchCity;
 
-  var spGivenHe = (ctx.spGivenHe || 'בנימין אלעזר').replace(/,/g, '');
-  var spSurHe   = (ctx.spSurHe   || 'לוי-צדק').replace(/,/g, '');
-  var spFullHe  = (ctx.spFullHe  || (spGivenHe + ' ' + spSurHe)).replace(/,/g, '');
+  var spGivenHe = (ctx.spGivenHe || (!s._isRealUser ? 'בנימין אלעזר' : '')).replace(/,/g, '');
+  var spSurHe   = (ctx.spSurHe   || (!s._isRealUser ? 'לוי-צדק' : '')).replace(/,/g, '');
+  var spFullHe  = (ctx.spFullHe  || (spGivenHe + ' ' + spSurHe)).replace(/,/g, '').trim();
 
-  var apGivenHe = (s.pf_given_he   || 'דבורה לאה').replace(/,/g, '');
-  var apSurHe   = (s.pf_surname_he || 'גולדשמיט-ברנשטיין').replace(/,/g, '');
+  var apGivenHe = (String(s.pf_given_he || '').trim() || (!s._isRealUser ? 'דבורה לאה' : '')).replace(/,/g, '');
+  var apSurHe   = (String(s.pf_surname_he || '').trim() || (!s._isRealUser ? 'גולדשמיט-ברנשטיין' : '')).replace(/,/g, '');
   var apFullHe  = (apGivenHe + ' ' + apSurHe).trim();
 
-  var tzNum   = s.pf_sp_tz || s.pf_tz || '012345674';
+  var tzNum   = s._isRealUser ? String(s.pf_sp_tz || s.pf_tz || '').trim() : (s.pf_sp_tz || s.pf_tz || '012345674');
   var passNum = s._isRealUser ? String(s.pf_pass_num || '').trim() : ((s.pf_pass_num || s.pf_tz) || 'FR9876543');
   var dateStr = (today && today.todayFull) || '12/11/2026';
 

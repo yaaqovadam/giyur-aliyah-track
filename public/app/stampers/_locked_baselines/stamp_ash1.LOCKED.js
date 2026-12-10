@@ -12,13 +12,13 @@ async function stampAsh1(rawState, loaderOpts) {
   var spAb = ctx.spAb, spDobFull = ctx.spDobFull;
 
   // Header Category (Hebrew on top underline + English on bottom underline)
-  var ash1CatHe = s.pf_ash1_cat_he || s.pf_ash3_target_visa_he || 'א/2';
-  var ash1CatEn = s.pf_ash1_cat_en || s.pf_ash3_target_visa_en || 'A/2';
+  var ash1CatHe = s.pf_ash1_cat_he || s.pf_ash3_target_visa_he || (!s._isRealUser ? 'א/2' : 'א/5');
+  var ash1CatEn = s.pf_ash1_cat_en || s.pf_ash3_target_visa_en || (!s._isRealUser ? 'A/2' : 'A/5');
   put(0, ash1CatHe, 160, 265, 765.5, { align: 'center', size: 9.8, bold: true, noWrap: true });
   put(0, ash1CatEn, 330, 435, 752.5, { align: 'center', size: 9.8, bold: true, noWrap: true });
 
   // Details of the Israeli Applicant (Sponsor) — 100% Hebrew, Bold, 2-line wrap at 7.6pt
-  put(0, s.pf_company_name_he || 'מכון גיור חיפה (ע״ר)', 480, 558, 605.5, { align: 'center', size: 7.6, yWrapCenter: 605.5, lineShift: 4.0, wrapSize: 7.4 });
+  put(0, s.pf_company_name_he || (!s._isRealUser ? 'מכון גיור חיפה (ע״ר)' : ''), 480, 558, 605.5, { align: 'center', size: 7.6, yWrapCenter: 605.5, lineShift: 4.0, wrapSize: 7.4 });
   put(0, s.pf_sp_tz, 375, 475, 605.5, { align: 'center', size: 8.8, noWrap: true });
   put(0, spFullHe, 254, 369, 605.5, { align: 'center', size: 7.6, yWrapCenter: 605.5, lineShift: 4.0, wrapSize: 7.4 });
   put(0, s.pf_sp_relation_he || (spFullHe ? 'בן/בת זוג' : ''), 148, 248, 605.5, { align: 'center', size: 7.6, yWrapCenter: 605.5, lineShift: 4.0, wrapSize: 7.4 });
@@ -112,10 +112,18 @@ async function stampAsh1(rawState, loaderOpts) {
     check(0, 217.1, 55.9, 7.1, 7.1, 'red');
     check(0, 506.1, 42.7, 7.1, 7.1, 'red');
   }
-  put(0, s.pf_prev_rejected_details || 'ללא — מעולם לא נדחתה בקשה', 38, 128, 106.5, { align: 'center', size: 6.8, noWrap: true });
-  put(0, s.pf_prev_rejected_details_en || 'N/A — Never rejected', 218, 378, 80.2, { align: 'center', size: 8.2, noWrap: true });
-  put(0, s.pf_parallel_req_details || 'ללא — אין בקשה במקביל', 38, 118, 56.8, { align: 'center', size: 6.8, noWrap: true });
-  put(0, s.pf_parallel_req_details_en || 'N/A — No parallel request', 135, 290, 31.0, { align: 'center', size: 8.2, noWrap: true });
+  if (!s._isRealUser || s.pf_prev_rejected_details) {
+    put(0, s.pf_prev_rejected_details || 'ללא — מעולם לא נדחתה בקשה', 38, 128, 106.5, { align: 'center', size: 6.8, noWrap: true });
+  }
+  if (!s._isRealUser || s.pf_prev_rejected_details_en) {
+    put(0, s.pf_prev_rejected_details_en || 'N/A - Never rejected', 218, 378, 80.2, { align: 'center', size: 8.2, noWrap: true });
+  }
+  if (!s._isRealUser || s.pf_parallel_req_details) {
+    put(0, s.pf_parallel_req_details || 'ללא — אין בקשה במקביל', 38, 118, 56.8, { align: 'center', size: 6.8, noWrap: true });
+  }
+  if (!s._isRealUser || s.pf_parallel_req_details_en) {
+    put(0, s.pf_parallel_req_details_en || 'N/A - No parallel request', 135, 290, 31.0, { align: 'center', size: 8.2, noWrap: true });
+  }
 
   // =========================================================================
   // Page 2 (index 1)

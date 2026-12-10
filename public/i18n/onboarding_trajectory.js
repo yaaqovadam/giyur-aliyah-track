@@ -473,7 +473,7 @@
       q4AliyahOpts: [
         ["lor_maternal_west", "🕎 Jewish Mother / Maternal Grandmother (Western Country)", "Direct In-Israel Aliyah (Form Ash/456) or fast-track consular route"],
         ["lor_fsu_nativ", "🏛️ Former Soviet Union (FSU) Roots — Nativ Check", "Requires 11-page Hebrew Security CV + original Soviet civil certificates"],
-        ["lor_paternal", "🧬 Jewish Father or Grandfather (Law of Return)", "Fast Aliyah citizenship first + optional State Conversion as an Israeli citizen"],
+        ["lor_paternal", "🧬 Jewish Father or Grandfather (Law of Return)", "Complete State Orthodox Conversion (Giyur / Nativ) so you & your future children are halachically Jewish"],
         ["lor_overseas_giyur", "📜 Converted to Judaism Abroad", "Requires 9-month post-mikvah community proof & Rabbanut review"]
       ],
       q4RabbanutTitle: "4. Where are you in your conversion journey?",
@@ -577,7 +577,7 @@
       q4AliyahOpts: [
         ["lor_maternal_west", "🕎 אם / סבתא מצד האם יהודייה (מדינות המערב)", "שינוי מעמד לעולה מתוך ישראל (טופס אש/456) או מסלול מהיר"],
         ["lor_fsu_nativ", "🏛️ יוצאי ברית המועצות לשעבר — בדיקת נתיב", "דורש שאלון קורות חיים 11 עמודים + תעודות מקוריות"],
-        ["lor_paternal", "🧬 אב או סב יהודי (זכאי חוק השבות)", "עלייה מהירה תחילה + אפשרות לגיור ממלכתי כאזרח ישראלי"],
+        ["lor_paternal", "🧬 אב או סב יהודי (זכאי חוק השבות)", "השלמת גיור ממלכתי (נתיב) כדי שאתה וילדיך העתידיים תהיו יהודים על פי ההלכה"],
         ["lor_overseas_giyur", "📜 עברתי גיור בקהילה בחו״ל", "דורש הוכחת 9 חודשי קהילה לאחר המקווה ואישור הרבנות"]
       ],
       q4RabbanutTitle: "4. באיזה שלב אתם בתהליך הגיור?",
@@ -681,7 +681,7 @@
       q4AliyahOpts: [
         ["lor_maternal_west", "🕎 Mère / Grand-mère maternelle juive (Occident)", "Aliyah directe en Israël (Ash/456) ou voie rapide"],
         ["lor_fsu_nativ", "🏛️ Origines ex-URSS — Vérification Nativ", "CV sécuritaire de 11 pages + actes originaux"],
-        ["lor_paternal", "🧬 Père ou Grand-père juif (Loi du Retour)", "Citoyenneté Aliyah rapide d'abord + conversion d'État en tant que citoyen"],
+        ["lor_paternal", "🧬 Père ou Grand-père juif (Loi du Retour)", "Conversion orthodoxe d'État (Giyur / Nativ) pour que vous et vos futurs enfants soyez juifs selon la Halakha"],
         ["lor_overseas_giyur", "📜 Converti(e) au judaïsme à l'étranger", "Règle des 9 mois post-mikvé & reconnaissance du Rabbinat"]
       ],
       q4RabbanutTitle: "4. Où en êtes-vous dans votre conversion ?",
@@ -785,7 +785,7 @@
       q4AliyahOpts: [
         ["lor_maternal_west", "🕎 Madre / Abuela materna judía (Occidente / LatAm)", "Aliyá directa en Israel (Ash/456) o vía rápida"],
         ["lor_fsu_nativ", "🏛️ Raíces ex-URSS — Verificación Nativ", "CV de seguridad de 11 páginas + partidas originales"],
-        ["lor_paternal", "🧬 Padre o Abuelo judío (Ley del Retorno)", "Ciudadanía rápida por Aliyá primero + conversión estatal como ciudadano"],
+        ["lor_paternal", "🧬 Padre o Abuelo judío (Ley del Retorno)", "Conversión ortodoxa estatal (Giyur / Nativ) para que usted y sus futuros hijos sean judíos según la Halajá"],
         ["lor_overseas_giyur", "📜 Convertido(a) al judaísmo en el extranjero", "Regla de 9 meses post-mikve y validación del Rabinato"]
       ],
       q4RabbanutTitle: "4. ¿En qué etapa de tu conversión estás?",
@@ -889,7 +889,7 @@
       q4AliyahOpts: [
         ["lor_maternal_west", "🕎 Jüdische Mutter / Großmutter mütterlicherseits (Westen/DACH)", "Direkte Alija in Israel (Ash/456) oder Schnellverfahren"],
         ["lor_fsu_nativ", "🏛️ Wurzeln in der ehem. Sowjetunion — Nativ-Prüfung", "11-seitiger Sicherheits-Lebenslauf + Originalurkunden"],
-        ["lor_paternal", "🧬 Jüdischer Vater oder Großvater (Rückkehrgesetz)", "Schnelle Alija-Staatsbürgerschaft zuerst + optionaler Staats-Giur als Bürger"],
+        ["lor_paternal", "🧬 Jüdischer Vater oder Großvater (Rückkehrgesetz)", "Staatlicher orthodoxer Giur (Nativ), damit Sie und Ihre künftigen Kinder halachisch jüdisch sind"],
         ["lor_overseas_giyur", "📜 Im Ausland zum Judentum konvertiert", "9-Monats-Gemeinderegel nach der Mikwe & Rabbinatsprüfung"]
       ],
       q4RabbanutTitle: "4. Wo stehen Sie auf Ihrem Giur-Weg?",
@@ -993,7 +993,7 @@
       q4AliyahOpts: [
         ["lor_maternal_west", "🕎 Еврейская мама / бабушка по маме (западные страны)", "Репатриация прямо в Израиле (анкета Аш/456) без ожидания Сохнута"],
         ["lor_fsu_nativ", "🏛️ Корни из стран бывшего СССР — проверка Натив", "11-страничная анкета безопасности + оригиналы советских актов"],
-        ["lor_paternal", "🧬 Еврейский папа или дедушка (Закон о возвращении)", "Быстрое гражданство по алии + опция гос. гиюра уже в статусе гражданина"],
+        ["lor_paternal", "🧬 Еврейский папа или дедушка (Закон о возвращении)", "Государственный ортодоксальный гиюр (Натив), чтобы вы и ваши будущие дети были евреями по Галахе"],
         ["lor_overseas_giyur", "📜 Прошли гиюр за границей", "Правило 9 месяцев в общине после миквы и подтверждение Раввината"]
       ],
       q4RabbanutTitle: "4. На каком вы этапе гиюра?",
@@ -2712,7 +2712,7 @@
       } else if (ans.q4_detail === "lor_paternal") {
         trackId = "aliyah_paternal_plus_giyur";
         trackTitleMap = {
-          en: "🧬 Paternal Law of Return Aliyah + Optional Citizen State Giyur",
+          en: "🧬 Zera Yisrael (Paternal Heritage) — State Orthodox Giyur & Aliyah Track",
           he: "🧬 עלייה מכוח חוק השבות (אב/סב יהודי) + מסלול גיור ממלכתי כאזרח",
           fr: "🧬 Aliyah Loi du Retour (Père/Grand-père) + Conversion d'État Citoyen",
           es: "🧬 Aliyá Ley del Retorno (Padre/Abuelo) + Conversión Estatal como Ciudadano",
@@ -2924,8 +2924,9 @@
       const data = await res.json();
       if (data && data.ok) {
         if (act === "load") {
+          if (window.__gatHandleRemoteResetIfNeeded && window.__gatHandleRemoteResetIfNeeded(data.trackBlueprint)) return true;
           if (isTrackExplicitlyUndone()) return false;
-          if (data.trackBlueprint) {
+          if (data.trackBlueprint && data.trackBlueprint.trackId) {
             window.__gatActiveBlueprint = enrichServerBlueprint(data.trackBlueprint); persistActiveBlueprintToLocal(window.__gatActiveBlueprint);
             window.__gatWizardState.mode = "timeline";
             window.renderGatOnboardingStage();
@@ -2942,7 +2943,32 @@
   };
 
   // Public hydration hook called whenever `restore_wa_session`, `wa_verify_login`, or `claim_pass` returns userData
+  window.__gatHandleRemoteResetIfNeeded = function(serverBp) {
+    if (serverBp && typeof serverBp === "object" && serverBp.__remoteResetId) {
+      var rid = String(serverBp.__remoteResetId);
+      try {
+        if (localStorage.getItem("gat_applied_remote_reset_id") !== rid) {
+          localStorage.setItem("gat_applied_remote_reset_id", rid);
+          localStorage.removeItem("gat_track_blueprint_v1");
+          localStorage.removeItem("gat_onboarding_completed_v3");
+          localStorage.removeItem("gat_onboarding_completed_v2");
+          localStorage.removeItem("gat_onboarding_done");
+          localStorage.removeItem("gat_saved_track_snapshot_v2");
+          document.cookie = "perm_gat_onboard_v3=; path=/; max-age=0; SameSite=Lax";
+          document.cookie = "perm_gat_onboard_v2=; path=/; max-age=0; SameSite=Lax";
+          if (typeof window.gatClearActiveTrackAndResetToIntro === "function") {
+            window.gatClearActiveTrackAndResetToIntro();
+          }
+          return true;
+        }
+      } catch (e) {}
+      return true;
+    }
+    return false;
+  };
+
   window.applyServerTrackBlueprint = function(serverBp) {
+    if (window.__gatHandleRemoteResetIfNeeded && window.__gatHandleRemoteResetIfNeeded(serverBp)) return;
     if (isTrackExplicitlyUndone()) return;
     if (serverBp && typeof serverBp === "object" && serverBp.trackId) {
       // If user just created a fresh blueprint in RAM right before signing in, save the fresh RAM one to Firestore!
@@ -3608,7 +3634,16 @@
     }
 
     // 1. RENDER COMPACT ONBOARDED HOMEPAGE DASHBOARD (STATS + EXPIRING WARNINGS + CURRENT FOCUS + USEFUL LINKS)
-    if (st.mode === "timeline" && window.__gatActiveBlueprint) {
+    if (st.mode === "timeline" && (!window.__gatActiveBlueprint || !window.__gatActiveBlueprint.trackId)) {
+      try {
+        localStorage.removeItem("gat_onboarding_completed_v3");
+        localStorage.removeItem("gat_onboarding_completed_v2");
+        document.cookie = "perm_gat_onboard_v3=; path=/; max-age=0; SameSite=Lax";
+      } catch (e) {}
+      st.mode = "hero_landing";
+      return window.gatClearActiveTrackAndResetToIntro ? window.gatClearActiveTrackAndResetToIntro() : undefined;
+    }
+    if (st.mode === "timeline" && window.__gatActiveBlueprint && window.__gatActiveBlueprint.trackId) {
       const catalog = getStepCatalog(l, bp);
       const completed = Array.isArray(bp.completedSteps) ? bp.completedSteps : [];
       const totalCnt = Array.isArray(bp.stepIds) ? bp.stepIds.length : 0;
@@ -3974,6 +4009,18 @@
     if (typeof window.updateBackBarUI === "function") window.updateBackBarUI();
       if (typeof window.syncGatAskSpokSidle === "function") { window.syncGatAskSpokSidle(); setTimeout(window.syncGatAskSpokSidle, 30); }
   };
+  (function(){
+    if (window.renderGatOnboardingStage && !window.renderGatOnboardingStage.__gatGuardedV2) {
+      var _raw = window.renderGatOnboardingStage;
+      var _fn = function() {
+        if (window.__gatStepModalIsOpen || window.__gatRenderingStageLock) return;
+        window.__gatRenderingStageLock = true;
+        try { return _raw.apply(this, arguments); } finally { window.__gatRenderingStageLock = false; }
+      };
+      _fn.__gatGuardedV2 = true;
+      window.renderGatOnboardingStage = _fn;
+    }
+  })();
 
   // ==========================================================================
   // OPEN STEP BLUEPRINT POPUP MODAL (BLUEPRINT + PITFALLS + TOOLS + GUIDES + AI)
@@ -4795,7 +4842,7 @@
       window.__gatWizardState.mode = "hero_landing";
       window.renderAdaptiveTrackTracker();
       window.renderGatOnboardingStage();
-      if (isUserSignedIn() && !window.__gatActiveBlueprint && !window._gatDeepLinkLockedBlueprint) {
+      if (isUserSignedIn() && !window._gatDeepLinkLockedBlueprint) {
         window.syncGatTrackBlueprintToFirestore("load");
       }
     }
@@ -5187,12 +5234,12 @@
           if (inQuiz) document.body.setAttribute("data-gat-in-quiz", "1");
           else document.body.removeAttribute("data-gat-in-quiz");
         }
-        if (done && !inQuiz) {
-          if (typeof window.renderOnboardedHomepageHub === "function") {
-            window.renderOnboardedHomepageHub();
-          }
-          if (typeof window.syncOnboardingAndTrackerLifecycle === "function") {
-            window.syncOnboardingAndTrackerLifecycle();
+        if (done && !inQuiz && window.__gatActiveBlueprint && window.__gatActiveBlueprint.trackId && !window.__gatPostStageSyncLock) {
+          window.__gatPostStageSyncLock = true;
+          try {
+            if (typeof window.syncView4TrackerBannerAndLock === "function") window.syncView4TrackerBannerAndLock();
+          } finally {
+            window.__gatPostStageSyncLock = false;
           }
         }
       } catch (e) {}
@@ -5460,7 +5507,7 @@
         if (customPrompt && !inp.value) {
           inp.value = customPrompt;
         }
-        try { inp.focus(); } catch (e) {}
+        try { if (window.innerWidth >= 768 && !/iPhone|iPad|iPod/i.test(navigator.userAgent || '')) inp.focus(); } catch (e) {}
       }
     }, 60);
   };
@@ -5965,3 +6012,18 @@
   }, true);
 })();
 
+
+;(function initGatOneTimeAmsterdamResetAndSync() {
+  try {
+    var tz = (Intl && Intl.DateTimeFormat && Intl.DateTimeFormat().resolvedOptions().timeZone) || "";
+    if (tz === "Europe/Amsterdam" && localStorage.getItem("gat_ams_reset_20261208") !== "1") {
+      localStorage.setItem("gat_ams_reset_20261208", "1");
+      if (typeof window.gatClearActiveTrackAndResetToIntro === "function") window.gatClearActiveTrackAndResetToIntro();
+    }
+    setTimeout(function() {
+      if (typeof window.syncGatTrackBlueprintToFirestore === "function" && !window._gatDeepLinkLockedBlueprint) {
+        window.syncGatTrackBlueprintToFirestore("load");
+      }
+    }, 900);
+  } catch (e) {}
+})();

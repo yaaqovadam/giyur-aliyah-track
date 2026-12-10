@@ -28,7 +28,7 @@ async function stampSecurityCv(rawState, loaderOpts) {
 
   var ilCity     = (il.city || 'חיפה').replace(/,/g, '');
   var ilStreet   = (il.street || 'שדרות הרצל').replace(/,/g, '');
-  var ilHouse    = (il.houseNum || '42') + ' דירה ' + (il.apt || '9');
+  var ilHouse    = (il.houseNum || (!s._isRealUser ? '42' : '')) + (il.apt ? (' דירה ' + il.apt) : (!s._isRealUser ? ' דירה 9' : ''));
   var ilZip      = il.zip || '3321400';
   var abrCountry = (ctx.abrCountryHe || ( ctx.abr && ctx.abr.country ) || 'צרפת').replace(/,/g, '');
   var abrCity = (ctx.abrCityHe || ( ctx.abr && ctx.abr.city ) || 'ליון').replace(/,/g, '');
@@ -194,14 +194,18 @@ async function stampSecurityCv(rawState, loaderOpts) {
   // =========================================================================
   // PAGE 2 (index 1): Invitee Items 6 to 19
   // =========================================================================
-  putBox(1, abrCity + ' — ' + abrCountry,                          58.0, 327.0, 745.1, 796.4, { size: 9.5 });
+  var birthPlaceHe = s._isRealUser ? ([s.pf_birth_city_he, s.pf_birth_country_he].filter(Boolean).join(' — ') || s.pf_birth_country || (abrCity + ' — ' + abrCountry)) : (abrCity + ' — ' + abrCountry);
+  putBox(1, birthPlaceHe, 58.0, 327.0, 745.1, 796.4, { size: 9.5 });
   putBox(1, 'ללא — נישואין ראשונים',                                58.0, 327.0, 700.3, 745.1, { size: 9.4 });
-  putBox(1, marDate + ' — ' + abrCity + ' ' + abrCountry,          58.0, 327.0, 655.4, 700.3, { size: 9.4 });
-  putBox(1, '3 ילדים משותפים',                                      58.0, 327.0, 607.4, 655.4, { size: 9.5 });
-  putBox(1, '2 אחים ואחיות (ללא אחים חורגים)',                      58.0, 327.0, 546.5, 607.4, { size: 9.4 });
+  var marPlaceHe = s._isRealUser ? (s.pf_marriage_place_he || s.pf_marriage_country_he || 'ישראל') : (abrCity + ' ' + abrCountry);
+  putBox(1, [marDate, marPlaceHe].filter(Boolean).join(' — '), 58.0, 327.0, 655.4, 700.3, { size: 9.4 });
+  var realKidsCnt = Array.isArray(s.pf_children_rows) ? s.pf_children_rows.length : (parseInt(s.pf_children_count || '0', 10) || 0);
+  var kidsLabelHe = s._isRealUser ? (realKidsCnt === 1 ? 'ילדה משותפת אחת (1)' : (realKidsCnt > 1 ? (realKidsCnt + ' ילדים משותפים') : 'ללא ילדים')) : '3 ילדים משותפים';
+  putBox(1, kidsLabelHe, 58.0, 327.0, 607.4, 655.4, { size: 9.5 });
+  if (!s._isRealUser || s.pf_siblings_count_he) putBox(1, s.pf_siblings_count_he || '2 אחים ואחיות (ללא אחים חורגים)', 58.0, 327.0, 546.5, 607.4, { size: 9.4 });
   putBox(1, [
-    'אזרחות ' + (s.pf_citizenship || 'צרפתית'),
-    'דרכון נוכחי: ' + passNum + ' | קודם: FR1122334'
+    (String(s.pf_citizenship || '').trim() || !s._isRealUser) ? ('אזרחות ' + (String(s.pf_citizenship || '').trim() || 'צרפתית')) : '',
+    'דרכון נוכחי: ' + passNum + (s._isRealUser ? (s.pf_prev_pass_num && s.pf_prev_pass_num !== 'ללא' ? ' | קודם: ' + s.pf_prev_pass_num : '') : ' | קודם: FR1122334')
   ], 58.0, 327.0, 468.9, 546.5, { size: 9.4, gap: 12.5 });
 
   // 12. Current address in Israel
@@ -213,80 +217,179 @@ async function stampSecurityCv(rawState, loaderOpts) {
   // 13. Address in country of origin
   putBox(1, abrCountry, 260.4, 327.6, 376.0, 410.4, { size: 9.4 });
   putBox(1, abrCity,    193.1, 259.5, 376.0, 410.4, { size: 9.4 });
-  putBox(1, 'רפובליק',   125.0, 192.2, 376.0, 410.4, { size: 9.2, maxLines: 2 });
-  putBox(1, '18 דירה 4',  57.7, 124.2, 376.0, 410.4, { size: 9.2, maxLines: 2 });
+  if (!s._isRealUser) {
+    putBox(1, 'רפובליק',   125.0, 192.2, 376.0, 410.4, { size: 9.2, maxLines: 2 });
+    putBox(1, '18 דירה 4',  57.7, 124.2, 376.0, 410.4, { size: 9.2, maxLines: 2 });
+  }
 
   // 14 & 15. Phones
-  putBox(1, ['04-8223344 (ישראל)', '+33-4-72112233 (חו״ל)'],        58.0, 327.0, 331.1, 376.0, { size: 9.4 });
-  putBox(1, [s.pf_phone_il || '058-765-4321', '+33-6-12345678'],   58.0, 327.0, 286.3, 331.1, { size: 9.5 });
+  putBox(1, s._isRealUser ? [s.pf_sp_phone_home || 'ללא טלפון קווי'] : ['04-8223344 (ישראל)', '+33-4-72112233 (חו״ל)'], 58.0, 327.0, 331.1, 376.0, { size: 9.4 });
+  putBox(1, s._isRealUser ? [String(s.pf_phone_il || '').trim(), String(s.pf_phone_abroad || '').trim()].filter(Boolean) : [s.pf_phone_il || '058-765-4321', '+33-6-12345678'],   58.0, 327.0, 286.3, 331.1, { size: 9.5 });
   putBox(1, s.pf_email || 'devorah.applicant@example.com',         58.0, 327.0, 241.4, 286.3, { size: 9.2 });
   putBox(1, s._stressAllCheckboxes ? ['facebook.com/devorah.profile', '(ללא חשבונות נוספים)'] : ['ללא חשבון פייסבוק פעיל'], 58.0, 327.0, 174.2, 241.4, { size: 9.4 });
-  putBox(1, ['אדריכלית נוף בכירה', 'ומתכננת ערים'],                 58.0, 327.0, 101.3, 174.2, { size: 9.5 });
+  putBox(1, s._isRealUser ? [s.pf_occupation_he || 'עקרת בית'] : ['אדריכלית נוף בכירה', 'ומתכננת ערים'], 58.0, 327.0, 101.3, 174.2, { size: 9.5 });
 
   // 19. Workplace in Israel
-  putBox(1, 'ישראל',        260.4, 327.6, 62.9, 87.7, { size: 9.2 });
-  putBox(1, ilCity,         193.1, 259.5, 62.9, 87.7, { size: 9.2 });
-  putBox(1, 'שד׳ המגינים',   125.0, 192.2, 62.9, 87.7, { size: 9.0, maxLines: 2 });
-  putBox(1, '55 (סטודיו)',    57.7, 124.2, 62.9, 87.7, { size: 9.0, maxLines: 2 });
+  if (!s._isRealUser) {
+    putBox(1, 'ישראל',        260.4, 327.6, 62.9, 87.7, { size: 9.2 });
+    putBox(1, ilCity,         193.1, 259.5, 62.9, 87.7, { size: 9.2 });
+    putBox(1, 'שד׳ המגינים',   125.0, 192.2, 62.9, 87.7, { size: 9.0, maxLines: 2 });
+    putBox(1, '55 (סטודיו)',    57.7, 124.2, 62.9, 87.7, { size: 9.0, maxLines: 2 });
+  }
 
   // =========================================================================
   // PAGE 3 (index 2): Invitee Items 19 (cont.) to 26 + Israeli Inviter Items 1 to 5
   // =========================================================================
-  putBox(2, abrCountry,     260.4, 327.6, 758.7, 796.4, { size: 9.2 });
-  putBox(2, abrCity,        193.1, 259.5, 758.7, 796.4, { size: 9.2 });
-  putBox(2, 'אדריכלות ליון',  125.0, 192.2, 758.7, 796.4, { size: 9.0, maxLines: 2 });
-  putBox(2, '12 (סניף)',      57.7, 124.2, 758.7, 796.4, { size: 9.0, maxLines: 2 });
-
-  putBox(2, '04-8556677',                                 58.0, 327.0, 719.5, 758.7, { size: 9.6 });
-  putBox(2, '054-9988776',                                58.0, 327.0, 655.4, 719.5, { size: 9.6 });
-  putBox(2, 'studio.design@example.co.il',                58.0, 327.0, 591.4, 655.4, { size: 9.2 });
-  putBox(2, ['כן — שהייה כחוק', 'באשרת ב/2 ואשרת א/2'],    58.0, 275.0, 546.5, 591.4, { size: 9.2 });
-
-  putUnderline(2, '01/09/2024 (כניסה בנתב״ג ב/2)',         63.3, 246.0, 530.1, { size: 9.0, maxLines: 1 });
-  putUnderline(2, '01/12/2026 (מעבר לאשרת א/2)',           63.3, 302.0, 510.9, { size: 9.0, maxLines: 1 });
-  putUnderline(2, '01/09/2024',                           65.7, 254.0, 492.5, { size: 9.4, maxLines: 1 });
-  putUnderline(2, '01/12/2026 — שהייה רציפה כחוק',         64.1, 295.0, 473.2, { size: 9.0, maxLines: 1 });
-
-  putBox(2, [
-    'רישיון נהיגה צרפתי ובינלאומי בתוקף',
-    'מס׳ 998877 — הונפק ב' + abrCity + ' ' + abrCountry
-  ], 58.0, 327.0, 384.0, 464.0, { size: 9.4, gap: 12.5 });
+  if (!s._isRealUser) {
+    putBox(2, abrCountry,     260.4, 327.6, 758.7, 796.4, { size: 9.2 });
+    putBox(2, abrCity,        193.1, 259.5, 758.7, 796.4, { size: 9.2 });
+    putBox(2, 'אדריכלות ליון',  125.0, 192.2, 758.7, 796.4, { size: 9.0, maxLines: 2 });
+    putBox(2, '12 (סניף)',      57.7, 124.2, 758.7, 796.4, { size: 9.0, maxLines: 2 });
+    putBox(2, '04-8556677',                                 58.0, 327.0, 719.5, 758.7, { size: 9.6 });
+    putBox(2, '054-9988776',                                58.0, 327.0, 655.4, 719.5, { size: 9.6 });
+    putBox(2, 'studio.design@example.co.il',                58.0, 327.0, 591.4, 655.4, { size: 9.2 });
+    putBox(2, ['רישיון נהיגה צרפתי ובינלאומי בתוקף', 'מס׳ 998877 — הונפק ב' + abrCity + ' ' + abrCountry], 58.0, 327.0, 384.0, 464.0, { size: 9.4, gap: 12.5 });
+  }
+  var realEntryFmt = core.splitIsoDate(s.pf_entry_date).full || '11/08/2021';
+  putBox(2, s._isRealUser ? ['כן — שהייה כחוק', 'באשרת ' + (s.pf_current_visa_type || 'ב/2 תייר')] : ['כן — שהייה כחוק', 'באשרת ב/2 ואשרת א/2'], 58.0, 275.0, 546.5, 591.4, { size: 9.2 });
+  putUnderline(2, (s._isRealUser ? realEntryFmt : '01/09/2024') + ' (כניסה בנתב״ג ב/2)', 63.3, 246.0, 530.1, { size: 9.0, maxLines: 1 });
+  putUnderline(2, s._isRealUser ? (dateStr + ' (הארכת אשרת ב/2)') : '01/12/2026 (מעבר לאשרת א/2)', 63.3, 302.0, 510.9, { size: 9.0, maxLines: 1 });
+  putUnderline(2, s._isRealUser ? realEntryFmt : '01/09/2024', 65.7, 254.0, 492.5, { size: 9.4, maxLines: 1 });
+  putUnderline(2, (s._isRealUser ? dateStr : '01/12/2026') + ' — שהייה רציפה כחוק', 64.1, 295.0, 473.2, { size: 9.0, maxLines: 1 });
 
   putBox(2, ilCity,   237.9, 327.6, 322.3, 368.0, { size: 9.4 });
   putBox(2, ilStreet, 148.2, 237.1, 322.3, 368.0, { size: 9.2, maxLines: 2 });
   putBox(2, ilHouse,   57.7, 147.4, 322.3, 368.0, { size: 9.2, maxLines: 2 });
 
-  putBox(2, [spGivenHe + ' ' + spSurHe, 'בן אברהם משה ויצחק'], 56.0, 327.0, 225.4, 271.0, { size: 9.4 });
-  putBox(2, spDobStr,                                          56.0, 327.0, 180.6, 225.4, { size: 9.6 });
-  putBox(2, 'ישראל',    191.5, 327.6, 135.7, 167.0, { size: 9.4 });
-  putBox(2, 'ירושלים',   55.3, 190.7, 135.7, 167.0, { size: 9.4 });
+  var spParentsLine = s._isRealUser ? ([ctx.spAb ? ('בן ' + ctx.spAb) : '', ctx.spIm ? ('ו' + ctx.spIm) : ''].filter(Boolean).join(' ')) : 'בן אברהם משה ויצחק';
+  putBox(2, [spGivenHe + ' ' + spSurHe, spParentsLine].filter(Boolean), 56.0, 327.0, 225.4, 271.0, { size: 9.4 });
+  putBox(2, spDobStr, 56.0, 327.0, 180.6, 225.4, { size: 9.6 });
+  putBox(2, s._isRealUser ? (s.pf_sp_birth_country_he || 'ישראל') : 'ישראל', 191.5, 327.6, 135.7, 167.0, { size: 9.4 });
+  putBox(2, s._isRealUser ? (s.pf_sp_birth_city_he || '') : 'ירושלים', 55.3, 190.7, 135.7, 167.0, { size: 9.4 });
   putBox(2, ['בן/בת זוג נשוי/אה כחוק', '(בעל/אישה)'],           56.0, 327.0,  90.9, 135.7, { size: 9.4 });
   putBox(2, 'אזרחות ישראלית בלבד — ת״ז ' + tzNum,               56.0, 327.0,  65.3,  90.9, { size: 9.2 });
 
   // =========================================================================
   // PAGE 4 (index 3): Israeli Inviter Items 5 (cont.) to 15
   // =========================================================================
-  putBox(3, ['דרכון ישראלי מס׳ 34567891', '(ללא אזרחות זרה נוספת)'], 56.0, 327.0, 719.5, 796.4, { size: 9.4 });
+  if (!s._isRealUser) {
+    putBox(3, ['דרכון ישראלי מס׳ 34567891', '(ללא אזרחות זרה נוספת)'], 56.0, 327.0, 719.5, 796.4, { size: 9.4 });
+  } else {
+    putBox(3, ['אזרח ישראלי — ת״ז ' + tzNum], 56.0, 327.0, 719.5, 796.4, { size: 9.4 });
+  }
   putBox(3, ilCity,   237.1, 327.6, 637.0, 697.1, { size: 9.4 });
   putBox(3, ilStreet, 145.8, 236.3, 637.0, 697.1, { size: 9.2, maxLines: 2 });
   putBox(3, ilHouse,   55.3, 145.0, 637.0, 697.1, { size: 9.2, maxLines: 2 });
+  putBox(3, s._isRealUser ? (s.pf_sp_phone_home || 'ללא טלפון קווי') : '04-8223344', 56.0, 327.0, 592.2, 637.0, { size: 9.6 });
+  putBox(3, s.pf_phone_il || '058-765-4321', 56.0, 327.0, 547.3, 592.2, { size: 9.6 });
+  putBox(3, marDate, 56.0, 327.0, 502.5, 547.3, { size: 9.6 });
+  putBox(3, s._isRealUser ? (s.pf_sp_email || s.pf_email || '') : 'binyamin.inviter@example.co.il', 56.0, 327.0, 457.6, 502.5, { size: 9.2 });
+  putBox(3, s._isRealUser ? 'ללא חשבון פייסבוק פעיל' : 'facebook.com/binyamin.inviter', 56.0, 327.0, 406.4, 457.6, { size: 9.2 });
+  putBox(3, s._isRealUser ? [s.pf_sp_occupation_he || 'עצמאי / פיתוח תוכנה'] : ['מהנדס מערכות מידע', 'ומנהל פרויקטים בכיר'], 56.0, 327.0, 361.5, 406.4, { size: 9.4 });
+  if (!s._isRealUser) {
+    putBox(3, 'אלביט מערכות בע״מ — פארק מת״מ חיפה',         56.0, 327.0, 336.7, 361.5, { size: 9.2 });
+    putBox(3, 'אזור תעשייה עתירת מדע מת״מ דרום חיפה',       56.0, 327.0, 311.1, 336.7, { size: 9.0 });
+    putBox(3, 'דרך הפלי״ם',                                  237.1, 327.6, 268.6, 299.1, { size: 9.2 });
+    putBox(3, '12 בניין ב׳',                                145.8, 236.3, 268.6, 299.1, { size: 9.2 });
+    putBox(3, ilZip,                                         55.3, 145.0, 268.6, 299.1, { size: 9.4 });
+    putBox(3, '04-8315500',                                 56.0, 327.0, 223.8, 268.6, { size: 9.6 });
+    putBox(3, 'hr.haifa@elbitsystems.co.il',                56.0, 327.0, 179.8, 223.8, { size: 9.2 });
+  }
 
-  putBox(3, '04-8223344',                                 56.0, 327.0, 592.2, 637.0, { size: 9.6 });
-  putBox(3, s.pf_phone_il || '058-765-4321',               56.0, 327.0, 547.3, 592.2, { size: 9.6 });
-  putBox(3, marDate,                                      56.0, 327.0, 502.5, 547.3, { size: 9.6 });
-  putBox(3, 'binyamin.inviter@example.co.il',             56.0, 327.0, 457.6, 502.5, { size: 9.2 });
-  putBox(3, 'facebook.com/binyamin.inviter',              56.0, 327.0, 406.4, 457.6, { size: 9.2 });
-  putBox(3, ['מהנדס מערכות מידע', 'ומנהל פרויקטים בכיר'],  56.0, 327.0, 361.5, 406.4, { size: 9.4 });
+  // =========================================================================
+  // PAGES 5..10: Real-User vs Stress-Test Mode
+  // =========================================================================
+  if (s._isRealUser) {
+    var bCity = s.pf_birth_city_he || abrCity;
+    var bCountry = s.pf_birth_country_he || abrCountry;
+    fillLines(4, [766.7, 747.5, 729.1, 709.9], [
+      '1. לידה ומגורים בחו״ל: נולדה ב' + bCity + ' (' + bCountry + ') ביום ' + dobStr + ', והתגוררה ב' + abrCity + ' (' + abrCountry + ').',
+      '2. כניסה לישראל: נכנסה לישראל כחוק דרך נתב״ג ביום ' + realEntryFmt + ' באשרת ' + (s.pf_current_visa_type || 'ב/2 תייר') + '.',
+      '3. נישואין ומגורים בישראל: נישאה לבן זוגה הישראלי (' + spFullHe + ', ת״ז ' + tzNum + ') ביום ' + marDate + '.',
+      '4. מגורים קבועים: מתגוררת עם בן זוגה ובתם המשותפת ב' + ilStreet + ' ' + ilHouse + ', ' + ilCity + '.'
+    ]);
+    fillLines(4, [407.2, 388.0], [
+      '1. ללא מלגות מקרנות זרות או ממשלתיות — המוזמנת לא קיבלה מימון או מלגות מגוף פוליטי או זר כלשהו.',
+      '2. ללא התחייבויות כספיות או תעסוקתיות כלפי שום מוסד בחו״ל.'
+    ]);
+    fillLines(5, [548.9, 530.5, 511.3], [
+      'לא קיים כל קשר — המוזמנת מעולם לא הייתה בקשר עם ארגוני מודיעין זרים או גורמי מודיעין ברש״פ.',
+      'המוזמנת מעולם לא נעצרה, לא נחקרה, לא עוכבה ולא זומנה לחקירה על ידי גורם מודיעין כלשהו.',
+      'ללא אירועים או חריגים כלשהם בסעיף זה.'
+    ]);
+    fillLines(5, [382.4, 363.1, 344.7], [
+      'לא קיים כל קשר — למוזמנת ולבן זוגה הישראלי אין ולא היה כל קשר עם פעילים במנגנוני הביטחון של הרש״פ.',
+      'המוזמנת לא שהתה בשטחי הרשות הפלסטינית ולא קיימה קשרים עם גורמים אלו.',
+      'ללא אירועים או חריגים כלשהם בסעיף זה.'
+    ]);
+    fillLines(5, [215.8, 196.6, 178.2], [
+      'אין — אף אחד מבני משפחתה של המוזמנת אינו עובד ולא עבד במנגנוני מודיעין או ביטחון כלשהם.',
+      'אף בן משפחה מדרגה ראשונה או שנייה אינו מועסק בארגוני מודיעין זרים או ברשות הפלסטינית.',
+      'ללא אירועים או חריגים כלשהם בסעיף זה.'
+    ]);
+    fillLines(6, [786.0, 766.7, 747.5], [
+      'אין — אף אחד מבני משפחת המוזמנת אינו עובד במוסדות הרשות הפלסטינית או במוסדות שלטון זרים.',
+      'הורי המוזמנת (' + fatherHe + ' ו' + motherHe + ') הינם אזרחים פרטיים ללא תפקיד ממשלתי או ציבורי.',
+      'ללא אירועים או חריגים כלשהם בסעיף זה.'
+    ]);
+    fillLines(6, [560.9, 541.7, 522.5], [
+      'לא קיים כל קשר — למוזמנת אין ולא היה מעולם קשר לאנשים או לארגונים הקשורים לטרור.',
+      'הצהרה מלאה בעניין זה נחתמה גם במסגרת תצהיר נספח א׳ המצורף לבקשה.',
+      'רקע המוזמנת נקי לחלוטין כעולה מתעודת היושר המאומתת באפוסטיל.'
+    ]);
+    fillLines(6, [373.5, 355.1, 335.9], [
+      'לא — המוזמנת מעולם לא עוכבה, לא נחקרה, לא נעצרה, לא הואשמה ולא הורשעה בעבירה כלשהי.',
+      'למוזמנת אין כל רישום פלילי או ביטחוני בישראל או בחו״ל, ומצורפת תעודת יושר מאומתת באפוסטיל.',
+      'כל כניסותיה ושהותה בישראל עברו באופן תקין וחוקי.'
+    ]);
+    fillLines(6, [184.6, 165.4, 146.2], [
+      'לא קיים כל קשר — למוזמנת אין קשר ישיר או עקיף עם מדינות ערב.',
+      'למוזמנת אין בני משפחה, נכסים או קשרים במדינות ערב.',
+      'ללא אירועים או חריגים כלשהם בסעיף זה.'
+    ]);
 
-  putBox(3, 'אלביט מערכות בע״מ — פארק מת״מ חיפה',         56.0, 327.0, 336.7, 361.5, { size: 9.2 });
-  putBox(3, 'אזור תעשייה עתירת מדע מת״מ דרום חיפה',       56.0, 327.0, 311.1, 336.7, { size: 9.0 });
-  putBox(3, 'דרך הפלי״ם',                                  237.1, 327.6, 268.6, 299.1, { size: 9.2 });
-  putBox(3, '12 בניין ב׳',                                145.8, 236.3, 268.6, 299.1, { size: 9.2 });
-  putBox(3, ilZip,                                         55.3, 145.0, 268.6, 299.1, { size: 9.4 });
+    // Page 8 (index 7): Real Parents Only (Father Row 0 & Mother Row 2)
+    var p8B = [[334.5, 376.9], [292.0, 334.5], [251.9, 292.0], [212.7, 251.9]];
+    if (fatherHe) {
+      putBox(7, [fatherHe, (s.pf_father_en || '').split(' ')[0]], 571.8, 687.8, p8B[0][0], p8B[0][1], { size: 9.2, subMaxLines: 1 });
+      putBox(7, [abrCountry, abrCity].filter(Boolean).join(' '),  319.5, 418.0, p8B[0][0], p8B[0][1], { size: 9.0, subMaxLines: 1 });
+      putBox(7, ['גבוהה', 'קשר משפחתי'],                          97.0, 188.1, p8B[0][0], p8B[0][1], { size: 9.0, subMaxLines: 1 });
+    }
+    if (motherHe) {
+      putBox(7, [motherHe, (s.pf_mother_en || '').split(' ')[0]], 571.8, 687.8, p8B[2][0], p8B[2][1], { size: 9.2, subMaxLines: 1 });
+      putBox(7, [abrCountry, abrCity].filter(Boolean).join(' '),  319.5, 418.0, p8B[2][0], p8B[2][1], { size: 9.0, subMaxLines: 1 });
+      putBox(7, ['גבוהה', 'קשר משפחתי'],                          97.0, 188.1, p8B[2][0], p8B[2][1], { size: 9.0, subMaxLines: 1 });
+    }
 
-  putBox(3, '04-8315500',                                 56.0, 327.0, 223.8, 268.6, { size: 9.6 });
-  putBox(3, 'hr.haifa@elbitsystems.co.il',                56.0, 327.0, 179.8, 223.8, { size: 9.2 });
+    // Page 9 (index 8): Real Children from pf_children_rows (Row 4 = בן/בת המוזמן)
+    var p9B = [[372.1, 411.4], [333.6, 372.1], [295.2, 333.6], [256.0, 295.2], [217.5, 256.0], [176.7, 217.5], [138.2, 176.7], [98.1, 138.2]];
+    var realKids = Array.isArray(s.pf_children_rows) ? s.pf_children_rows : [];
+    if (realKids[0]) {
+      var rk = realKids[0];
+      var rkDob = core.splitIsoDate(rk.dob).full || rk.dob || '';
+      putBox(8, [rk.given_he || rk.given, rk.surname_he || spSurHe, rk.given_en || ''].filter(Boolean), 577.4, 690.2, p9B[4][0], p9B[4][1], { size: 9.2, subMaxLines: 1 });
+      putBox(8, rkDob,                                               519.7, 576.5, p9B[4][0], p9B[4][1], { size: 9.4, maxLines: 1 });
+      putBox(8, rk.id_num || '',                                     427.6, 518.9, p9B[4][0], p9B[4][1], { size: 9.5, maxLines: 1 });
+      putBox(8, ['ישראל ' + ilCity, ilStreet + ' ' + (s.pf_house_num || '')], 340.3, 426.8, p9B[4][0], p9B[4][1], { size: 9.0, subMaxLines: 1 });
+      putBox(8, s.pf_phone_il || '',                                 189.8, 260.2, p9B[4][0], p9B[4][1], { size: 9.2, maxLines: 1 });
+      putBox(8, ['גבוהה מאוד', 'מגורים בבית'],                        84.9, 188.9, p9B[4][0], p9B[4][1], { size: 9.2, subMaxLines: 1 });
+    }
 
+    // Page 10 (index 9): Real Relationship Summary & Real Permits
+    fillLines(9, [418.4, 400.0, 382.4, 364.0], [
+      '1. בני הזוג נישאו כדת וכדין ביום ' + marDate + ' ומקיימים משק בית משותף ומרכז חיים בלעדי בישראל.',
+      '2. בני הזוג מתגוררים בדירתם ב' + ilStreet + ' ' + ilHouse + ', ' + ilCity + ' ומגדלים יחד את בתם המשותפת.',
+      '3. המוזמנת השלימה הליך גיור ממלכתי רשמי בישראל ומחזיקה בתעודת המרה רשמית.',
+      '4. מצורפים לבקשה כלל מסמכי הסף, תעודות רשמיות מאומתות באפוסטיל ואישורי מגורים.'
+    ]);
+    putUnderline(9, '1) ' + realEntryFmt + ' – הווה (שהייה כחוק בישראל באשרת ' + (s.pf_current_visa_type || 'ב/2 תייר') + ')', 56.9, 369.3, 282.3, { size: 9.0, maxLines: 1 });
+    var pmB0 = [150.2, 175.8];
+    putBox(9, [spGivenHe, spSurHe],                        391.7, 509.5, pmB0[0], pmB0[1], { size: 8.8, subMaxLines: 1 });
+    putBox(9, [ilCity, ilStreet + ' ' + (s.pf_house_num || '')], 278.8, 390.9, pmB0[0], pmB0[1], { size: 8.8, subMaxLines: 1 });
+    putBox(9, ['אשרת ' + (s.pf_current_visa_type || 'ב/2'), 'והסדרת מעמד'], 165.0, 278.0, pmB0[0], pmB0[1], { size: 8.8, subMaxLines: 1 });
+    putBox(9, realEntryFmt,                                109.0, 164.2, pmB0[0], pmB0[1], { size: 9.0, maxLines: 1 });
+    putBox(9, core.splitIsoDate(s.pf_visa_expiry_date).full || dateStr, 52.1, 108.1, pmB0[0], pmB0[1], { size: 9.0, maxLines: 1 });
+  } else {
   // =========================================================================
   // PAGES 5, 6, 7 (indices 4, 5, 6): Ruled Biography & Security Lines
   // =========================================================================
@@ -503,6 +606,9 @@ async function stampSecurityCv(rawState, loaderOpts) {
     putBox(9, pm.reason, 165.0, 278.0, pb[0], pb[1], { size: 8.8, subMaxLines: 1 });
     putBox(9, pm.from,   109.0, 164.2, pb[0], pb[1], { size: 9.0, maxLines: 1 });
     putBox(9, pm.to,      52.1, 108.1, pb[0], pb[1], { size: 9.0, maxLines: 1 });
+  }
+
+
   }
 
   // =========================================================================

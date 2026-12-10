@@ -350,7 +350,7 @@ try {
   runAllGateAndBoxSync();
   document.addEventListener('DOMContentLoaded', runAllGateAndBoxSync);
   window.addEventListener('load', runAllGateAndBoxSync);
-  setInterval(runAllGateAndBoxSync, 450);
+  setInterval(runAllGateAndBoxSync, 1800);
 })();
 } catch (_gatBlkErr_44) {
   console.error('[GAT Block 44 Runtime Boundary Caught Error]:', _gatBlkErr_44);
@@ -496,8 +496,6 @@ try {
       if (window.__gatShowRawHeroCover || window.__gatInChangeTrackMode) return false;
       var _activeSt = window.__gatWizardState || window.__gatWizState;
       if (_activeSt && (_activeSt.forceRetake || ['intro_q1','q2','q2b','q3','q4','em1','em2'].indexOf(_activeSt.mode) !== -1)) return false;
-      if (localStorage.getItem('gat_onboarding_completed_v3') === '1') return true;
-      if (typeof document !== 'undefined' && document.cookie && document.cookie.indexOf('perm_gat_onboard_v3=1') !== -1) return true;
       if (Boolean(window.__gatActiveBlueprint && window.__gatActiveBlueprint.trackId)) return true;
       var bpRaw = localStorage.getItem('gat_track_blueprint_v1');
       if (Boolean(bpRaw && bpRaw.indexOf('"trackId"') !== -1)) return true;
@@ -732,7 +730,8 @@ try {
       var stage = document.getElementById('gat-onboarding-stage');
       var rawHero = document.getElementById('gat-wiz-step-hero_landing');
       var activeHub = document.getElementById('gat-onboarded-active-hub');
-      if (stage && (rawHero || !activeHub) && typeof window.renderGatOnboardingStage === 'function') {
+      var hasRealBp = Boolean((window.__gatActiveBlueprint && window.__gatActiveBlueprint.trackId) || (localStorage.getItem('gat_track_blueprint_v1') || '').indexOf('"trackId"') !== -1);
+      if (hasRealBp && !window.__gatRenderingStageLock && stage && (rawHero || !activeHub) && typeof window.renderGatOnboardingStage === 'function') {
         if (window.__gatWizardState) {
           window.__gatWizardState.forceRetake = false;
           window.__gatWizardState.mode = 'timeline';
@@ -899,7 +898,7 @@ try {
   syncOnboardingAndTrackerLifecycle();
   document.addEventListener('DOMContentLoaded', syncOnboardingAndTrackerLifecycle);
   window.addEventListener('load', syncOnboardingAndTrackerLifecycle);
-  setInterval(syncOnboardingAndTrackerLifecycle, 350);
+  setInterval(syncOnboardingAndTrackerLifecycle, 1400);
 })();
 } catch (_gatBlkErr_45) {
   console.error('[GAT Block 45 Runtime Boundary Caught Error]:', _gatBlkErr_45);
@@ -1147,8 +1146,6 @@ try {
       if (window.__gatShowRawHeroCover || window.__gatInChangeTrackMode) return false;
       var _activeSt = window.__gatWizardState || window.__gatWizState;
       if (_activeSt && (_activeSt.forceRetake || ['intro_q1','q2','q2b','q3','q4','em1','em2'].indexOf(_activeSt.mode) !== -1)) return false;
-      if (localStorage.getItem('gat_onboarding_completed_v3') === '1') return true;
-      if (typeof document !== 'undefined' && document.cookie && document.cookie.indexOf('perm_gat_onboard_v3=1') !== -1) return true;
       if (Boolean(window.__gatActiveBlueprint && window.__gatActiveBlueprint.trackId)) return true;
       var bpRaw = localStorage.getItem('gat_track_blueprint_v1');
       if (Boolean(bpRaw && bpRaw.indexOf('"trackId"') !== -1)) return true;
@@ -1412,7 +1409,7 @@ try {
   syncModalCtaAndBoxes();
   document.addEventListener('DOMContentLoaded', syncModalCtaAndBoxes);
   window.addEventListener('load', syncModalCtaAndBoxes);
-  setInterval(syncModalCtaAndBoxes, 400);
+  setInterval(syncModalCtaAndBoxes, 2200);
 })();
 } catch (_gatBlkErr_46) {
   console.error('[GAT Block 46 Runtime Boundary Caught Error]:', _gatBlkErr_46);
@@ -1487,8 +1484,6 @@ try {
       if (window.__gatShowRawHeroCover || window.__gatInChangeTrackMode) return false;
       var _st = window.__gatWizardState || window.__gatWizState;
       if (_st && (_st.forceRetake || ['intro_q1','q2','q2b','q3','q4','em1','em2'].indexOf(_st.mode) !== -1)) return false;
-      if (localStorage.getItem('gat_onboarding_completed_v3') === '1') return true;
-      if (typeof document !== 'undefined' && document.cookie && document.cookie.indexOf('perm_gat_onboard_v3=1') !== -1) return true;
       if (Boolean(window.__gatActiveBlueprint && window.__gatActiveBlueprint.trackId)) return true;
       var bpRaw = localStorage.getItem('gat_track_blueprint_v1');
       if (Boolean(bpRaw && bpRaw.indexOf('"trackId"') !== -1)) return true;
@@ -2026,7 +2021,7 @@ try {
   tickAllSystems();
   document.addEventListener('DOMContentLoaded', tickAllSystems);
   window.addEventListener('load', tickAllSystems);
-  setInterval(tickAllSystems, 350);
+  setInterval(tickAllSystems, 1600);
 })();
 } catch (_gatBlkErr_47) {
   console.error('[GAT Block 47 Runtime Boundary Caught Error]:', _gatBlkErr_47);

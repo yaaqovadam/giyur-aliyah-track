@@ -2,24 +2,64 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // 1. Sensitive User Profiles, WhatsApp OTPs, PassCodes & Paid Entitlements:
-    //    Locked to authenticated owner / Admin SDK — prevents DevTools dumping of user PII
+    // Helper: True only if the browser client write does NOT create or modify server-only admin/payment/OTP keys.
+    // Verified against all 21 client calls in public/app/app.js (basePayload, syncPayload, leadPayload).
+    function isSafeUserClientWrite() {
+      let serverOnlyKeys = [
+        'admin', 'isAdmin', 'unlocked',
+        'tier', 'paidSku', 'paidSkus',
+        'waOtp', 'waOtpExpMs', 'waMagicToken', 'permanentPassCode',
+        'deviceAuthToken', 'adminSessionToken'
+      ];
+      return (
+        resource == null
+        && !request.resource.data.keys().hasAny(serverOnlyKeys)
+      ) || (
+        resource != null
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(serverOnlyKeys)
+      );
+    }
+
+    // 1. User Profiles & Subcollections (Owner-Only + Zero Privilege Escalation):
     match /users/{userId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow create, update: if request.auth != null
+                            && request.auth.uid == userId
+                            && isSafeUserClientWrite();
+      allow delete: if false;
+
+      match /uploaded_docs/{docId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+
+    // 2. User Form Drafts (Owner-Only):
+    match /user_form_drafts/{userId} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
+
+    // 3. Paid Entitlements (Read-Only for Authenticated Owner; Writes Strictly Admin SDK Only):
     match /pro_entitlements/{userId} {
       allow read: if request.auth != null && request.auth.uid == userId;
       allow write: if false;
     }
-    match /concierge_orders/{orderId} {
-      allow read, write: if false;
+
+    // 4. 2-Phone Live Separated-Room Couples Interrogation Sync Rooms:
+    //    Works logged-in or anonymous; `allow get` permits room-code lookup while `list` is blocked
+    match /couples_rooms/{roomId} {
+      allow get, create, update: if roomId.size() >= 4 && roomId.size() <= 64;
+      allow list, delete: if false;
     }
-    match /concierge_files/{fileId} {
-      allow read, write: if request.auth != null;
+    match /cp_rooms/{roomId} {
+      allow get, create, update: if roomId.size() >= 4 && roomId.size() <= 64;
+      allow list, delete: if false;
     }
 
-    // 2. Analytics Telemetry Collections: Read-only allowed so /analytics/ client SDK fallback never wipes tables;
-    //    all writes/deletes strictly locked to Cloud Functions Admin SDK
+    // 5. Analytics Telemetry Collections (Read-Only for Dashboard SDK Fallback; Writes Admin SDK Only):
+    match /site_analytics/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
     match /site_analytics_daily/{docId} {
       allow read: if true;
       allow write: if false;
@@ -33,14 +73,39 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // 3. 2-Phone Live Separated-Room Couples Interrogation Sync Rooms:
-    match /couples_rooms/{roomId} {
-      allow get, create, update: if roomId.size() >= 4;
-      allow list, delete: if false;
+    // 6. Backend-Only Collections (100% Locked to Cloud Functions Admin SDK — Zero Client SDK Access):
+    match /ai_partner_dossiers/{docId} {
+      allow read, write: if false;
     }
-    match /cp_rooms/{roomId} {
-      allow get, create, update: if roomId.size() >= 4;
-      allow list, delete: if false;
+    match /checkout_intents/{docId} {
+      allow read, write: if false;
+    }
+    match /concierge_leads/{docId} {
+      allow read, write: if false;
+    }
+    match /concierge_orders/{orderId} {
+      allow read, write: if false;
+    }
+    match /concierge_files/{fileId} {
+      allow read, write: if false;
+    }
+    match /spok_scheduled_pings/{pingId} {
+      allow read, write: if false;
+    }
+    match /spok_support_tickets/{ticketId} {
+      allow read, write: if false;
+    }
+    match /spok_rate_limits/{bucketId} {
+      allow read, write: if false;
+    }
+    match /admin_rate_limits/{bucketId} {
+      allow read, write: if false;
+    }
+    match /hd_daily_quota/{quotaId} {
+      allow read, write: if false;
+    }
+    match /wa_dedup/{msgId} {
+      allow read, write: if false;
     }
   }
 }

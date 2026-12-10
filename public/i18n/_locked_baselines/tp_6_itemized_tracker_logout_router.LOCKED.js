@@ -364,7 +364,7 @@ try {
   renderItemizedColumnsOnView4();
   document.addEventListener('DOMContentLoaded', renderItemizedColumnsOnView4);
   window.addEventListener('load', renderItemizedColumnsOnView4);
-  setInterval(renderItemizedColumnsOnView4, 450);
+  setInterval(function(){ var v4=document.getElementById('view-4'); if(v4 && v4.classList.contains('active')) renderItemizedColumnsOnView4(); }, 1400);
 })();
 } catch (_gatBlkErr_49) {
   console.error('[GAT Block 49 Runtime Boundary Caught Error]:', _gatBlkErr_49);
@@ -606,15 +606,33 @@ try {
   // 2) While logged out (`window.__gatExplicitLogout`), BLOCK any background script from restoring `gat_verified_wa_phone` or `gat_scanned_docs_v1`
   //    UNLESS the user is actively typing/submitting in a login input field!
   var userActivelyLoggingIn = false;
+  function allowLoginWritesNow() {
+    userActivelyLoggingIn = true;
+    window.__gatLoginWriteAllowed = true;
+    setTimeout(function() { userActivelyLoggingIn = false; window.__gatLoginWriteAllowed = false; }, 45000);
+  }
   document.addEventListener('click', function(ev) {
     var t = ev.target;
     if (!t) return;
+    var inModal = Boolean(t.closest && t.closest('#gat-profile-modal, #device-sync-modal'));
     var txt = (t.textContent || '').toLowerCase();
-    if (/verify|send code|login|sign in|whatsapp|passcode|אימות|התחבר|connexion|iniciar|anmelden|войти/i.test(txt)) {
-      userActivelyLoggingIn = true;
-      setTimeout(function() { userActivelyLoggingIn = false; }, 15000);
+    if (inModal || /verify|send code|re-send|connect|login|sign in|whatsapp|passcode|אימות|התחבר|connexion|iniciar|anmelden|войти/i.test(txt)) {
+      allowLoginWritesNow();
     }
   }, true);
+  document.addEventListener('input', function(ev) {
+    var t = ev.target;
+    if (t && /^(gat-prof-wa-code-inp|gat-prof-wa-inp|gat-prof-passcode-inp|wa-login-otp-inp|wa-login-phone-inp|sync-passcode-inp)$/i.test(t.id || '')) {
+      allowLoginWritesNow();
+    }
+  }, true);
+
+  Storage.prototype.removeItem = function(key) {
+    if (this === window.localStorage && key === 'gat_explicit_logged_out') {
+      window.__gatExplicitLogout = false;
+    }
+    return origRemoveItem.apply(this, arguments);
+  };
 
   Storage.prototype.setItem = function(key, val) {
     if (this === window.localStorage) {
@@ -623,14 +641,13 @@ try {
         window.gatPerformFullLogoutAndReset(true);
         return;
       }
-      // If logged out and a background script tries to silently restore phone/uid/docs on page load, block it!
-      if (window.__gatExplicitLogout && !userActivelyLoggingIn) {
+      var canWrite = Boolean(userActivelyLoggingIn || window.__gatLoginWriteAllowed);
+      if (window.__gatExplicitLogout && !canWrite) {
         if (/^(gat_verified_wa_phone|gat_wa_phone|gat_uid|gat_user_uid|gat_wa_uid|gat_device_auth_tok|gat_pass_code|gat_passcode|gat_permanent_pass_code|gat_scanned_docs_v1)$/.test(key)) {
           return;
         }
       }
-      // If user IS actively logging in and sets a verified phone/token, clear the logged-out lock!
-      if (userActivelyLoggingIn && (key === 'gat_verified_wa_phone' || key === 'gat_device_auth_tok' || key === 'gat_pass_code' || key === 'gat_permanent_pass_code') && val && String(val).length >= 4) {
+      if (canWrite && (key === 'gat_verified_wa_phone' || key === 'gat_device_auth_tok' || key === 'gat_pass_code' || key === 'gat_permanent_pass_code') && val && String(val).length >= 4) {
         window.__gatExplicitLogout = false;
         origRemoveItem.call(window.localStorage, 'gat_explicit_logged_out');
       }
@@ -954,7 +971,7 @@ try {
   //    and update the percentages, red alerts, and badges inside #view-4's Smart Itemized Tracker!
   function syncLivePerItemMetricsOnView4() {
     var v4 = document.getElementById('view-4');
-    if (!v4) return;
+    if (!v4 || !v4.classList.contains('active')) return;
 
     // Read real scanned docs from localStorage
     var docsList = [];
@@ -1050,7 +1067,7 @@ try {
   setInterval(function() {
     syncLivePerItemMetricsOnView4();
     syncOuterWizardHubPlacement();
-  }, 350);
+  }, 1500);
 })();
 } catch (_gatBlkErr_52) {
   console.error('[GAT Block 52 Runtime Boundary Caught Error]:', _gatBlkErr_52);
@@ -1256,7 +1273,7 @@ try {
     }
   }
 
-  setInterval(fixDesyncedTrackerTabState, 300);
+  setInterval(fixDesyncedTrackerTabState, 1200);
 })();
 } catch (_gatBlkErr_53) {
   console.error('[GAT Block 53 Runtime Boundary Caught Error]:', _gatBlkErr_53);

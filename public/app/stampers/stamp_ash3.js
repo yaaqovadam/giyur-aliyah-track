@@ -186,30 +186,39 @@ async function stampAsh3(rawState, loaderOpts) {
   put(1, s.pf_given_en,   169, 257, 664.2, { align: 'center', size: 7.4, yWrapCenter: 665.7, lineShift: 3.8, wrapSize: 7.2 });
   put(1, s.pf_pass_num,   45,  164, 664.2, { align: 'center', size: 9.0, bold: true, noWrap: true });
 
-  // Table 2: Details of Spouse (y=581.3..609.7)
-  // Cols: Citizenship (45.4..107.2), ID Comb (107.7..222.4), Status (222.9..344.4), InIsrael (344.8..409.5), FirstName (410.0..491.7), LastName (492.2..573.9)
-  put(1, spSurHe,                          494, 572, 593.0, { align: 'center', size: 7.6, yWrapCenter: 594.5, lineShift: 3.8, wrapSize: 7.2 });
-  put(1, spGivenHe,                        412, 490, 593.0, { align: 'center', size: 7.6, yWrapCenter: 594.5, lineShift: 3.8, wrapSize: 7.2 });
-  put(1, s.pf_sp_citizenship_he || 'ישראלית', 47, 105, 593.0, { align: 'center', size: 8.0, noWrap: true });
+  // Table 2: Details of Spouse (only populate if applicant actually has a spouse or in stress mode!)
+  var hasSpouseAsh3 = !s._isRealUser || Boolean(
+    String(spSurHe || '').trim() ||
+    String(spGivenHe || '').trim() ||
+    String(s.pf_sp_surname_en || '').trim() ||
+    String(s.pf_sp_given_en || '').trim() ||
+    String(s.pf_sp_tz || '').trim() ||
+    String(s.pf_sp_pass_num || '').trim()
+  );
+  if (hasSpouseAsh3) {
+    put(1, spSurHe,                          475, 555, 593.0, { align: 'center', size: 7.4, yWrapCenter: 594.5, lineShift: 3.8, wrapSize: 7.2 });
+    put(1, s.pf_sp_surname_en,               475, 555, 574.0, { align: 'center', size: 7.2, yWrapCenter: 575.5, lineShift: 3.8, wrapSize: 7.0 });
+    put(1, spGivenHe,                        397, 471, 593.0, { align: 'center', size: 7.4, yWrapCenter: 594.5, lineShift: 3.8, wrapSize: 7.2 });
+    put(1, s.pf_sp_given_en,                 397, 471, 574.0, { align: 'center', size: 7.2, yWrapCenter: 575.5, lineShift: 3.8, wrapSize: 7.0 });
+    put(1, String(s.pf_sp_citizenship_he || '').trim() || (!s._isRealUser ? 'ישראלית' : ''), 47, 105, 593.0, { align: 'center', size: 8.0, noWrap: true });
+    put(1, s.pf_sp_citizenship_en,           47,  105, 574.0, { align: 'center', size: 7.4, yWrapCenter: 575.5, lineShift: 3.8, wrapSize: 7.2 });
 
-  // Spouse Checkboxes: In Israel (Yes / No) + Status (Visitor / Temporary / Permanent)
-  if (s._stressAllCheckboxes) {
-    check(1, 389.8, 595.7, 8.9, 10.0, 'blue'); // נמצא/ת בישראל: כן - Yes
-    check(1, 389.8, 584.5, 8.9, 10.0, 'red');   // נמצא/ת בישראל: לא - No (RED)
-    check(1, 330.4, 599.7, 8.9, 10.0, 'blue'); // מבקר - Visitor
-    check(1, 330.4, 590.7, 8.9, 10.0, 'blue'); // ארעי - Temporary Resident
-    check(1, 330.4, 581.7, 8.9, 10.0, 'blue'); // קבע - Permanent Resident
-  } else if (spFullHe || s.pf_sp_tz) {
-    var spNotInIl = s.pf_sp_in_israel === false || /לא|no/i.test(String(s.pf_sp_in_israel || ''));
-    if (spNotInIl) {
-      check(1, 389.8, 584.5, 8.9, 10.0, 'red');
+    if (s._stressAllCheckboxes) {
+      check(1, 348.7, 588.8, 7.2, 8.0, 'blue'); // כן Yes
+      check(1, 348.7, 574.6, 7.2, 8.0, 'red');   // לא No
+      check(1, 240.9, 597.4, 7.2, 8.0, 'blue'); // מבקר Visitor
+      check(1, 240.9, 586.0, 7.2, 8.0, 'blue'); // ארעי Temporary Resident
+      check(1, 240.9, 574.6, 7.2, 8.0, 'blue'); // קבע Permanent Resident
     } else {
-      check(1, 389.8, 595.7, 8.9, 10.0, 'blue');
+      var spNotInIl = s.pf_sp_in_israel === false || /לא|no/i.test(String(s.pf_sp_in_israel || ''));
+      if (spNotInIl) check(1, 348.7, 574.6, 7.2, 8.0, 'red');
+      else           check(1, 348.7, 588.8, 7.2, 8.0, 'blue');
+
+      var spSt = String(s.pf_sp_status || 'קבע').toLowerCase();
+      if (/מבקר|visitor/.test(spSt))        check(1, 240.9, 597.4, 7.2, 8.0, 'blue');
+      else if (/ארעי|temp/.test(spSt))      check(1, 240.9, 586.0, 7.2, 8.0, 'blue');
+      else                                  check(1, 240.9, 574.6, 7.2, 8.0, 'blue');
     }
-    var spSt = String(s.pf_sp_status || 'קבע').toLowerCase();
-    if (/מבקר|visitor/.test(spSt))        check(1, 330.4, 599.7, 8.9, 10.0, 'blue');
-    else if (/ארעי|temp/.test(spSt))      check(1, 330.4, 590.7, 8.9, 10.0, 'blue');
-    else                                  check(1, 330.4, 581.7, 8.9, 10.0, 'blue');
   }
 
   // Spouse 9-Digit Identity / Passport Comb (9 cells from x=107.66 to 222.41, step=12.75pt, y=585.2)

@@ -2038,7 +2038,7 @@ window.redeemProCode = window.redeemCode = async function() {
   const code = inp.value.trim().toUpperCase();
   if (msg) msg.style.display = 'block';
   const pwT = (window.PW_I18N && window.PW_I18N[window.appLang || 'en']) || (window.PW_I18N && window.PW_I18N.en) || {
-    code_empty: 'Please enter your 6-character Pass Code.',
+    code_empty: 'Please enter your Permanent Pass Code.',
     code_verifying: '⏳ Verifying your paid pass on server...',
     code_ok: '✅ Verified! Unlocked: ',
     code_invalid: 'Invalid or unpaid code. Please check your WhatsApp receipt.'
@@ -6235,7 +6235,7 @@ window.claimUnifiedPassCode = async function(optionalCode) {
   const raw = optionalCode || ((document.getElementById('sync-claim-inp') || {}).value || '');
   const clean = String(raw).trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (clean.length !== 6) {
-    window.showSyncMsg('⚠️ Please enter the 6-character Pass Code (e.g. K7M-9P4) shown on your other screen.', true);
+    window.showSyncMsg('⚠️ Please enter the Permanent Pass Code (e.g. K7M-9P4) shown on your other screen.', true);
     return;
   }
   window.showSyncMsg('⏳ Connecting to your account...', false);
@@ -6292,7 +6292,7 @@ window.lookupLostAccountByPassport = async function() {
     if (box) {
       box.style.display = 'block';
       if (!list.length) {
-        box.innerHTML = '<div style="font-size:0.8rem;color:#b91c1c;font-weight:800;">Dossier found, but no email address was saved on it yet. Sign in with Google above or enter your 6-character Pass Code.</div>';
+        box.innerHTML = '<div style="font-size:0.8rem;color:#b91c1c;font-weight:800;">Dossier found, but no email address was saved on it yet. Sign in with Google above or enter your Permanent Pass Code.</div>';
       } else {
         box.innerHTML = '<div style="font-size:0.8rem;font-weight:900;color:#065f46;margin-bottom:6px;">✅ We found your Dossier! Which of your registered emails should receive your Pass Code &amp; QR?</div>' +
           list.map((em, i) => `
@@ -6400,10 +6400,10 @@ window.SYNC_UI_I18N = {
     titleRec: "Connect With Your Active Device",
     titleTrn: "Your Personal QR & Pass Code",
     badgeSigned: "✅ <strong>Signed In:</strong> {email}",
-    badgeActive: "🟢 <strong>This Device Has Your Active Dossier</strong><br><span style='font-weight:600;font-size:0.8rem;'>Scan this QR code or enter your 6-character Pass Code on any other phone or computer to open this exact account.</span>",
+    badgeActive: "🟢 <strong>This Device Has Your Active Dossier</strong><br><span style='font-weight:600;font-size:0.8rem;'>Scan this QR code or enter your Permanent Pass Code on any other phone or computer to open this exact account.</span>",
     badgeEmpty: "⚪ <strong>This Screen Is Not Connected Yet</strong><br><span style='font-weight:600;font-size:0.8rem;'>Already paid or filled out forms on another device? Enter your code below so you don't start over!</span>",
     recHead: "📥 Already Paid or Started on Your Other Device?",
-    recSteps: "<strong>1.</strong> Open <strong>GiyurAliyahTrack</strong> on the device that has your forms/pass and tap <strong>\"📲 Sync Devices\"</strong>.<br><strong>2.</strong> Point your phone camera at the <strong>QR Code</strong>, OR type your <strong>6-Character Pass Code</strong> below:",
+    recSteps: "<strong>1.</strong> Open <strong>GiyurAliyahTrack</strong> on the device that has your forms/pass and tap <strong>\"📲 Sync Devices\"</strong>.<br><strong>2.</strong> Point your phone camera at the <strong>QR Code</strong>, OR type your <strong>Permanent Pass Code</strong> below:",
     recPlaceholder: "e.g. K7M-9P4",
     recBtn: "Connect Now →",
     googleBtnRec: "Or Sign In with Google (1 Click)",
@@ -6414,7 +6414,7 @@ window.SYNC_UI_I18N = {
     switchToTrn: "Wait — THIS is the device with my forms! Show my QR & Pass Code →",
     trnHead: "🔑 Your Personal All-Access QR & Pass Code",
     trnSub: "Use this <strong>exact same QR code or 6-character code</strong> to open your account on another device right now — OR to recover your account if you ever lose this device:",
-    codeLbl: "Your Permanent 6-Character Pass Code:",
+    codeLbl: "Your Permanent Permanent Pass Code:",
     printCardBtn: "🖨️ Save / Print My Pass Card (Photo / PDF)",
     emailHead: "📩 Which Email Should Hold a Backup Copy of This Pass?",
     emailNone: "Type your email below so we can keep your Pass Code & QR on file in case you ever lose your device:",
@@ -6496,7 +6496,7 @@ window.SYNC_UI_I18N = {
     titleRec: "Connecter à Votre Appareil Actif",
     titleTrn: "Votre QR Code & Code Pass Personnel",
     badgeSigned: "✅ <strong>Connecté :</strong> {email}",
-    badgeActive: "🟢 <strong>Cet Appareil Contient Votre Dossier Actif</strong><br><span style='font-weight:600;font-size:0.8rem;'>Scannez ce QR code ou entrez votre code à 6 caractères sur tout autre téléphone ou ordinateur pour ouvrir ce même compte.</span>",
+    badgeActive: "🟢 <strong>Cet Appareil Contient Votre Dossier Actif</strong><br><span style='font-weight:600;font-size:0.8rem;'>Scannez ce QR code ou entrez votre Code Permanent (ex. K7M-9P4) sur tout autre téléphone ou ordinateur pour ouvrir ce même compte.</span>",
     badgeEmpty: "⚪ <strong>Cet Écran N'est Pas Encore Connecté</strong><br><span style='font-weight:600;font-size:0.8rem;'>Déjà payé ou commencé sur un autre appareil ? Entrez votre code ci-dessous !</span>",
     recHead: "📥 Déjà Payé ou Commencé sur un Autre Appareil ?",
     recSteps: "<strong>1.</strong> Ouvrez <strong>GiyurAliyahTrack</strong> sur l'appareil contenant vos formulaires et touchez <strong>« 📲 Sync Appareils »</strong>.<br><strong>2.</strong> Scannez le <strong>QR Code</strong> avec votre téléphone, OU tapez votre <strong>Code à 6 Caractères</strong> ci-dessous :",
@@ -6509,7 +6509,7 @@ window.SYNC_UI_I18N = {
     lostBtn: "Trouver Mon Compte →",
     switchToTrn: "Attendez — C'EST cet appareil qui contient mes données ! Afficher mon QR Code →",
     trnHead: "🔑 Votre QR Code & Code Pass Permanent",
-    trnSub: "Utilisez ce <strong>même QR code ou code à 6 caractères</strong> pour ouvrir votre compte sur un autre appareil — OU pour le récupérer en cas de perte :",
+    trnSub: "Utilisez ce <strong>même QR code ou Code Permanent (ex. K7M-9P4)</strong> pour ouvrir votre compte sur un autre appareil — OU pour le récupérer en cas de perte :",
     codeLbl: "Votre Code Pass Permanent (6 Caractères) :",
     printCardBtn: "🖨️ Sauvegarder / Imprimer Ma Carte Pass (PDF)",
     emailHead: "📩 Quel Email Doit Recevoir une Copie de Sauvegarde ?",
@@ -6544,7 +6544,7 @@ window.SYNC_UI_I18N = {
     titleRec: "Conectar con Su Dispositivo Activo",
     titleTrn: "Su Código QR y Clave Personal",
     badgeSigned: "✅ <strong>Sesión Iniciada:</strong> {email}",
-    badgeActive: "🟢 <strong>Este Dispositivo Tiene Su Expediente Activo</strong><br><span style='font-weight:600;font-size:0.8rem;'>Escanee este código QR o ingrese su código de 6 caracteres en otro teléfono o computadora para abrir esta misma cuenta.</span>",
+    badgeActive: "🟢 <strong>Este Dispositivo Tiene Su Expediente Activo</strong><br><span style='font-weight:600;font-size:0.8rem;'>Escanee este código QR o ingrese su Código Permanente (ej. K7M-9P4) en otro teléfono o computadora para abrir esta misma cuenta.</span>",
     badgeEmpty: "⚪ <strong>Esta Pantalla Aún No Está Conectada</strong><br><span style='font-weight:600;font-size:0.8rem;'>¿Ya pagó o llenó formularios en otro dispositivo? ¡Ingrese su código abajo para no empezar de cero!</span>",
     recHead: "📥 ¿Ya Pagó o Empezó en Su Otro Dispositivo?",
     recSteps: "<strong>1.</strong> Abra <strong>GiyurAliyahTrack</strong> en el dispositivo donde tiene sus datos y pulse <strong>«📲 Sincronizar»</strong>.<br><strong>2.</strong> Escanee el <strong>Código QR</strong> con su cámara, O escriba su <strong>Código de 6 Caracteres</strong> abajo:",
@@ -6592,7 +6592,7 @@ window.SYNC_UI_I18N = {
     titleRec: "Mit Ihrem Aktiven Gerät Verbinden",
     titleTrn: "Ihr Persönlicher QR- & Pass-Code",
     badgeSigned: "✅ <strong>Angemeldet:</strong> {email}",
-    badgeActive: "🟢 <strong>Dieses Gerät Enthält Ihre Aktive Akte</strong><br><span style='font-weight:600;font-size:0.8rem;'>Scannen Sie diesen QR-Code oder geben Sie Ihren 6-stelligen Pass-Code auf einem anderen Handy oder PC ein, um genau dieses Konto zu öffnen.</span>",
+    badgeActive: "🟢 <strong>Dieses Gerät Enthält Ihre Aktive Akte</strong><br><span style='font-weight:600;font-size:0.8rem;'>Scannen Sie diesen QR-Code oder geben Sie Ihren permanenten Pass-Code auf einem anderen Handy oder PC ein, um genau dieses Konto zu öffnen.</span>",
     badgeEmpty: "⚪ <strong>Dieser Bildschirm Ist Noch Nicht Verbunden</strong><br><span style='font-weight:600;font-size:0.8rem;'>Bereits auf einem anderen Gerät bezahlt oder begonnen? Code unten eingeben!</span>",
     recHead: "📥 Bereits auf einem Anderen Gerät Bezahlt oder Begonnen?",
     recSteps: "<strong>1.</strong> Öffnen Sie <strong>GiyurAliyahTrack</strong> auf dem Gerät mit Ihren Daten und tippen Sie auf <strong>„📲 Geräte-Sync“</strong>.<br><strong>2.</strong> Scannen Sie den <strong>QR-Code</strong> mit der Handykamera ODER geben Sie den <strong>6-Stelligen Code</strong> unten ein:",

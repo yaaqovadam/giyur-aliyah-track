@@ -116,7 +116,6 @@ try {
       return false;
     }
     try {
-      if (localStorage.getItem("gat_onboarding_completed_v3") === "1") return true;
       var bpRaw = localStorage.getItem("gat_track_blueprint_v1");
       if (bpRaw && bpRaw.indexOf('"trackId"') !== -1) return true;
       if (window.__gatActiveBlueprint && window.__gatActiveBlueprint.trackId) return true;
@@ -552,7 +551,7 @@ try {
   document.addEventListener("DOMContentLoaded", tickLine1Ssot);
   window.addEventListener("load", tickLine1Ssot);
   window.addEventListener("resize", function() { ensureSingleDraggableVulcanSpok(true); });
-  setInterval(tickLine1Ssot, 250);
+  setInterval(tickLine1Ssot, 1100);
 })();
 // === [LINE-1 SSOT END] ===
 
@@ -3815,7 +3814,7 @@ try {
       setTimeout(_checkAndRerenderFaq, 40);
       setTimeout(_checkAndRerenderFaq, 180);
     }, true);
-    setInterval(_checkAndRerenderFaq, 600);
+    setInterval(_checkAndRerenderFaq, 2000);
   }
 
 })();/* === GAT_VIRAL_SHARE_ENGINE_START === */
@@ -4081,137 +4080,292 @@ try {
 }
 
 /* === GAT_BFCACHE_BACK_BUTTON_LANG_SYNC_V1 START === */
-(function initGatBackButtonLangSyncV2() {
-  var VALID_L = { en: 1, he: 1, fr: 1, es: 1, de: 1, ru: 1 };
+(function initGatInstantZeroReloadLangEngineV3() {
+  if (window.__gatInstantLangEngineV3) return;
+  window.__gatInstantLangEngineV3 = true;
 
-  function extractLangFromValOrUrl(val) {
-    var s = String(val || "").trim();
-    if (!s) return "";
-    var low = s.toLowerCase();
-    if (VALID_L[low]) return low;
-    var qm = low.match(/[?&]lang=(en|he|fr|es|de|ru)\b/);
-    if (qm) return qm[1];
-    try {
-      var u = new URL(s, window.location.origin);
-      var pm = u.pathname.match(/^\/(he|fr|es|de|ru)(?:\/|$)/i);
-      return pm ? pm[1].toLowerCase() : "en";
-    } catch (e) {
-      var pm2 = low.match(/(?:^|\b)\/(he|fr|es|de|ru)(?:\/|$)/);
-      return pm2 ? pm2[1] : "";
+  var VALID_ARR = ["en", "he", "fr", "es", "de", "ru"];
+  var VALID_MAP = { en: 1, he: 1, fr: 1, es: 1, de: 1, ru: 1 };
+  var LS_KEYS = ["gat_lang", "zehut_lang", "giyur_lang", "lang", "selectedLang", "app_lang", "i18n_lang", "gat_active_lang"];
+
+  // Clear any poisoned sessionStorage lock that previously trapped browsers on /de/
+  try { sessionStorage.removeItem("gat_explicit_lang"); } catch (e) {}
+
+  function detectLangFromUrlNow() {
+    var qL = "";
+    try { qL = (new URLSearchParams(window.location.search).get("lang") || "").toLowerCase().slice(0, 2); } catch (e) {}
+    if (VALID_MAP[qL]) return qL;
+    var p = window.location.pathname || "/";
+    var pm = p.match(/^\/(he|fr|es|de|ru)(?:\/|$)/i);
+    if (pm) return pm[1].toLowerCase();
+    if (p === "/app" || p.indexOf("/app/") === 0) {
+      var saved = "";
+      try { saved = (localStorage.getItem("gat_lang") || "").toLowerCase().slice(0, 2); } catch (e) {}
+      return VALID_MAP[saved] ? saved : "en";
     }
+    return "en";
   }
 
-  function recordExplicitLang(rawVal) {
-    var lg = extractLangFromValOrUrl(rawVal);
-    if (!VALID_L[lg]) return "";
+  function writeAllLangState(lg) {
+    window.gatLang = lg;
+    window.appLang = lg;
+    window.lang = lg;
+    window.currentLang = lg;
+    window.pLang = lg;
+    window.__gatActiveLang = lg;
     try {
-      sessionStorage.setItem("gat_explicit_lang", lg);
-      localStorage.setItem("gat_lang", lg);
-      localStorage.setItem("gat_active_lang", lg);
-      window.currentLang = lg;
-      window.__gatActiveLang = lg;
+      LS_KEYS.forEach(function(k) { localStorage.setItem(k, lg); });
     } catch (e) {}
-    return lg;
+    if (document.documentElement) {
+      document.documentElement.setAttribute("lang", lg);
+      document.documentElement.setAttribute("dir", lg === "he" ? "rtl" : "ltr");
+    }
+    document.querySelectorAll("#globe-lang-btn span, #lang-toggle span, #globe-lang-lbl, #appbar-lang-label, .lang-btn span, [onclick*='toggleLang'] span").forEach(function(el) {
+      el.textContent = lg.toUpperCase();
+    });
   }
 
-  (function syncFromCurrentUrlOnLoad() {
-    var path = window.location.pathname || "/";
-    var pm = path.match(/^\/(he|fr|es|de|ru)(?:\/|$)/i);
-    if (pm) {
-      recordExplicitLang(pm[1].toLowerCase());
-    }
-  })();
+  // Passively sync storage to current URL on initial boot (NEVER redirect away from the loaded URL!)
+  writeAllLangState(detectLangFromUrlNow());
 
-  document.addEventListener("change", function(e) {
-    var t = e && e.target;
-    if (!t || t.tagName !== "SELECT") return;
-    var val = String(t.value || "");
-    var isLangSel = (
-      t.id === "globe-lang-sel" ||
-      t.id === "modal-globe-sel" ||
-      t.classList.contains("lang-sel") ||
-      /^\/|https?:\/\//i.test(val) ||
-      VALID_L[val.toLowerCase()]
-    );
-    if (!isLangSel) return;
-    var lg = recordExplicitLang(val);
-    if (lg && (/^\/|https?:\/\//i.test(val)) && window.location.pathname.indexOf("/app") !== 0) {
-      e.stopImmediatePropagation();
-      window.location.replace(val);
-    }
-  }, true);
+  function closeAllLangMenus() {
+    ["lang-pop-menu", "gat-floating-lang-menu", "gat-lang-pop", "lang-dropdown"].forEach(function(id) {
+      var m = document.getElementById(id);
+      if (!m) return;
+      m.classList.remove("open");
+      if (id === "gat-floating-lang-menu") m.remove();
+      else m.style.display = "none";
+    });
+  }
 
-  document.addEventListener("click", function(e) {
-    var el = e && e.target && e.target.closest && e.target.closest(
-      "[data-lang], [onclick*='selectLang'], [onclick*='setLanguage'], [onclick*='setAppLang'], a[hreflang]"
-    );
-    if (!el) return;
-    var raw = el.getAttribute("data-lang") || el.getAttribute("hreflang") || el.getAttribute("href") || "";
-    if (!raw) {
-      var oc = el.getAttribute("onclick") || "";
-      var m = oc.match(/(?:selectLang|setLanguage|setAppLang)\s*\(\s*['"]([a-z]{2})['"]/i);
-      if (m) raw = m[1];
+  function computeTargetUrlForLang(lg) {
+    var curPath = window.location.pathname || "/";
+    var sp = new URLSearchParams(window.location.search || "");
+    if (curPath === "/app" || curPath.indexOf("/app/") === 0) {
+      sp.set("lang", lg);
+      var qsApp = sp.toString();
+      return curPath + (qsApp ? ("?" + qsApp) : "") + (window.location.hash || "");
     }
-    if (raw) recordExplicitLang(raw);
-  }, true);
+    sp.delete("lang");
+    var cleanQs = sp.toString() ? ("?" + sp.toString()) : "";
+    var hash = window.location.hash || "";
 
-  function resolveAlternateUrlForLang(targetLg) {
-    var alt = document.querySelector('link[rel="alternate"][hreflang="' + targetLg + '"]');
+    var alt = document.querySelector('link[rel="alternate"][hreflang="' + lg + '"]');
     if (alt && alt.getAttribute("href")) {
       try {
         var u = new URL(alt.getAttribute("href"), window.location.origin);
-        return u.pathname + window.location.search + window.location.hash;
+        var curIsRoot = /^\/(?:(he|fr|es|de|ru)\/)?$/i.test(curPath.replace(/\/index\.html$/i, "/"));
+        var altIsRoot = /^\/(?:(he|fr|es|de|ru)\/)?$/i.test(u.pathname.replace(/\/index\.html$/i, "/"));
+        // Guard: never let a root hreflang accidentally pull a non-root page back to Home!
+        if (curIsRoot || !altIsRoot) {
+          return u.pathname + cleanQs + hash;
+        }
       } catch (e) {}
     }
-    var p = (window.location.pathname || "/").replace(/^\/(he|fr|es|de|ru)(?=\/|$)/i, "") || "/";
-    if (["/", "/forms/", "/pricing/", "/concierge-booking/"].indexOf(p) !== -1) {
-      var pre = (targetLg === "en") ? "" : ("/" + targetLg);
-      return (pre + p) + window.location.search + window.location.hash;
-    }
-    return "";
+
+    var stripped = curPath.replace(/^\/(he|fr|es|de|ru)(?=\/|$)/i, "");
+    if (!stripped || stripped.charAt(0) !== "/") stripped = "/" + stripped;
+    var destPath = (lg === "en") ? stripped : ("/" + lg + (stripped === "/" ? "/" : stripped));
+    return destPath + cleanQs + hash;
   }
 
-  function enforceSavedLangOnBackOrRestore() {
+  var _htmlDocCache = {};
+
+  async function patchStaticDomFromPrefetchedHtml(targetUrl, lg, isRootHub, savedTab, savedTrack, savedScroll, vp) {
+    var fetchPath = targetUrl.split("#")[0];
+    if (!fetchPath || fetchPath.indexOf("/app") === 0) return true;
     try {
-      var explicitLg = (sessionStorage.getItem("gat_explicit_lang") || "").toLowerCase().slice(0, 2);
-      var storedLg = (localStorage.getItem("gat_lang") || "").toLowerCase().slice(0, 2);
-      var targetLg = VALID_L[explicitLg] ? explicitLg : (VALID_L[storedLg] ? storedLg : "");
-      if (!targetLg) return;
+      var htmlTxt = _htmlDocCache[fetchPath];
+      if (!htmlTxt) {
+        var resp = await fetch(fetchPath, { credentials: "same-origin" });
+        if (!resp.ok) return false;
+        htmlTxt = await resp.text();
+        _htmlDocCache[fetchPath] = htmlTxt;
+      }
+      var doc = new DOMParser().parseFromString(htmlTxt, "text/html");
+      if (!doc || !doc.body) return false;
 
-      var path = window.location.pathname || "/";
-      var pm = path.match(/^\/(he|fr|es|de|ru)(?:\/|$)/i);
-      var pageUrlLg = pm ? pm[1].toLowerCase() : "en";
-      var htmlLg = (document.documentElement.getAttribute("lang") || pageUrlLg).toLowerCase().slice(0, 2);
+      if (doc.title) document.title = doc.title;
+      var newDesc = doc.querySelector('meta[name="description"]');
+      var curDesc = document.querySelector('meta[name="description"]');
+      if (newDesc && curDesc) curDesc.setAttribute("content", newDesc.getAttribute("content") || "");
 
-      if (path.indexOf("/app") !== 0 && htmlLg !== targetLg) {
-        var dest = resolveAlternateUrlForLang(targetLg);
-        if (dest && dest.split("?")[0].split("#")[0] !== path) {
-          window.location.replace(dest);
-          return;
+      var newCanon = doc.querySelector('link[rel="canonical"]');
+      var curCanon = document.querySelector('link[rel="canonical"]');
+      if (newCanon && curCanon) curCanon.setAttribute("href", newCanon.getAttribute("href") || "");
+
+      // Sync hreflang links so repeated switches always resolve exact sibling slugs
+      var newAlts = doc.querySelectorAll('link[rel="alternate"][hreflang]');
+      if (newAlts.length > 0) {
+        document.querySelectorAll('link[rel="alternate"][hreflang]').forEach(function(a) { a.remove(); });
+        newAlts.forEach(function(a) { document.head.appendChild(a.cloneNode(true)); });
+      }
+
+      if (isRootHub) {
+        var swapList = (window.htmlSwapSelectors || []).concat(["#gat-hub-seo-library-drawer > summary", "#seo-spoke-mesh"]);
+        swapList.forEach(function(sel) {
+          if (sel === "#left-drawer-panel") return;
+          var srcEl = doc.querySelector(sel);
+          var dstEl = document.querySelector(sel);
+          if (srcEl && dstEl) dstEl.innerHTML = srcEl.innerHTML;
+        });
+      } else {
+        var srcArt = doc.querySelector(".seo-spoke-article, article, main .spoke-wrap, #forms-hub-root, main");
+        var dstArt = document.querySelector(".seo-spoke-article, article, main .spoke-wrap, #forms-hub-root, main");
+        if (srcArt && dstArt && srcArt.tagName === dstArt.tagName && !document.getElementById("view-1")) {
+          dstArt.innerHTML = srcArt.innerHTML;
         }
       }
 
-      window.currentLang = targetLg;
-      window.__gatActiveLang = targetLg;
-      if (typeof window.selectLang === "function") {
-        try { window.selectLang(targetLg); } catch (e) {}
-      } else if (typeof window.setAppLang === "function") {
-        try { window.setAppLang(targetLg); } catch (e) {}
+      // Re-lock active tab & scroll position after static block swap
+      if (isRootHub && typeof savedTab === "number") {
+        window.gatActiveTab = savedTab;
+        window.gatActiveTrack = savedTrack;
+        for (var i = 0; i <= 4; i++) {
+          var v = document.getElementById("view-" + i);
+          if (v) {
+            v.classList.toggle("active", i === savedTab);
+            v.style.setProperty("display", i === savedTab ? "block" : "none", "important");
+          }
+        }
       }
-      if (typeof window.refreshGatTabFaqs === "function") {
-        try { window.refreshGatTabFaqs(targetLg); } catch (e) {}
-      }
-    } catch (err) {}
+      if (vp) vp.scrollTop = savedScroll;
+      else window.scrollTo(0, savedScroll);
+      return true;
+    } catch (err) {
+      return false;
+    }
   }
 
-  window.addEventListener("pageshow", function() {
-    enforceSavedLangOnBackOrRestore();
-    setTimeout(enforceSavedLangOnBackOrRestore, 80);
+  window.gatSwitchLangInstant = async function(rawLg, ev, fromPopState) {
+    if (ev) {
+      if (ev.preventDefault) ev.preventDefault();
+      if (ev.stopPropagation) ev.stopPropagation();
+      if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+    }
+    var lg = String(rawLg || "").toLowerCase().trim().slice(0, 2);
+    if (!VALID_MAP[lg]) return false;
+
+    closeAllLangMenus();
+
+    var curPath = window.location.pathname || "/";
+    var isApp = (curPath === "/app" || curPath.indexOf("/app/") === 0);
+    var isPricing = (curPath.indexOf("/pricing") !== -1 && typeof window.setPricingLang === "function");
+    var isRootHub = Boolean(document.getElementById("view-0") && document.getElementById("view-1"));
+    var vp = document.getElementById("viewport");
+    var savedScroll = (vp && vp.scrollTop) ? vp.scrollTop : (window.scrollY || window.pageYOffset || 0);
+    var savedTab = (typeof window.gatActiveTab === "number") ? window.gatActiveTab : 0;
+    var savedTrack = (typeof window.gatActiveTrack === "number") ? window.gatActiveTrack : 0;
+
+    // 1. Instant state, <html lang/dir>, and Globe badge update
+    writeAllLangState(lg);
+
+    // 2. Instant URL bar update via pushState/replaceState (ZERO full-page reload!)
+    var targetUrl = computeTargetUrlForLang(lg);
+    if (!fromPopState && targetUrl && targetUrl !== (curPath + window.location.search + window.location.hash)) {
+      try {
+        if (isApp) window.history.replaceState({ gatLang: lg }, "", targetUrl);
+        else window.history.pushState({ gatLang: lg, tab: savedTab, track: savedTrack }, "", targetUrl);
+      } catch (e) {}
+    }
+
+    // 3. Clear cached language signatures so 9-boxes, 6-tracks, 3-door drawer & Spok finder rebuild immediately
+    var box9 = document.getElementById("gat-master-9boxes-container");
+    if (box9) box9.removeAttribute("data-gat-sig");
+    ["gat-3door-drawer-directory", "gat-spok-instant-finder-box"].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.remove();
+    });
+
+    // 4. Fire all in-memory 6-language renderers in 0ms
+    if (isApp) {
+      if (typeof window.setAppLang === "function") { try { window.setAppLang(lg); } catch (e) {} }
+      else if (typeof window.setLang === "function") { try { window.setLang(lg); } catch (e) {} }
+    } else if (isPricing) {
+      try { window.setPricingLang(lg); } catch (e) {}
+    }
+
+    if (typeof window.applyLang === "function" && !isApp) {
+      try { await window.applyLang(lg); } catch (e) {}
+    }
+    if (typeof window.renderGatOnboardingStage === "function") { try { window.renderGatOnboardingStage(); } catch (e) {} }
+    if (typeof window.renderAdaptiveTrackTracker === "function") { try { window.renderAdaptiveTrackTracker(); } catch (e) {} }
+    if (typeof window.syncFunnelAndCatHeadersI18n === "function") { try { window.syncFunnelAndCatHeadersI18n(); } catch (e) {} }
+    if (typeof window.syncOnboardingAndTrackerLifecycle === "function") { try { window.syncOnboardingAndTrackerLifecycle(); } catch (e) {} }
+    if (typeof window.renderTabSpecificFaqs === "function") { try { window.renderTabSpecificFaqs(); } catch (e) {} }
+    if (typeof window.renderUnifiedHamburgerDrawer === "function") { try { window.renderUnifiedHamburgerDrawer(); } catch (e) {} }
+    if (typeof window.syncHomepageBottomNavEverywhere === "function") { try { window.syncHomepageBottomNavEverywhere(); } catch (e) {} }
+    if (typeof window.paintBottomNavDeepNavyInline === "function") { try { window.paintBottomNavDeepNavyInline(); } catch (e) {} }
+    if (typeof window.refreshGatHelpdeskI18n === "function") { try { window.refreshGatHelpdeskI18n(true); } catch (e) {} }
+    if (typeof window.localizeDeviceSyncModal6Lang === "function") { try { window.localizeDeviceSyncModal6Lang(); } catch (e) {} }
+    if (document.getElementById("gat-profile-modal") && typeof window.openGatProfileModal === "function") {
+      try { window.openGatProfileModal(); } catch (e) {}
+    }
+
+    // 5. Lock exact active tab & scroll position so user NEVER jumps back to Home (#view-0)!
+    if (isRootHub) {
+      window.gatActiveTab = savedTab;
+      window.gatActiveTrack = savedTrack;
+      for (var i = 0; i <= 4; i++) {
+        var vEl = document.getElementById("view-" + i);
+        if (vEl) {
+          vEl.classList.toggle("active", i === savedTab);
+          vEl.style.setProperty("display", i === savedTab ? "block" : "none", "important");
+        }
+      }
+      document.querySelectorAll(".bottom-nav .nav-tab").forEach(function(t, idx) {
+        t.classList.toggle("active", idx === savedTab);
+      });
+      if (typeof window.enforceCleanOnboardingOnlyOnView0 === "function") window.enforceCleanOnboardingOnlyOnView0();
+      if (typeof window.updateBackBarUI === "function") window.updateBackBarUI();
+    }
+    if (vp) vp.scrollTop = savedScroll;
+    else window.scrollTo(0, savedScroll);
+
+    // 6. Silently hot-patch static HTML sections / spoke articles from prefetched HTML cache
+    if (!isApp && !isPricing) {
+      await patchStaticDomFromPrefetchedHtml(targetUrl, lg, isRootHub, savedTab, savedTrack, savedScroll, vp);
+      if (typeof window.renderTabSpecificFaqs === "function") { try { window.renderTabSpecificFaqs(); } catch (e) {} }
+    }
+    return false;
+  };
+
+  // Unify all legacy entrypoints onto gatSwitchLangInstant
+  window.selectLangDirect = function(lg, ev) { return window.gatSwitchLangInstant(lg, ev); };
+  window.gatNavigateToLang = function(lg, ev) { return window.gatSwitchLangInstant(lg, ev); };
+  window.pickAppbarLang = function(lg, ev) { return window.gatSwitchLangInstant(lg, ev); };
+
+  // Top-priority capture listener on window (runs BEFORE document capture listeners in index.html & tp_4!)
+  window.addEventListener("click", function(ev) {
+    if (!ev.isTrusted) return;
+    var el = ev.target && (ev.target.nodeType === 3 ? ev.target.parentElement : ev.target);
+    while (el && el !== document.body && el !== document.documentElement) {
+      var dl = (el.getAttribute && (el.getAttribute("data-lg") || el.getAttribute("data-lang") || el.getAttribute("data-language") || el.getAttribute("data-set-lang"))) || "";
+      var oc = (el.getAttribute && el.getAttribute("onclick")) || "";
+      var hit = "";
+      if (dl && VALID_MAP[dl.toLowerCase()]) {
+        hit = dl.toLowerCase();
+      } else if (oc) {
+        var m = oc.match(/(?:selectLangDirect|gatNavigateToLang|pickAppbarLang|gatSwitchLangInstant|selectLang|setLanguage|switchLang|changeLang|applyLang|setPricingLang|setAppLang|setLang)\s*\(\s*['"](en|he|fr|es|de|ru)['"]/i);
+        if (m) hit = m[1].toLowerCase();
+      }
+      if (hit && VALID_MAP[hit]) {
+        var isGlobeTrigger = (el.id === "globe-lang-btn" || /toggleLang/i.test(oc));
+        if (!isGlobeTrigger) {
+          window.gatSwitchLangInstant(hit, ev);
+          return;
+        }
+      }
+      el = el.parentElement;
+    }
+  }, true);
+
+  window.addEventListener("popstate", function() {
+    var urlLg = detectLangFromUrlNow();
+    if (urlLg && urlLg !== (document.documentElement.getAttribute("lang") || "").slice(0, 2).toLowerCase()) {
+      window.gatSwitchLangInstant(urlLg, null, true);
+    }
   });
-  window.addEventListener("popstate", enforceSavedLangOnBackOrRestore);
-  if (sessionStorage.getItem("gat_explicit_lang")) {
-    enforceSavedLangOnBackOrRestore();
-  }
 })();
 /* === GAT_BFCACHE_BACK_BUTTON_LANG_SYNC_V1 END === */
 
