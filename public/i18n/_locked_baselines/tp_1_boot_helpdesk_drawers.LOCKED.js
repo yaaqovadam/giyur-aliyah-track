@@ -5,26 +5,48 @@
 
 /* ==================== [GAT ISOLATED BLOCK 01 (L1..L23)] ==================== */
 try {
-/* === GAT STARLINK & SAFED HOUSEHOLD ANALYTICS GUARD === */
+/* === GAT STARLINK & SAFED HOUSEHOLD ANALYTICS GUARD (5 DEVICES ONLY — KEEPS ALL REAL ISRAELI PHONES) === */
 (function enforceSafedStarlinkIgnore() {
   try {
     var tz = (Intl && Intl.DateTimeFormat && Intl.DateTimeFormat().resolvedOptions().timeZone) || '';
     var ua = navigator.userAgent || '';
+    var pth = location.pathname || '/';
+    var srch = location.search || '';
     var hwW = (window.screen && window.screen.width) || 0;
     var hwH = (window.screen && window.screen.height) || 0;
-    var hwMin = Math.min(hwW, hwH);
+    var hwMin = Math.min(hwW || 9999, hwH || 9999);
     var isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-    // In Asia/Jerusalem, any Mac (MacBook Pro, 2016 Mac mini, Bedroom Mac mini), 375px iPhone (12 mini / SE), or 320/360/384/411px Android household handset
-    var isSafedDevice = (tz === 'Asia/Jerusalem') && (
-      /Macintosh|Mac OS X/i.test(ua) ||
-      hwMin === 375 || hwMin === 360 || hwMin === 384 || hwMin === 320 || hwMin === 411 ||
-      localStorage.getItem('gat_ignore_device') === '1' ||
-      document.cookie.indexOf('gat_ignore_device=1') !== -1
-    );
-    if (isLocal || isSafedDevice) {
-      localStorage.setItem('gat_ignore_device', '1');
+    var isAdminRoute = (pth === '/analytics' || pth.indexOf('/analytics/') === 0 || pth === '/concierge' || pth.indexOf('/concierge/') === 0 || /[?&]ignore_me=1\b/i.test(srch));
+    var uid = '';
+    var wa = '';
+    var admTok = '';
+    try {
+      uid = localStorage.getItem('gat_uid') || '';
+      wa = localStorage.getItem('gat_verified_wa_phone') || localStorage.getItem('gat_wa_phone') || '';
+      admTok = localStorage.getItem('gat_admin_session_tok') || '';
+    } catch (e) {}
+    var isAdminAcct = (uid === 'wa_972539332613' || uid === 'wa_972534742332' || wa === '972539332613' || wa === '972534742332' || (admTok && admTok.length > 20 && admTok.indexOf('analytics_readonly_viewer') === -1));
+
+    // CRITICAL: Every iPhone UA contains 'CPU iPhone OS ... like Mac OS X'! Always exclude mobile UAs when checking desktop Macintosh!
+    var isTrueDesktopMac = /Macintosh/i.test(ua) && !/iPhone|iPad|iPod|Android|Mobile/i.test(ua);
+    var isSafed375iPhone = /iPhone/i.test(ua) && hwMin === 375;
+    var isSafed5Device = (tz === 'Asia/Jerusalem') && (isTrueDesktopMac || isSafed375iPhone);
+
+    if (isLocal || isAdminRoute || isAdminAcct || isSafed5Device) {
+      if (isLocal || isAdminRoute || isAdminAcct) {
+        try { localStorage.setItem('gat_safed_confirmed_v2', '1'); } catch (e) {}
+      }
+      try { localStorage.setItem('gat_ignore_device', '1'); } catch (e) {}
       document.cookie = 'gat_ignore_device=1; path=/; max-age=315360000; SameSite=Lax';
       window.__GAT_IGNORE_ANALYTICS__ = true;
+    } else if (localStorage.getItem('gat_safed_confirmed_v2') !== '1') {
+      // Self-heal real Israeli iPhones (>375px), Samsung/Pixel Androids, and /concierge-booking/ visitors mistakenly stamped earlier!
+      try {
+        localStorage.removeItem('gat_ignore_device');
+        localStorage.removeItem('gat_ignore_analytics');
+      } catch (e) {}
+      document.cookie = 'gat_ignore_device=; path=/; max-age=0; SameSite=Lax';
+      window.__GAT_IGNORE_ANALYTICS__ = false;
     }
   } catch (e) {}
 })();
@@ -555,43 +577,42 @@ try {
 })();
 // === [LINE-1 SSOT END] ===
 
-// === GAT SAFED 5-DEVICE EXCLUSION GUARD (KEEPS AMSTERDAM & MADRID) ===
+// === GAT SAFED 5-DEVICE EXCLUSION GUARD (KEEPS AMSTERDAM, MADRID & ALL REAL ISRAELI PHONES) ===
 window.__isGatSafedFamilyDevice = function() {
   try {
-    var ck = document.cookie || "";
     var pth = window.location.pathname || "/";
     var srch = window.location.search || "";
     var hst = window.location.hostname || "";
     var tz = "";
     try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
     var ua = navigator.userAgent || "";
-    var sw = Math.min(window.innerWidth || screen.width || 0, screen.width || window.innerWidth || 0);
-    var rawW = window.innerWidth || screen.width || 0;
+    var hwMin = Math.min((window.screen && window.screen.width) || 9999, (window.screen && window.screen.height) || 9999);
 
-    // 1. Explicit dev/admin routes (/analytics/, localhost, or ?ignore_me=1)
     if (
       /[?&]ignore_me=1\b/i.test(srch) ||
-      pth.indexOf("/analytics") === 0 ||
-      hst === "localhost" ||
-      hst === "127.0.0.1"
+      pth === "/analytics" || pth.indexOf("/analytics/") === 0 ||
+      pth === "/concierge" || pth.indexOf("/concierge/") === 0 ||
+      hst === "localhost" || hst === "127.0.0.1"
     ) {
       document.cookie = "gat_ignore_device=1; path=/; max-age=315360000; SameSite=Lax";
-      try { localStorage.setItem("gat_ignore_analytics", "1"); } catch (e) {}
+      try { localStorage.setItem("gat_safed_confirmed_v2", "1"); localStorage.setItem("gat_ignore_analytics", "1"); } catch (e) {}
       return true;
     }
 
-    // 2. Persistent 10-year cookie or localStorage flag (survives localStorage.clear on logout)
-    if (/(?:^|;\s*)gat_ignore_device=1\b/.test(ck) || localStorage.getItem("gat_ignore_analytics") === "1") {
+    if (localStorage.getItem("gat_safed_confirmed_v2") === "1") return true;
+
+    var uid = localStorage.getItem("gat_uid") || "";
+    var wa = localStorage.getItem("gat_verified_wa_phone") || localStorage.getItem("gat_wa_phone") || "";
+    if (uid === "wa_972539332613" || uid === "wa_972534742332" || wa === "972539332613" || wa === "972534742332") {
+      document.cookie = "gat_ignore_device=1; path=/; max-age=315360000; SameSite=Lax";
+      try { localStorage.setItem("gat_safed_confirmed_v2", "1"); localStorage.setItem("gat_ignore_analytics", "1"); } catch (e) {}
       return true;
     }
 
-    // 3. Safed Household 5 Devices ONLY:
-    //    - Adam's MacBook Pro, Adam's Mac mini, Rachel's MacBook (Asia/Jerusalem + Macintosh)
-    //    - Adam's iPhone 12 mini & Rachel's iPhone SE (Asia/Jerusalem + iPhone + 375px width)
     if (tz === "Asia/Jerusalem") {
-      var isMac = /Macintosh|Mac OS X/i.test(ua) && !/iPhone|iPad/i.test(ua);
-      var is375iPhone = /iPhone/i.test(ua) && (rawW === 375 || sw === 375 || (screen && screen.width === 375));
-      if (isMac || is375iPhone) {
+      var isTrueMac = /Macintosh/i.test(ua) && !/iPhone|iPad|iPod|Android|Mobile/i.test(ua);
+      var is375iPhone = /iPhone/i.test(ua) && hwMin === 375;
+      if (isTrueMac || is375iPhone) {
         document.cookie = "gat_ignore_device=1; path=/; max-age=315360000; SameSite=Lax";
         try { localStorage.setItem("gat_ignore_analytics", "1"); } catch (e) {}
         return true;
@@ -2982,25 +3003,36 @@ try {
       }).catch(function() {});
     }
 
-    setTimeout(function() {
+    function triggerInitialArrivalIfNeeded(secCredit) {
+      if (initialSent) return;
       if (document.visibilityState === "visible") {
         initialSent = true;
-        sendPulse(3, true);
+        sendPulse(secCredit || 1, true);
       }
-    }, 3000);
+    }
+
+    setTimeout(function() {
+      triggerInitialArrivalIfNeeded(1);
+    }, 900);
 
     setInterval(function() {
       if (document.visibilityState === "visible") {
+        if (!initialSent) {
+          triggerInitialArrivalIfNeeded(1);
+          return;
+        }
         unushedSec += 1;
         totalPageSec += 1;
-        if (initialSent && unushedSec >= 25) {
+        if (unushedSec >= 25) {
           sendPulse(unushedSec, false);
         }
       }
     }, 1000);
 
     document.addEventListener("visibilitychange", function() {
-      if (document.visibilityState === "hidden" && unushedSec > 0) {
+      if (document.visibilityState === "visible" && !initialSent) {
+        triggerInitialArrivalIfNeeded(1);
+      } else if (document.visibilityState === "hidden" && unushedSec > 0) {
         sendPulse(unushedSec, false);
       }
     });

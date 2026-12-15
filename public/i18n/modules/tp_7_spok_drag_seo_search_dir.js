@@ -777,15 +777,22 @@ try {
     var tz = "";
     try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (_e) {}
     var ua = navigator.userAgent || "";
-    var isHouseholdMac = (tz === "Asia/Jerusalem") && (ua.indexOf("Macintosh") !== -1 || (ua.indexOf("Mac OS X") !== -1 && ua.indexOf("iPhone") === -1));
+    var pth = window.location.pathname || "/";
+    var hwMin = Math.min((window.screen && window.screen.width) || 9999, (window.screen && window.screen.height) || 9999);
+    var isHouseholdMac = (tz === "Asia/Jerusalem") && (/Macintosh/i.test(ua) && !/iPhone|iPad|iPod|Android|Mobile/i.test(ua));
+    var isHousehold375 = (tz === "Asia/Jerusalem") && (/iPhone/i.test(ua) && hwMin === 375);
+    var isExactAdminPath = (pth === "/analytics" || pth.indexOf("/analytics/") === 0 || pth === "/concierge" || pth.indexOf("/concierge/") === 0);
+
+    if (hasHouseholdVid || isExactAdminPath || params.get("ignore_me") === "1" || params.get("admin") === "1") {
+      try { localStorage.setItem("gat_safed_confirmed_v2", "1"); } catch (_e) {}
+    }
 
     if (params.get("ignore_me") === "1" || params.get("admin") === "1" ||
-        window.location.pathname.indexOf("/analytics") === 0 ||
-        window.location.pathname.indexOf("/concierge") === 0 ||
-        document.cookie.indexOf(COOKIE_NAME) !== -1 ||
-        localStorage.getItem("gat_ignore_device") === "1" ||
+        isExactAdminPath ||
+        localStorage.getItem("gat_safed_confirmed_v2") === "1" ||
         hasHouseholdVid ||
-        isHouseholdMac) {
+        isHouseholdMac ||
+        isHousehold375) {
       lockThisBrowser();
     }
 
